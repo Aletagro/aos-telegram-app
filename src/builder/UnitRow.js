@@ -24,10 +24,15 @@ import Styles from './styles/UnitRow.module.css'
 const dataBase = require('../utilities/db')
 
 const UnitRow = ({
-    unit, unitIndex, regimentIndex, isAddUnit, onClick, onDelete, onCopy,onReinforced, artefacts, withoutMargin,
+    unit: suppliedUnit, unitIndex, regimentIndex, isAddUnit, onClick, onDelete, onCopy,onReinforced, artefacts, withoutMargin, isInfo, onOpenModal,
     heroicTraits, withoutCopy, isAuxiliary, isGeneral, alliganceId, isRegimentsOfRenown, isRoRUnitWithKeyword, otherEnhancements
 }) => {
     const navigate = useNavigate()
+    // В режиме просмотра дополняем сохранённый юнит данными базы, не меняя исходный объект.
+    const unit = isInfo ? {
+        ...find(isRegimentsOfRenown ? dataBase.data.ability_group : dataBase.data.warscroll, ['id', suppliedUnit.id]),
+        ...suppliedUnit
+    } : suppliedUnit
     const isHero = unit?.referenceKeywords?.includes('Hero') 
     const isShowEnhancements = isHero && !unit?.referenceKeywords?.includes('Unique')
     const optionGroups = dataBase.data.option_group.filter(group => group.warscrollId === unit.id)
@@ -130,14 +135,14 @@ const UnitRow = ({
         }
     }
 
-    const renderChooseOptionButton = (option) => <button id={Styles.chooseEnhancementButton} onClick={handleChooseOption(option)}>
+    const renderChooseOptionButton = (option) => <button id={Styles.chooseEnhancementButton} onClick={isInfo ? handleClickInfo : handleChooseOption(option)}>
         {unit[option.optionGroupType]
             ? `${camelCaseToWords(option.optionGroupType)}: ${unit[option.optionGroupType]}`
             : `${camelCaseToWords(option.optionGroupType)}`
         }
     </button>
 
-    const renderAdditionalOption = (option) => <button key={option.option} id={Styles.chooseEnhancementButton} onClick={handleChooseAdditionalOption(option)}>
+    const renderAdditionalOption = (option) => <button key={option.id} id={Styles.chooseEnhancementButton} onClick={isInfo ? onOpenModal?.(unit[option.name], option.name) : handleChooseAdditionalOption(option)}>
         {unit[option.name]
             ? `${option.name}: ${unit[option.name]}`
             : `${option.name}`
@@ -145,6 +150,7 @@ const UnitRow = ({
     </button>
 
     const renderOtherEnhancement = (otherEnhancement, index) => {
+        if (isInfo) return unit[otherEnhancement.name] && otherEnhancement.id !== additionalOption?.id ? renderAdditionalOption(otherEnhancement) : null
         if (
             otherEnhancement &&
             (requiredOtherEnhancementKeywords[index] ? find(requiredOtherEnhancementKeywords[index], keyword => includes(unit.referenceKeywords, keyword)) : true) &&
@@ -164,13 +170,16 @@ const UnitRow = ({
         {t('Weapon Options')}
     </button>
 
+    const renderWeapon = (count, weapon) => Number(count) > 0 ? <p key={weapon} id={Styles.weapon}>{count} x {weapon}</p> : null
+    const renderWeaponOption = (weapons) => map(weapons, renderWeapon)
+
     const showStats = !isAddUnit && !isRegimentsOfRenown
 
     return <div id={withoutMargin ? Styles.rorContainer : Styles.container}>
         <div className={Styles.row}>
             <button id={Styles.addUnitButton} onClick={handleClick}>
                 {rowImage ? <RowImage src={rowImage} alt={unit.name} /> : null}
-                <div className={`${Styles.main} ${Styles.stacked}`}>
+                <div className={`${Styles.main} ${isInfo ? '' : Styles.stacked}`}>
                     <div id={Styles.addUnitButtonSubContainer}>
                         {isGeneral ? <img id={Styles.generalIcon} src={DarkGeneral} alt=''/> : null}
                         <p id={Styles.name}>{unit.modelCount ? `${unit.modelCount * (unit.isReinforced ? 2 : 1)} ` : ''}{unit.name}</p>
@@ -178,20 +187,34 @@ const UnitRow = ({
                     <p id={Styles.price}>{unit.points || unit.regimentOfRenownPointsCost || 0} {t('pts')}</p>
                 </div>
             </button>
-            {isAddUnit || unit.cannotBeReinforced || unit.abilityGroupType === 'regimentOfRenown'
+            {isInfo || isAddUnit || unit.cannotBeReinforced || unit.abilityGroupType === 'regimentOfRenown'
                 ? null
                 : unit.isReinforced
                     ? <button id={Styles.button} onClick={handleReinforced}><img src={Minus} alt="" /></button>
                     : <button id={Styles.button} onClick={handleReinforced}><img src={Plus} alt="" /></button>
             }
-            {isAddUnit || isHero || withoutCopy || isAuxiliary || unit.onlyOne
+            {isInfo || isAddUnit || isHero || withoutCopy || isAuxiliary || unit.onlyOne
                 ? null
                 : <button id={Styles.button} onClick={handleCopy}><img src={Copy} alt="" /></button>
             }
-            {onDelete ? <button id={Styles.button} onClick={handleDelete}><img src={Close} alt="" /></button> : null}
-            {isAddUnit ? <button id={Styles.infoButton} onClick={handleClickInfo} aria-label={t('Info')}><InfoIcon /></button> : null}
+            {onDelete && !isInfo ? <button id={Styles.button} onClick={handleDelete}><img src={Close} alt="" /></button> : null}
+            {isAddUnit && !isInfo ? <button id={Styles.infoButton} onClick={handleClickInfo} aria-label={t('Info')}><InfoIcon /></button> : null}
         </div>
-        {isShowEnhancements && !isAddUnit && !isCogfort
+        {isInfo
+            ? <div id={Styles.enhancementsContainer}>
+                {unit.artefact ? <button id={Styles.infoEnhancementButton} onClick={onOpenModal?.(unit.artefact, 'artefact')}>
+                    {`Artefact: ${unit.artefact}`}
+                </button> : null}
+                {unit.heroicTrait ? <button id={Styles.infoEnhancementButton} onClick={onOpenModal?.(unit.heroicTrait, 'heroicTrait')}>
+                    {`Heroic Trait: ${unit.heroicTrait}`}
+                </button> : null}
+                {map(unit.weaponOptions, renderWeaponOption)}
+                {unit.marksOfChaos ? renderChooseOptionButton({optionGroupType: 'marksOfChaos'}) : null}
+                {unit.otherWarscrollOption ? renderChooseOptionButton({optionGroupType: 'otherWarscrollOption'}) : null}
+                {unit[additionalOption?.name] ? renderAdditionalOption(additionalOption) : null}
+                {map(otherEnhancements, renderOtherEnhancement)}
+            </div>
+            : isShowEnhancements && !isAddUnit && !isCogfort
             ? <div id={Styles.enhancementsContainer}>
                 <button id={Styles.chooseEnhancementButton} onClick={handleChooseEnhancement('Artefacts', 'artefact')}>
                     {unit.artefact ? `Artefact: ${unit.artefact}` : 'Сhoose Artefact'}
@@ -202,7 +225,7 @@ const UnitRow = ({
             </div>
             : null
         }
-        {(optionGroups.length > 0 || additionalOption || size(otherEnhancements)) && !isAddUnit
+        {(optionGroups.length > 0 || additionalOption || size(otherEnhancements)) && !isAddUnit && !isInfo
             ? <div id={Styles.enhancementsContainer}>
                 {weaponOptions.length > 0 ? renderChooseWeapon() : null}
                 {marksOfChaos ? renderChooseOptionButton(marksOfChaos) : null}

@@ -15,7 +15,6 @@ import Styles from './styles/RegimentOfRenown.module.css'
 const dataBase = require('../utilities/db')
 
 const RegimentOfRenown = () => {
-    window.scrollTo(0, 0)
     const {regiment} = useLocation().state
     const regimentAbilities = filter(dataBase.data.ability, (group) => group.abilityGroupId === regiment.id)
     const warscrollsIds = filter(dataBase.data.ability_group_regiment_of_renown_linked_warscroll, warscroll => warscroll.abilityGroupId === regiment.id)

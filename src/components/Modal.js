@@ -61,7 +61,7 @@ const contentSx = {
     color: '#3a3220',
 }
 
-const CustomModal = ({title, text, visible, ability, onClose, Content}) => {
+const CustomModal = ({title, text, visible, ability, onClose, Content, abilityKeywordsName, abilityIdName}) => {
     const {active} = useTab()
     const [_visible, setVisible] = useState(visible)
 
@@ -86,7 +86,7 @@ const CustomModal = ({title, text, visible, ability, onClose, Content}) => {
             <ModalClose sx={closeSx} />
             {ability
                 ? <div id={Styles.abilityContainer}>
-                    <Ability ability={ability} />
+                    <Ability ability={ability} abilityKeywordsName={abilityKeywordsName} abilityIdName={abilityIdName} />
                 </div>
                 : <div id={Styles.abilityContainer}>
                     {title ? <DialogTitle sx={titleSx}>{t(title)}</DialogTitle> : null}

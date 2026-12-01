@@ -20,7 +20,7 @@ const emptyRegiment = {
     heroicTrait: ''
 }
 
-const Regiment = ({regiment, index, alliganceId, forceUpdate, artefacts, heroicTraits, otherEnhancements, highlight}) => {
+const Regiment = ({regiment, index, alliganceId, forceUpdate, artefacts, heroicTraits, otherEnhancements, highlight, isInfo, onOpenModal, isGeneral}) => {
     const navigate = useNavigate()
 
     const handleDeleteRegiment = () => {
@@ -41,7 +41,7 @@ const Regiment = ({regiment, index, alliganceId, forceUpdate, artefacts, heroicT
     }
 
     const handleClickUnit = (unit) => {
-        navigate('/warscroll', {state: {title: unit.name, unit}})
+        navigate('/warscroll', {state: {title: unit.name, unit, allegianceId: alliganceId}})
     }
 
     const handleDeleteUnit = (unit, unitIndex) => {
@@ -100,32 +100,37 @@ const Regiment = ({regiment, index, alliganceId, forceUpdate, artefacts, heroicT
         unitIndex={_index}
         regimentIndex={index}
         onClick={handleClickUnit}
-        onDelete={handleDeleteUnit}
-        onReinforced={handleReinforced}
-        onCopy={handleCopy}
+        onDelete={isInfo ? undefined : handleDeleteUnit}
+        onReinforced={isInfo ? undefined : handleReinforced}
+        onCopy={isInfo ? undefined : handleCopy}
         artefacts={artefacts}
         heroicTraits={heroicTraits}
         otherEnhancements={otherEnhancements}
-        isGeneral={regiment.heroId && _index === 0 && roster.generalRegimentIndex === index}
+        isGeneral={regiment.heroId && _index === 0 && (isInfo ? isGeneral : roster.generalRegimentIndex === index)}
         alliganceId={alliganceId}
+        onOpenModal={onOpenModal}
+        isInfo={isInfo}
     />
 
     const title = regiment.heroId ? 'Add Unit' : 'Add Hero'
-    return <div id={Styles.container} className={highlight ? Styles[highlight] : undefined} key={index}>
+    return <div id={isInfo ? Styles.infoContainer : Styles.container} className={highlight ? Styles[highlight] : undefined} key={index}>
         <div id={Styles.title}>
             <div id={Styles.titleSubContainer}>
                 <p id={Styles.text}>{t('Regiment')} {index + 1}</p>
                 <p id={Styles.points}>{regiment.points} {t('Points')}</p>
             </div>
-            <div id={Styles.rightBlock}>
-                <button id={Styles.deleteButton} onClick={handleChooseGeneral}><img src={General} alt="" /></button>
-                <button id={Styles.deleteButton} onClick={handleDeleteRegiment}><img src={Delete} alt="" /></button>
-            </div>
+            {isInfo
+                ? isGeneral ? <div id={Styles.rightBlock}><span id={Styles.generalBadge}>{t('General')}</span></div> : null
+                : <div id={Styles.rightBlock}>
+                    <button id={Styles.deleteButton} onClick={handleChooseGeneral}><img src={General} alt="" /></button>
+                    <button id={Styles.deleteButton} onClick={handleDeleteRegiment}><img src={Delete} alt="" /></button>
+                </div>
+            }
         </div>
         {regiment.units.map(renderUnit)}
-        <div id={Styles.addUnitContainer}>
+        {isInfo ? null : <div id={Styles.addUnitContainer}>
             <button id={Styles.addUnitButton} onClick={handleAddUnit(regiment, title, index)}>{title}</button>
-        </div>
+        </div>}
     </div>
 }
 

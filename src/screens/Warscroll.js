@@ -21,7 +21,6 @@ import Styles from './styles/Warscroll.module.css'
 const dataBase = require('../utilities/db')
 
 const Warscroll = () => {
-    window.scrollTo(0, 0)
     const [modalData, setModalData] = useState({visible: false, title: '', text: ''})
     const navigate = useNavigate()
     const {unit, allegianceId, loreId} = useLocation().state
