@@ -33,7 +33,7 @@
 .missionName { font-family: 'Minion Pro Bold'; font-size: 16px; }
 .missionTable { color: #6f6a5c; font-size: 13px; }
 .missionInfo { width: 44px; border: none; border-left: 1px solid #e3d6ad; background: none; color: #8a6d1f; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-.bottomBar { position: sticky; bottom: 0; z-index: 5; margin: 6px -10px -16px; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid #e3d6ad; background: rgba(255, 255, 255, 0.96); }
+.bottomBar { position: sticky; bottom: var(--app-bottom-offset, 0px); z-index: 5; margin: 6px -10px -16px; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid #e3d6ad; background: rgba(255, 255, 255, 0.96); }
 .bottomBar button { width: 100%; }
 /* карточка партии */
 .gameCard { position: relative; overflow: hidden; border: 2px solid #b0953f; border-radius: 16px; background: #14100a; }

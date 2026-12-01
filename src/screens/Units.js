@@ -1,7 +1,7 @@
 import React, {useCallback, useReducer} from 'react'
 import {useLocation} from 'react-router-dom'
 import {unitsSortesByType, getUnitsRowRightText, isScourgeOfGhyran} from '../utilities/utils'
-import {isCollapseUnitsTypes} from '../utilities/appState'
+import {useTab} from '../navigation/TabContext'
 import Row from '../components/Row'
 import HeaderImage from '../components/HeaderImage'
 import Accordion from '../components/Accordion'
@@ -19,6 +19,7 @@ import startCase from 'lodash/startCase'
 const dataBase = require('../utilities/db')
 
 const Units = () => {
+    const {ui: {isCollapseUnitsTypes}} = useTab()
     const {allegiance, units, isArmyOfRenown, includedKeywords, excludedKeywords} = useLocation().state
     // eslint-disable-next-line
     const [_, forceUpdate] = useReducer((x) => x + 1, 0)
@@ -80,7 +81,7 @@ const Units = () => {
     const handleChangeExpand = useCallback((e) => {
         isCollapseUnitsTypes[e.nativeEvent.target?.innerText] = !isCollapseUnitsTypes[e.nativeEvent.target?.innerText]
         forceUpdate()
-    }, [])
+    }, [isCollapseUnitsTypes])
 
     const renderRow = (unit) => <Row
         key={unit?.id}

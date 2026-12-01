@@ -1,7 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import bridge from '@vkontakte/vk-bridge'
-import {HashRouter} from 'react-router-dom'
 import Splash from './screens/Splash'
 
 const {loadDatabase} = require('./utilities/db')
@@ -23,9 +22,7 @@ const start = () => {
     .then(() => import('./App'))
     .then(({default: App}) => root.render(
       <React.StrictMode>
-        <HashRouter>
-          <App />
-        </HashRouter>
+        <App />
       </React.StrictMode>
     ))
     .catch((error) => {

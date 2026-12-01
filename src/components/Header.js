@@ -1,7 +1,8 @@
 import {t} from '../utilities/i18n'
 import React from 'react';
+import {useTab} from '../navigation/TabContext'
 import {useNavigate, useLocation} from 'react-router-dom';
-import {search, navigationState, isCollapseUnitsTypes, isCollapseRegimentAlliances, lists} from '../utilities/appState'
+import {navigationState, lists} from '../utilities/appState'
 import Constants from '../Constants'
 import {isVkMobile} from '../utilities/platform'
 import Search from '../icons/search.svg'
@@ -15,7 +16,10 @@ import Styles from './styles/Header.module.css'
 
 const Header = () => {
     const navigate = useNavigate()
+    const {root, tab, ui: {search, isCollapseUnitsTypes, isCollapseRegimentAlliances}} = useTab()
     const {pathname, state} = useLocation()
+    const rootTitle = tab === 'builder' ? 'Builder' : tab === 'dashboard' ? 'Dashboard' : 'Age of Sigmar'
+    const title = state?.title || (pathname === root ? rootTitle : 'Age of Sigmar')
 
     const clearCollapseUnitsType = (_, key) => {
         isCollapseUnitsTypes[key] = false
@@ -50,9 +54,9 @@ const Header = () => {
         clearAppState()
     }
 
-    const handleNavigateToSearch = () => {navigate('search')}
+    const handleNavigateToSearch = () => {navigate('/search')}
 
-    const handleNavigateToExport = () => {navigate('export', {state: {title: 'Export List'}})}
+    const handleNavigateToExport = () => {navigate('/export', {state: {title: 'Export List'}})}
 
     const handleNavigateToHome = () => {
         navigate('/')
@@ -68,7 +72,7 @@ const Header = () => {
             default:
                 return <div id={Styles.rightButtons}>
                     <button id={Styles.rightButton} onClick={handleNavigateToSearch}><img src={Search} alt='' /></button>
-                    {pathname === '/' || pathname === '/export' || navigationState.isBuilder
+                    {pathname === root || pathname === '/export' || (tab === 'builder' && navigationState.isBuilder)
                         ? null
                         : <button id={Styles.rightButton} onClick={handleNavigateToHome}><img src={Home} alt='' /></button>
                     }
@@ -77,11 +81,11 @@ const Header = () => {
     }
 
     return <div id={Styles.header} className={isVkMobile ? Styles.vkMobile : undefined}>
-        {pathname === '/'
+        {pathname === root
             ? null
-            : <button id={Styles.leftButton} onClick={handleGoBack}><img src={ArrowBack} alt='' /></button>
+            : <button aria-label={t('Back')} id={Styles.leftButton} onClick={handleGoBack}><img src={ArrowBack} alt='' /></button>
         }
-        <p id={Styles.title}>{t(state?.title || 'Age of Sigmar')}</p>
+        <p id={Styles.title}>{t(title)}</p>
         {renderRightButton()}
     </div>
 }

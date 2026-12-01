@@ -2,7 +2,7 @@ import {t} from '../utilities/i18n'
 import React, {useState, useReducer} from 'react'
 import useDebounce from '../utilities/useDebounce'
 import {sortByName, getUnitsRowRightText} from '../utilities/utils'
-import {search} from '../utilities/appState'
+import {useTab} from '../navigation/TabContext'
 import Constants from '../Constants'
 import Row from '../components/Row'
 import Accordion from '../components/Accordion'
@@ -21,6 +21,7 @@ import lowerCase from 'lodash/lowerCase'
 const dataBase = require('../utilities/db')
 
 const Search = () => {
+    const {ui: {search}} = useTab()
     const [value, setValue] = useState(search.value)
     // eslint-disable-next-line
     const [_, forceUpdate] = useReducer((x) => x + 1, 0)
@@ -123,7 +124,7 @@ const Search = () => {
     />
 
     return <>
-        <SearchBar onChange={handleChange} autoFocus placeholder={t('Start Typing')} />
+        <SearchBar onChange={handleChange} defaultValue={value} autoFocus placeholder={t('Start Typing')} />
         <div id='column' className='Chapter'>
             {size(search.Warscrolls) ? renderAccordion('Warscrolls', renderWarscroll) : null}
             {size(search.Rules) ? renderAccordion('Rules', renderRule) : null}

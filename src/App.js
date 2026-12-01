@@ -25,7 +25,7 @@ import Registration from './screens/Registration'
 import LinkAccounts from './screens/LinkAccounts'
 import Keywords from './screens/Keywords'
 import Header from './components/Header'
-import ScrollToTop from './components/ScrollToTop'
+import TabShell from './navigation/TabShell'
 import Lists from './builder/Lists'
 import UserLists from './builder/UserLists'
 import ChooseGrandAlliance from './builder/ChooseGrandAlliance'
@@ -57,8 +57,15 @@ import './App.css'
 
 const tg = window.Telegram.WebApp
 
-function App() {
+function AppScreens() {
   useSwipeBack()
+  return <div>
+    <Header />
+    <AppRoutes />
+  </div>
+}
+
+function App() {
 
   useEffect(() => {
     tg.ready()
@@ -70,10 +77,11 @@ function App() {
     }
   }, [])
 
-  return <div>
-    <Header />
-    <ScrollToTop />
-    <Routes>
+  return <TabShell><AppScreens /></TabShell>
+}
+
+function AppRoutes() {
+  return <Routes>
       <Route index element={<Main />} />
       <Route path={'mainRules'} element={<MainRules />} />
       <Route path={'catalog'} element={<Catalog />} />
@@ -125,7 +133,6 @@ function App() {
       <Route path={'SpearheadArmies'} element={<SpearheadArmies />} />
       <Route path={'spearheadArmy'} element={<SpearheadArmy />} />
     </Routes>
-  </div>
 }
 
 export default App

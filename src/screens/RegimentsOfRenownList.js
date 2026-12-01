@@ -1,7 +1,7 @@
 import React, {useCallback, useReducer} from 'react'
 import {useLocation} from 'react-router-dom'
 import Constants from '../Constants'
-import {isCollapseRegimentAlliances} from '../utilities/appState'
+import {useTab} from '../navigation/TabContext'
 import {regimentSortesByGrandAlliances} from '../utilities/utils'
 import Row from '../components/Row'
 import HeaderImage from '../components/HeaderImage'
@@ -14,6 +14,7 @@ import filter from 'lodash/filter'
 const dataBase = require('../utilities/db')
 
 const RegimentsOfRenownList = () => {
+    const {ui: {isCollapseRegimentAlliances}} = useTab()
     const {alliganceId} = useLocation().state
     // eslint-disable-next-line
     const [_, forceUpdate] = useReducer((x) => x + 1, 0)
@@ -32,7 +33,7 @@ const RegimentsOfRenownList = () => {
     const handleChangeExpand = useCallback((e) => {
         isCollapseRegimentAlliances[e.nativeEvent.target?.innerText] = !isCollapseRegimentAlliances[e.nativeEvent.target?.innerText]
         forceUpdate()
-    }, [])
+    }, [isCollapseRegimentAlliances])
 
     const renderRow = (regiment) => {
         const image = find(dataBase.data.warscroll, ['id', regiment.regimentOfRenownRowImageWarscrollId])?.rowImage

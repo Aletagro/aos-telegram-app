@@ -76,18 +76,16 @@ const Main = () => {
             <div className={Styles.heroShade} />
         </div>
         <div className={Styles.menu}>
-            <Tile featured title={t('Builder')} text='Build and save your army lists' navigateTo='userLists' />
-            <div className={Styles.dev}><Tile featured title={t('Battle Dashboard')} text='Track a live game: VP, CP, tactics' navigateTo='dashboard' /></div>
             <div className={Styles.grid}>
                 <Tile compact title={t('Rules')} text='Armies, warscrolls, core rules' navigateTo='mainRules' />
                 <Tile compact title={t('Community Lists')} text='Lists from other players' navigateTo='lists' />
                 <Tile compact title={t('Damage Calculator')} text='Averages for any attack' navigateTo='calculator' />
                 <Tile compact title={t('Spearhead')} text='Quick-play armies' navigateTo='spearhead' />
             </div>
+            <SupportCard />
             {(main?.tgId === Constants.myTgId) || (Number(main?.vkId) === Constants.myVkId) ? <div className={Styles.dev}><Tile compact title={t('Developer Menu')} navigateTo='developer' /></div> : null}
             {canLinkAccounts() ? <div className={Styles.dev}><Tile compact title={t('Link Accounts')} text='Telegram and VK in one account' navigateTo='linkAccounts' /></div> : null}
             <LanguageSelect />
-            <SupportCard />
             <p className={Styles.footer}>{t('For feedback -')} <b>{t('@RukosuevKrasavchik')}</b></p>
             <p className={Styles.footer}>{t('The database was last updated on')} {Constants.lastUpdate}</p>
         </div>

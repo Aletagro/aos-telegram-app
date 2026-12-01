@@ -1,4 +1,8 @@
 const dictionary = {
+    "Navigation": "导航",
+    "Dashboard": "仪表盘",
+    "Builder": "构建器",
+    "Main": "主页",
     "Hide Potential Legends": "隐藏可能的 Legends",
     "Show Legends": "显示 Legends",
     "pts": "分",

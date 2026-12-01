@@ -50,7 +50,7 @@
 .table td:first-child { text-align: start; }
 .total td { font-family: 'Minion Pro Bold'; color: #8a6d1f; }
 .firstButtons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.bottomBar { position: sticky; bottom: 0; z-index: 5; display: flex; gap: 10px; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid #e3d6ad; background: rgba(255, 255, 255, 0.96); }
+.bottomBar { position: sticky; bottom: var(--app-bottom-offset, 0px); z-index: 5; display: flex; gap: 10px; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid #e3d6ad; background: rgba(255, 255, 255, 0.96); }
 .grow { flex: 1; }
 .grow button { width: 100%; }
 .winnerText { margin: 0; text-align: center; color: #8a6d1f; font-family: 'Minion Pro Bold'; font-size: 24px; }

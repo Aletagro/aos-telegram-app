@@ -1,6 +1,6 @@
 .bar {
     position: sticky;
-    bottom: 0;
+    bottom: var(--app-bottom-offset, 0px);
     z-index: 5;
     display: flex;
     align-items: center;

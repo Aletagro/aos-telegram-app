@@ -1,4 +1,8 @@
 const dictionary = {
+    "Navigation": "Navigation",
+    "Dashboard": "Dashboard",
+    "Builder": "Builder",
+    "Main": "Start",
     "Hide Potential Legends": "Mögliche Legends ausblenden",
     "Show Legends": "Legends anzeigen",
     "pts": "Pkt.",

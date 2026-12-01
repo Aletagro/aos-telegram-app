@@ -6,6 +6,7 @@ import ModalDialog from '@mui/joy/ModalDialog'
 import DialogTitle from '@mui/joy/DialogTitle'
 import DialogContent from '@mui/joy/DialogContent'
 import Ability from './Ability'
+import {useTab} from '../navigation/TabContext'
 
 import Styles from './styles/Modal.module.css'
 
@@ -61,6 +62,7 @@ const contentSx = {
 }
 
 const CustomModal = ({title, text, visible, ability, onClose, Content}) => {
+    const {active} = useTab()
     const [_visible, setVisible] = useState(visible)
 
     useEffect(() => {
@@ -79,7 +81,7 @@ const CustomModal = ({title, text, visible, ability, onClose, Content}) => {
     const renderContent = () => Content()
 
     return <>
-        <Modal open={visible} onClose={handleClose} sx={{zIndex: 10000}} slotProps={{backdrop: {sx: backdropSx}}}>
+        <Modal open={Boolean(visible && active)} onClose={handleClose} sx={{zIndex: 10000}} slotProps={{backdrop: {sx: backdropSx}}}>
         <ModalDialog layout='center' sx={getDialogSx(Boolean(ability))}>
             <ModalClose sx={closeSx} />
             {ability

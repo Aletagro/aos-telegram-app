@@ -1,4 +1,8 @@
 const dictionary = {
+    "Navigation": "탐색",
+    "Dashboard": "대시보드",
+    "Builder": "빌더",
+    "Main": "홈",
     "Hide Potential Legends": "레전드 후보 숨기기",
     "Show Legends": "레전드 보기",
     "pts": "점",
