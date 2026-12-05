@@ -5,14 +5,14 @@ import {useNavigate} from 'react-router-dom'
 import Styles from './styles/MenuRow.module.css'
 
 // Пункт меню: значок, название, пояснение и стрелка
-const MenuRow = ({title, text, icon, navigateTo, state}) => {
+const MenuRow = ({title, text, icon, navigateTo, state, disabled = false}) => {
     const navigate = useNavigate()
 
     const handleClick = () => {
         navigate(`/${navigateTo}`, {state: {title, ...state}})
     }
 
-    return <button type='button' className={Styles.row} onClick={handleClick}>
+    return <button type='button' disabled={disabled} className={Styles.row} onClick={handleClick}>
         <span className={Styles.body}>
             <span className={Styles.title}>{t(title)}</span>
             {text ? <span className={Styles.text}>{t(text)}</span> : null}

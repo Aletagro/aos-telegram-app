@@ -1,0 +1,10 @@
+.content, .editor { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.hint { color: #8a7a4f; font-size: 14px; }
+.content { padding: 0 4px 12px; }
+.day { display: flex; flex-direction: column; gap: 10px; }
+.dayTitle { margin: 8px 0 0; color: #806019; font-size: 19px; }
+.event { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; padding: 10px 8px; background: transparent; border: 0; text-align: left; cursor: pointer; font: inherit; }
+.name { font-size: 17px; color: #1d1810; overflow-wrap: anywhere; }
+.time { color: #8a6d1f; font-size: 15px; }
+.times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.error { color: #8c2a1d; font-size: 14px; }

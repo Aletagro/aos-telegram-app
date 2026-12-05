@@ -1,0 +1,16 @@
+.content { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.search { display: flex; align-items: flex-end; gap: 8px; }
+.search > div { flex: 1; min-width: 0; }
+.search > button { min-height: 52px; }
+.search input { text-overflow: clip; }
+.map { width: 100%; height: min(40vh, 320px); min-height: 220px; border: 1px solid #c9b36a; border-radius: 14px; isolation: isolate; background: #f3eee0; }
+.map :global(.leaflet-control-attribution) { font-size: 10px; line-height: 1.3; }
+.map :global(.leaflet-control-zoom a) { color: #8a6d1f; }
+.pin { background: transparent; border: 0; }
+.pin span { display: block; width: 23px; height: 23px; border: 3px solid #fff; border-radius: 50% 50% 50% 0; background: #b0953f; transform: rotate(-45deg); box-shadow: 0 2px 8px #14100a80; }
+.results { display: flex; flex-direction: column; gap: 4px; }
+.results button { padding: 10px 12px; border: 1px solid #d8c88a; border-radius: 10px; background: #faf6e9; color: #3a3220; text-align: start; font-size: 15px; cursor: pointer; }
+.hint { color: #8a7a4f; font-size: 14px; }
+.error { color: #8c2a1d; font-size: 14px; }
+.actions { display: flex; gap: 10px; }
+.actions button { flex: 1; }

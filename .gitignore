@@ -12,6 +12,9 @@
 # production
 /build
 
+# База генерируется из src/dataBase.json перед запуском и сборкой
+/public/db/
+
 # misc
 .DS_Store
 .env.local

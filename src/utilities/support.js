@@ -31,6 +31,9 @@ export const isSupporter = (user) => {
     return Boolean(until && until > new Date())
 }
 
+// Турнирный уровень приходит отдельным булевым полем; обычная поддержка его не заменяет.
+export const hasTournamentSubscription = user => user?.has_tournament_subscription === true
+
 // Лимит на количество сохранённых списков не действует для разработчиков и подписчиков
 export const hasListsLimit = (user, tgId) => !includes(Constants.developersIds, tgId) && !isSupporter(user)
 

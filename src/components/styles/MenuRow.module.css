@@ -54,3 +54,6 @@
   border-right: 2px solid #b0953f;
   transform: rotate(45deg);
 }
+
+.row:disabled { cursor: default; background: #f8f5ed; }
+.row:disabled .title, .row:disabled .chevron { opacity: 0.55; }

@@ -2,13 +2,23 @@ import {t} from '../utilities/i18n'
 import React from 'react'
 import Button from './Button'
 import {main} from '../utilities/appState'
-import {getSupportUntil, isSupporter, formatSupportDate, openSupportPage} from '../utilities/support'
+import {getSupportUntil, isSupporter, hasTournamentSubscription, formatSupportDate, openSupportPage} from '../utilities/support'
 
 import Styles from './styles/SupportCard.module.css'
 
 // Карточка поддержки проекта. Для подписчика показывает благодарность и срок, для остальных - что даёт поддержка
-const SupportCard = () => {
+const SupportCard = ({tournament = false}) => {
     const supporter = isSupporter(main.user)
+
+    if (tournament) {
+        if (hasTournamentSubscription(main.user)) return null
+        return <div className={`${Styles.card} ${Styles.tournament}`}>
+            <p className={Styles.title}>Tournament subscription</p>
+            <p className={Styles.text}>Host larger events and team tournaments with a subscription from €10 per month.</p>
+            <p className={Styles.text}>Free hosting includes up to 20 players or 10 pairs, with one active tournament at a time.</p>
+            <Button className={Styles.button} onClick={openSupportPage}>Subscribe from €10</Button>
+        </div>
+    }
 
     if (supporter) {
         return <div className={`${Styles.card} ${Styles.thanks}`}>

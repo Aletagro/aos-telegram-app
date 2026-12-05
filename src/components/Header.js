@@ -18,8 +18,8 @@ const Header = () => {
     const navigate = useNavigate()
     const {root, tab, ui: {search, isCollapseUnitsTypes, isCollapseRegimentAlliances}} = useTab()
     const {pathname, state} = useLocation()
-    const rootTitle = tab === 'builder' ? 'Builder' : tab === 'dashboard' ? 'Dashboard' : 'Age of Sigmar'
-    const title = state?.title || (pathname === root ? rootTitle : 'Age of Sigmar')
+    const rootTitle = tab === 'builder' ? 'Builder' : tab === 'dashboard' ? 'Dashboard' : tab === 'tournaments' ? 'Tournaments' : 'Age of Sigmar'
+    const title = pathname.startsWith('/tournaments/create') ? 'Create Tournament' : state?.title || (pathname === root ? rootTitle : 'Age of Sigmar')
 
     const clearCollapseUnitsType = (_, key) => {
         isCollapseUnitsTypes[key] = false

@@ -15,7 +15,7 @@ const useSwipeBack = () => {
 
         const handleTouchStart = (event) => {
             const touch = event.touches[0]
-            if (touch.clientX < 50 && !event.target.closest('nav')) {
+            if (touch.clientX < 50 && !event.target.closest('nav, .leaflet-container, [data-sort-handle]')) {
                 touchStart.current = {x: touch.clientX, y: touch.clientY}
                 // Иначе VK воспринимает жест от левого края как закрытие мини-приложения.
                 if (isVk && event.cancelable) event.preventDefault()

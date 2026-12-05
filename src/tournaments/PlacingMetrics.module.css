@@ -1,0 +1,5 @@
+.row > button[role='switch'] { flex: 1; min-width: 0; border: 0; }
+.disabled { border-color: #e3d9bb; background: #f5f2ea; }
+.rank { display: grid; place-items: center; flex: 0 0 28px; height: 28px; color: #806019; font-size: 18px; font-weight: 700; }
+.info { display: grid; place-items: center; flex: 0 0 32px; width: 32px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #8a6d1f; cursor: pointer; }
+.info:focus-visible { outline: 2px solid #b0953f; }

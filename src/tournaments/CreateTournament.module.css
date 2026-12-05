@@ -1,0 +1,50 @@
+.fields { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 0 4px 10px; }
+.label { display: flex; flex-direction: column; gap: 6px; color: #7a6a3a; font-size: 14px; }
+.control { box-sizing: border-box; width: 100%; min-height: 52px; padding: 12px 16px; border: 1px solid #c9b36a; border-radius: 16px; background: #fff; color: #1d1810; font: inherit; font-size: 16px; }
+.control:focus-visible { outline: 2px solid #b0953f; outline-offset: 1px; }
+.control:disabled { color: #7a6a3a; background: #faf8f0; }
+.hint { color: #8a7a4f; font-size: 14px; }
+.error { color: #8c2a1d; margin-bottom: 12px; }
+
+.fields > * { min-width: 0; }
+.control { max-width: 100%; }
+
+.orderRow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.orderRow > span { flex: 1; min-width: 120px; }
+
+.appendix { display: flex; align-items: center; gap: 8px; }
+.appendix > button:first-child { flex: 1; min-width: 0; border-bottom: 0; }
+.missionOption { display: flex; align-items: center; gap: 8px; }
+.missionOption > button:first-child { flex: 1; min-width: 0; }
+
+.appendixInfo { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: #b0953f; cursor: pointer; }
+.appendixInfo:hover, .appendixInfo:focus-visible { background: #f3e9c4; }
+textarea.control { resize: none; }
+
+:global(#column).wizardPage { padding-bottom: 100px; }
+.bottomBar { position: fixed; bottom: var(--app-bottom-offset, 0px); left: 0; right: 0; z-index: 20; display: flex; gap: 10px; padding: 10px; border-top: 1px solid #d8c88a; background: #fff; }
+.bottomBar > button { flex: 1; min-width: 0; }
+.templateButton { display: block; width: calc(100% - 8px); margin: 0 4px 10px; text-align: start; }
+
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 18px; }
+.steps button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-width: 0; padding: 10px 3px; border: 1px solid #e3d9bb; border-radius: 12px; background: #f8f5ed; color: #a4997a; cursor: pointer; }
+.steps .stepNumber { display: grid; place-items: center; width: 27px; height: 27px; border: 1px solid #d0c5a5; border-radius: 50%; font-size: 16px; line-height: 1; }
+.stepNumber svg { width: 17px; height: 17px; }
+.steps .stepLabel { display: flex; flex-direction: column; justify-content: center; height: 30px; font-size: 12px; line-height: 15px; text-align: center; }
+.steps button.completedStep { border-color: #b0953f; background: #f0e5c2; color: #5c4a14; }
+.steps .completedStep .stepNumber { border-color: #b0953f; background: #b0953f; color: #fff; }
+.steps button[aria-current] { border-color: #b0953f; background: linear-gradient(135deg, #14100a, #34290f); color: #f0d98a; }
+.steps button[aria-current] .stepNumber { border-color: #d5b658; background: #d5b658; color: #241c0b; }
+.steps button:disabled { cursor: default; }
+.steps button:focus-visible { outline: 2px solid #b0953f; outline-offset: 2px; }
+.eventTypes { display: flex; padding: 4px; gap: 4px; border: 1px solid #c9b36a; border-radius: 16px; background: #faf6e9; }
+.eventTypes button { flex: 1; min-height: 44px; border: 0; border-radius: 12px; background: transparent; color: #8a6d1f; font-size: 16px; cursor: pointer; }
+.eventTypes button[aria-pressed='true'] { background: #2a2210; color: #f0d98a; }
+
+.fieldHelp { display: flex; align-items: flex-end; gap: 8px; }
+.fieldHelp > :first-child { flex: 1; min-width: 0; }
+.fieldHelp > button { margin-bottom: 4px; }
+
+.hint.limitError { color: #8c2a1d; }
+
+.finalActions { display: flex; flex-direction: column; gap: 12px; }
