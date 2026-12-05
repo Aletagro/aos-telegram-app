@@ -27,3 +27,6 @@
 
 .infoButton { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 52px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: #b0953f; cursor: pointer; }
 .infoButton:hover, .infoButton:focus-visible { background: #f3e9c4; }
+
+.dateButton.invalid { border-color: #8c2a1d; }
+.dateButton.invalid svg { color: #8c2a1d; }

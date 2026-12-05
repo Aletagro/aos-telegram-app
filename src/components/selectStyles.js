@@ -8,15 +8,15 @@ export const listboxSx = {
     boxShadow: '0 8px 24px rgba(20, 16, 10, 0.18)',
     fontFamily: 'Minion Pro Regular',
     '--ListItem-radius': '10px',
-    '& .MuiAutocomplete-option': {
+    '& .MuiAutocomplete-option, & .MuiOption-root': {
         color: '#1d1810',
         fontSize: '16px',
     },
-    '& .MuiAutocomplete-option[aria-selected="true"]': {
+    '& .MuiAutocomplete-option[aria-selected="true"], & .MuiOption-root[aria-selected="true"]': {
         background: 'rgba(176, 149, 63, 0.12)',
         fontFamily: 'Minion Pro Bold',
     },
-    '& .MuiAutocomplete-option:hover, & .MuiAutocomplete-option.Mui-focused': {
+    '& .MuiAutocomplete-option:hover, & .MuiAutocomplete-option.Mui-focused, & .MuiOption-root:hover, & .MuiOption-root.Mui-focusVisible': {
         background: '#f3e9c4',
     },
 }

@@ -45,13 +45,13 @@ const Calendar = ({value, min, max, onSelect, onClose}) => {
     </div>
 }
 
-const DateField = ({label, value, onChange, min, max}) => {
+const DateField = ({label, value, onChange, min, max, error, describedBy}) => {
     const id = useId()
     const [open, setOpen] = useState(false)
     const close = () => setOpen(false)
     return <div className={Styles.field}>
         <span id={id} className={Styles.label}>{label}</span>
-        <button type='button' className={Styles.dateButton} aria-labelledby={id} aria-haspopup='dialog' aria-expanded={open} onClick={() => setOpen(true)}>
+        <button type='button' className={`${Styles.dateButton} ${error ? Styles.invalid : ''}`} aria-describedby={describedBy} aria-labelledby={id} aria-haspopup='dialog' aria-expanded={open} onClick={() => setOpen(true)}>
             <span className={value ? undefined : Styles.empty}>{value ? display(value) : 'Select date'}</span>
             <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.7' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'><rect x='3' y='5' width='18' height='16' rx='2'/><path d='M7 3v4M17 3v4M3 11h18'/></svg>
         </button>

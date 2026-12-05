@@ -65,6 +65,7 @@ const CreateTournament = () => {
     const setting = (field, value) => setDraft(current => ({...current, settings: {...current.settings, [field]: value}}))
     const updateLocation = (field, value) => setDraft(current => ({...current, location: {...current.location, [field]: value, ...(field !== 'name' && value !== current.location[field] ? {latitude: null, longitude: null} : {})}}))
     const latestFreezeDate = draft.startDate ? new Date(new Date(`${draft.startDate}T12:00:00Z`).getTime() - 86400000).toISOString().slice(0, 10) : undefined
+    const freezeError = !draft.settings.rulesFreezeDate ? 'Choose a rules freeze date to continue.' : draft.settings.rulesFreezeDate >= draft.startDate ? 'Choose a freeze date before the tournament starts.' : ''
     const capsEnabled = draft.format === FORMAT.TEAM && draft.settings.teamCaps
     const validCaps = !capsEnabled || areTeamCapsValid(draft.settings)
     const validStep = number => {
@@ -187,11 +188,10 @@ const CreateTournament = () => {
         <Group title='Army lists'>
             <div className={Styles.fields}>
                 <div className={Styles.fieldHelp}>
-                    <DateField label='Rules freeze date' value={draft.settings.rulesFreezeDate} onChange={value => setting('rulesFreezeDate', value)} max={latestFreezeDate}/>
+                    <DateField label='Rules freeze date' error={Boolean(freezeError)} describedBy='rules-freeze-hint' value={draft.settings.rulesFreezeDate} onChange={value => setting('rulesFreezeDate', value)} max={latestFreezeDate}/>
                     <button type='button' className={Styles.appendixInfo} aria-label='About rules freeze' onClick={() => setHelp({title: 'Rules freeze', text: 'The tournament uses the latest rules database until this date, then keeps the version current on that date. The builder, unit rules, points and missions use the tournament database. If the rules change after a roster was submitted, the player and organizers see a warning. The player can open the roster, check its validation and confirm it without resubmitting. Organizers can still allow a roster with validation errors.'})}><InfoIcon/></button>
                 </div>
-                <p className={Styles.hint}>Defaults to one week before the tournament, or today for a closer start. For a tournament starting today, the freeze date is yesterday.</p>
-                {draft.settings.rulesFreezeDate && draft.settings.rulesFreezeDate >= draft.startDate ? <p role='alert' className={Styles.error}>Choose a freeze date before the tournament starts.</p> : null}
+                <p id='rules-freeze-hint' className={`${Styles.hint} ${freezeError ? Styles.limitError : ''}`} aria-live='polite'>{freezeError || 'Defaults to one week before the tournament, or today for a closer start. For a tournament starting today, the freeze date is yesterday.'}</p>
                 <DateField label='Roster submission deadline (optional)' value={draft.settings.rosterDeadline} onChange={value => setting('rosterDeadline', value)}/>
                 <p className={Styles.hint}>A reminder only: passing this date does not close submissions. Organizers open and close submissions and player edits manually for everyone.</p>
                 <ToggleRow label='Army photo validation' hint='Players can submit up to three photos for organizer review. Photos are visible only to organizers.' checked={draft.settings.photoValidation} onChange={() => setting('photoValidation', !draft.settings.photoValidation)}/>
