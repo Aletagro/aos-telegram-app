@@ -11,7 +11,7 @@ export const defaultSettings = (format, teamSize = 4) => ({
     tacticLimit: teamSize / 2, uniqueManifestationLores: true,
     firstPlace: true, secondThird: false, bestGenerals: false,
     sportsmanship: false, painting: false, hardestPath: false,
-    regulationNotes: '', missionMode: 'by-round', missions: {}, missionPool: [], appendices: [],
+    regulationNotes: '', missionMode: 'by-round', missions: {}, missionPool: [], appendices: format === 'team' ? ['team-pairings'] : [],
 })
 
 export const weekBefore = value => {

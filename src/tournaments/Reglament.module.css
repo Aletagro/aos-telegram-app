@@ -1,0 +1,32 @@
+.rules { color: #1d1810; line-height: 1.5; overflow-wrap: anywhere; }
+.intro { padding: 18px 12px; margin-bottom: 10px; border: 1px solid #c9b36a; border-radius: 18px; background: #fff; text-align: center; }
+.intro h1 { margin: 0 0 8px; color: #1d1810; font: 28px/1.15 'Minion Pro Bold'; }
+.subtitle { color: #8a6d1f; font-size: 16px; }
+.dates { margin-top: 8px; color: #1d1810; font: 18px/1.4 'Minion Pro Bold'; }
+.logo { display: block; max-width: 100%; width: auto; max-height: 160px; margin: 0 auto 14px; object-fit: contain; }
+.section { margin-bottom: 18px; }
+.section h1, .section h2 { margin: 12px 0; color: #1d1810; font: 22px/1.25 'Minion Pro Bold'; }
+.section h2::after { content: ''; display: block; width: 56px; height: 2px; margin-top: 6px; background: linear-gradient(90deg, #b0953f, transparent); }
+.section h3 { margin: 12px 0 10px; color: #1d1810; font: 20px/1.3 'Minion Pro Bold'; }
+.section p { margin: 0 0 10px; white-space: pre-line; }
+.section ul, .section ol { margin: 0 0 12px; padding-left: 24px; }
+.section li { margin-bottom: 7px; }
+.tableBlock { margin: 12px 0 20px; }
+.tableWrap { width: 100%; overflow-x: auto; border: 1.5px solid #c9b36a; border-radius: 16px; }
+.rules table { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; font-size: 15px; }
+.rules th { padding: 9px 8px; background: linear-gradient(180deg, #2a2210, #14100a); box-shadow: inset 0 -2px 0 #b0953f; color: #f0d98a; font-family: 'Minion Pro Bold'; text-align: left; }
+.rules td { padding: 9px 8px; border-bottom: 1px solid #e8e8e8; vertical-align: middle; }
+.rules tbody tr:nth-child(even) { background: #f5f5f5; }
+.rules tr:last-child td { border-bottom: 0; }
+.rules .centered th, .rules .centered td { text-align: center; }
+.centered { table-layout: fixed; }
+.missions { display: grid; border: 1.5px solid #c9b36a; border-radius: 16px; overflow: hidden; }
+.mission { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; border: 0; border-bottom: 1px solid #e8e8e8; background: #fff; color: #1d1810; font: inherit; text-align: left; cursor: pointer; }
+.mission:last-child { border-bottom: 0; }
+.mission:active { background: #f5f5f5; }
+.missionBody { display: grid; gap: 3px; }
+.round { color: #8a6d1f; font: 14px/1.3 'Minion Pro Bold'; }
+.chevron { width: 8px; height: 8px; flex-shrink: 0; border-top: 2px solid #b0953f; border-right: 2px solid #b0953f; transform: rotate(45deg); }
+.mission:focus-visible { outline: 2px solid #b0953f; outline-offset: -3px; }
+.appendices { display: grid; gap: 8px; }
+.rules .closing { margin: 24px 0 16px; text-align: center; color: #8a6d1f; font: 22px/1.35 'Minion Pro Bold'; }

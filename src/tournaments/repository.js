@@ -20,7 +20,7 @@ export const getTournament = id => getAll().find(tournament => tournament.id ===
 export const saveDraft = draft => {
     const existing = draft.id ? getTournament(draft.id) : null
     if (existing && (existing.status !== STATUS.DRAFT || existing.creatorId !== MOCK_USER_ID)) throw new Error('Draft cannot be edited')
-    const saved = {...draft, id: draft.id || `local-${crypto.randomUUID()}`, status: STATUS.DRAFT, formatLocked: false}
+    const saved = {...draft, id: draft.id || `local-${crypto.randomUUID()}`, status: STATUS.DRAFT, formatLocked: false, updatedAt: new Date().toISOString()}
     const drafts = loadDrafts().filter(item => item.id !== saved.id)
     localStorage.setItem(DRAFTS_KEY, JSON.stringify([saved, ...drafts]))
     return saved

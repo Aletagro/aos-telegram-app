@@ -1,3 +1,5 @@
+import uniq from 'lodash/uniq'
+import filter from 'lodash/filter'
 import React, {useState, useEffect, lazy, Suspense} from 'react'
 import {ToastContainer} from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
@@ -20,7 +22,7 @@ import {getTournament, saveDraft, saveTournament} from './repository'
 import {MOCK_USER_ID} from './mockData'
 import Modal from '../components/Modal'
 import InfoIcon from '../icons/InfoIcon'
-import {appendices} from './appendices'
+import {getAppendices} from './appendices'
 import PlacingMetrics from './PlacingMetrics'
 import MissionSettings from './MissionSettings'
 import ScheduleSettings from './ScheduleSettings'
@@ -37,7 +39,7 @@ const CreateTournament = () => {
     const step = Math.min(4, Math.max(1, Number(pathname.split('/').pop()) || 1))
     const navigate = useNavigate()
     const {resetStack} = useTab()
-    const [draft, setDraft] = useState(() => {
+    const [draft, storeDraft] = useState(() => {
         const existing = (state?.tournamentId && readProgress(state.tournamentId)) || state?.unsavedDraft || (state?.tournamentId && getTournament(state.tournamentId))
         return existing ? {eventType: 'in-person', timeZone: deviceTimeZone(), ...JSON.parse(JSON.stringify(existing)), settings: {...defaultSettings(existing.format, existing.teamSize || 4), ...existing.settings, tiebreakers: existing.settings?.metricOrder ? existing.settings.tiebreakers : [...new Set([...(existing.settings?.tiebreakers || defaultSettings(existing.format).tiebreakers), 'victory-points'])], missionMode: existing.settings?.missionMode === 'single' ? 'by-round' : existing.settings?.missionMode || 'by-round'}} : {
             id: null, name: '', eventType: 'in-person', timeZone: deviceTimeZone(), format: FORMAT.SOLO, teamSize: null, status: STATUS.DRAFT,
@@ -46,6 +48,12 @@ const CreateTournament = () => {
             startDate: null, endDate: null, contact: '', logoUrl: null, settings: defaultSettings(FORMAT.SOLO),
         }
     })
+    const setDraft = change => {
+        storeDraft(current => ({
+            ...(typeof change === 'function' ? change(current) : change),
+            updatedAt: new Date().toISOString()
+        }))
+    }
     const [error, setError] = useState('')
     const [help, setHelp] = useState(null)
     const [appendix, setAppendix] = useState(null)
@@ -111,6 +119,12 @@ const CreateTournament = () => {
         navigate(pathname, {replace: true, state: {...state, unsavedDraft: draft}})
         navigate('/battleplan', {state: {title: mission.title, battleplan: mission}})
     }
+    const viewReglament = () => {
+        navigate(pathname, {replace: true, state: {...state, unsavedDraft: draft}})
+        navigate('/tournaments/reglament', {
+            state: {title: 'Reglament', previewTournament: preparedDraft(true)}
+        })
+    }
     return <div id='column' className={`Chapter ${Styles.wizardPage}`}>
         <nav className={Styles.steps} aria-label='Tournament creation steps'>
             {['Event details', 'Game settings', 'Registration & rosters', 'Awards & reglament'].map((label, index) => <button type='button' key={label}
@@ -145,8 +159,23 @@ const CreateTournament = () => {
             <div className={Styles.fields}>
                 <SelectField label='Tournament format' onInfo={() => setHelp({title: 'Tournament format', text: 'Singles: each player is a separate entry. Doubles: two players form one entry and submit two rosters. Teams: teams of 4, 6 or 8 players compete against other teams. Format and team size can be changed while this tournament is a draft; they are fixed when registration opens.'})} disabled={locked} value={draft.format}
                     options={[{value: FORMAT.SOLO, label: 'Singles'}, {value: FORMAT.DOUBLES, label: 'Doubles'}, {value: FORMAT.TEAM, label: 'Teams'}]}
-                    onChange={format => setDraft(current => ({...current, format, teamSize: format === FORMAT.TEAM ? 4 : null,
-                        settings: {...current.settings, entryLimit: defaultSettings(format).entryLimit, playerPoints: defaultSettings(format).playerPoints, tacticLimit: 2, teamCaps: format === FORMAT.TEAM, ...defaultTeamCaps(current.settings.scoring), bestGenerals: format === FORMAT.DOUBLES ? false : current.settings.bestGenerals}}))}/>
+                    onChange={format => setDraft(current => ({
+                        ...current,
+                        format,
+                        teamSize: format === FORMAT.TEAM ? 4 : null,
+                        settings: {
+                            ...current.settings,
+                            appendices: format === FORMAT.TEAM
+                                ? uniq([...current.settings.appendices, 'team-pairings'])
+                                : filter(current.settings.appendices, id => id !== 'team-pairings'),
+                            entryLimit: defaultSettings(format).entryLimit,
+                            playerPoints: defaultSettings(format).playerPoints,
+                            tacticLimit: 2,
+                            teamCaps: format === FORMAT.TEAM,
+                            ...defaultTeamCaps(current.settings.scoring),
+                            bestGenerals: format === FORMAT.DOUBLES ? false : current.settings.bestGenerals
+                        }
+                    }))}/>
                 {draft.format === FORMAT.TEAM ? <SelectField label='Players per team' disabled={locked} value={draft.teamSize}
                     options={TEAM_SIZES.map(size => ({value: size, label: String(size)}))}
                     onChange={size => setDraft(current => ({...current, teamSize: size, settings: {...current.settings,
@@ -268,7 +297,7 @@ const CreateTournament = () => {
         <Group title='Rules appendices'>
             <div className={Styles.fields}>
                 <p className={Styles.hint}>Include ready-made rule blocks in the reglament. Tap the info icon to read a block before adding it.</p>
-                {appendices.map(item => <div key={item.id} className={Styles.appendix}>
+                {getAppendices(draft.teamSize || 4).filter(item => !item.teamOnly || draft.format === FORMAT.TEAM).map(item => <div key={item.id} className={Styles.appendix}>
                     <ToggleRow label={item.title} checked={draft.settings.appendices.includes(item.id)} onChange={() => setting('appendices', draft.settings.appendices.includes(item.id) ? draft.settings.appendices.filter(id => id !== item.id) : [...draft.settings.appendices, item.id])}/>
                     <button type='button' className={Styles.appendixInfo} aria-label={`Read ${item.title}`} onClick={() => setAppendix(item)}><InfoIcon/></button>
                 </div>)}
@@ -282,7 +311,7 @@ const CreateTournament = () => {
         </Group>
         {draft.eventType !== 'online' ? <ScheduleSettings draft={draft} onChange={value => setDraft(current => ({...current, settings: {...current.settings, schedule: value, scheduleCustomized: Boolean(value)}}))}/> : null}
         <div className={Styles.finalActions}>
-            <Button type='secondary' disabled>Preview reglament</Button>
+            <Button type='secondary' onClick={viewReglament}>Preview reglament</Button>
             <p className={Styles.hint}>Save draft to keep setting up your event. Save Tournament publishes it and opens registration.</p>
         </div>
         </> : null}

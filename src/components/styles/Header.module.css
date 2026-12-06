@@ -52,3 +52,5 @@
 #header.vkMobile {
   padding-top: 44px;
 }
+
+#rightButton:disabled { opacity: 0.45; cursor: default; }

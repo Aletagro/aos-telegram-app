@@ -9,6 +9,9 @@ import Search from '../icons/search.svg'
 import ArrowBack from '../icons/arrowBack.svg'
 import Export from '../icons/export.svg'
 import Home from '../icons/home.svg'
+import ReglamentDownload from '../tournaments/ReglamentDownload'
+import {getTournament} from '../tournaments/repository'
+import {canPreviewTournaments} from '../tournaments/access'
 
 import forEach from 'lodash/forEach'
 
@@ -65,6 +68,11 @@ const Header = () => {
 
     const renderRightButton = () => {
         switch (pathname) {
+            case '/tournaments/reglament':
+                return canPreviewTournaments() ? <ReglamentDownload
+                    id={Styles.rightButton}
+                    tournament={state?.previewTournament || getTournament(state?.tournamentId)}
+                /> : null
             case '/search':
                 return null
             case '/builder':

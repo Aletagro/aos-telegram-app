@@ -1,6 +1,35 @@
+import map from 'lodash/map'
+import range from 'lodash/range'
+import flatMap from 'lodash/flatMap'
+
+// Один цикл определяет две пары; после последнего цикла остаются ещё две пары.
+const teamPairingParagraphs = teamSize => {
+    const cycles = teamSize / 2 - 1
+    const steps = flatMap(range(cycles), cycle => {
+        const step = cycle * 3
+        const firstPair = cycle * 2 + 1
+        return [
+            `Step ${step + 1}. Each team selects one unpaired army as its defender. Both teams reveal their choices simultaneously.`,
+            `Step ${step + 2}. Each team selects two other unpaired armies as attackers. Both teams reveal their choices simultaneously.`,
+            `Step ${step + 3}. Each team chooses which of the two opposing attackers will face its defender. Both teams reveal their choices simultaneously. This forms player pairs ${firstPair} and ${firstPair + 1}.${cycle < cycles - 1 ? ' The rejected attackers return to their teams’ pools of unpaired armies and may be selected in the next cycle.' : ''}`
+        ]
+    })
+    const missions = map(range(1, teamSize / 2 + 1), mission =>
+        `Pairs ${mission * 2 - 1}–${mission * 2} play mission ${mission}.`
+    ).join(' ')
+    return [
+        `The following procedure forms ${teamSize} player pairs between two teams. Only armies not already paired may be selected.`,
+        ...steps,
+        `Step ${cycles * 3 + 1}. Each attacker rejected in the last cycle plays against the opposing player who was not selected as a defender or attacker in that cycle. This forms player pairs ${teamSize - 1} and ${teamSize}.`,
+        missions,
+        'Team captains allocate the tables within their line.'
+    ]
+}
+
 // Готовые блоки по действующим приложениям ural-gt-bot, адаптированные для английского интерфейса.
 // Организатор включает блок целиком, без редактирования его текста и параметров.
-export const appendices = [
+const appendices = [
+    {id: 'team-pairings', title: 'Team pairing procedure', teamOnly: true},
     {id: 'chess-clocks', title: 'Chess clocks', paragraphs: [
         'Chess clocks should be used. If both players decline to use a clock, or have neither a physical clock nor an app and cannot borrow one, the organizers cannot force its use. In that case, the organizers and judges accept no responsibility for deciding how to score a game that ends on time before it is completed.',
         'Both players are responsible for using the clock correctly. Its position on the table may not be changed without both players agreeing.',
@@ -24,3 +53,8 @@ export const appendices = [
         'Clear the table immediately after your game. Leaving belongings on another table less than five minutes before the next round may result in a tournament-point penalty. A judge decides any dispute about table cleanliness and the appropriate penalty.',
     ]},
 ]
+
+// Один текст используется в форме, на экране приложения к правилам и в PDF.
+export const getAppendices = (teamSize = 4) => map(appendices, item => item.id === 'team-pairings'
+    ? {...item, paragraphs: teamPairingParagraphs(teamSize)}
+    : item)
