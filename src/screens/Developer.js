@@ -7,7 +7,6 @@ import {ModalActions, ModalButton} from '../components/ModalActions'
 import {main} from '../utilities/appState'
 import Tile from '../components/Tile'
 import Constants from '../Constants'
-import {canPreviewTournaments} from '../tournaments/access'
 
 import size from 'lodash/size'
 
@@ -85,7 +84,6 @@ const Developer = () => {
             <Button className={Styles.action} type='danger' disabled={isEmpty || isTooLong || isSending} onClick={handleOpenConfirm}>Send to everyone</Button>
         </div>
         </> : null}
-        {canPreviewTournaments() ? <Tile title='Tournaments' text='Prototype' navigateTo='tournaments' /> : null}
         <details className={Styles.debug} open={!isOwner}>
             <summary>Debug info</summary>
             <p>initData: {tg?.initData}</p>

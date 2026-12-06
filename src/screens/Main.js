@@ -32,17 +32,39 @@ const Main = () => {
     const taps = useRef({count: 0, last: 0})
     const [, forceUpdate] = useReducer((x) => x + 1, 0)
 
-    const fetchUser = useCallback(() => {
+    const fetchUser = useCallback(async () => {
         const urlQuery = main.tgId ? `tgId=${main.tgId}` : `vkId=${main.vkId}`
-        fetch(`${Constants.domain}/users/user?${urlQuery}`)
-            .then(response => response.json())
-            .then(data => {
-                if (data?.exists) {
-                    main.user = data.user
-                    forceUpdate()
-                }
-            })
-            .catch(error => console.error(error))
+
+        try {
+            const response = await fetch(`${Constants.domain}/users/user?${urlQuery}`)
+            if (!response.ok) {
+                throw new Error('Could not load user')
+            }
+
+            const data = await response.json()
+
+            if (data?.exists) {
+                main.user = data.user
+            } else if (main.tgId) {
+                const telegramUser = tg?.initDataUnsafe?.user
+                const registration = await fetch(`${Constants.domain}/users/reg`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        tgId: main.tgId,
+                        firstname: telegramUser?.first_name || '',
+                        lastname: telegramUser?.last_name || '',
+                        country: '',
+                        city: ''
+                    })
+                })
+                const result = await registration.json()
+                main.user = result.user_info
+            }
+            forceUpdate()
+        } catch (error) {
+            console.error(error)
+        }
     }, [])
 
     useEffect(() => {
@@ -81,6 +103,9 @@ const Main = () => {
                 <Tile compact title={t('Community Lists')} text='Lists from other players' navigateTo='lists' />
                 <Tile compact title={t('Damage Calculator')} text='Averages for any attack' navigateTo='calculator' />
                 <Tile compact title={t('Spearhead')} text='Quick-play armies' navigateTo='spearhead' />
+                {main.user?.id ? (
+                    <Tile compact title={t('Profile')} text='User information' navigateTo='profile'/>
+                ) : null}
             </div>
             <SupportCard />
             {(main?.tgId === Constants.myTgId) || (Number(main?.vkId) === Constants.myVkId) ? <div className={Styles.dev}><Tile compact title={t('Developer Menu')} navigateTo='developer' /></div> : null}

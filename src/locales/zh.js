@@ -1,4 +1,10 @@
 const dictionary = {
+    "Profile": "个人资料",
+    "Personal details": "个人信息",
+    "Not specified": "未填写",
+    "User information": "用户信息",
+    "Save changes": "保存更改",
+    "Saving…": "正在保存…",
     "Navigation": "导航",
     "Dashboard": "仪表盘",
     "Builder": "构建器",

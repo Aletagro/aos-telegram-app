@@ -1,4 +1,10 @@
 const dictionary = {
+    "Profile": "Profilo",
+    "Personal details": "Dati personali",
+    "Not specified": "Non specificato",
+    "User information": "Informazioni utente",
+    "Save changes": "Salva modifiche",
+    "Saving…": "Salvataggio…",
     "Navigation": "Navigazione",
     "Dashboard": "Dashboard",
     "Builder": "Builder",

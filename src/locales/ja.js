@@ -1,4 +1,10 @@
 const dictionary = {
+    "Profile": "プロフィール",
+    "Personal details": "個人情報",
+    "Not specified": "未設定",
+    "User information": "ユーザー情報",
+    "Save changes": "変更を保存",
+    "Saving…": "保存中…",
     "Navigation": "ナビゲーション",
     "Dashboard": "ダッシュボード",
     "Builder": "ビルダー",

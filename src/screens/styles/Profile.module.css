@@ -1,0 +1,2 @@
+.fields { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 0 4px 12px; margin: 0; border: 0; }
+fieldset.fields { padding: 0; }
