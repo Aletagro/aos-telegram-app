@@ -1,4 +1,8 @@
 const dictionary = {
+    "Share profile": "Profil teilen",
+    "Player code copied": "Spielercode kopiert",
+    "Could not copy the player code": "Der Spielercode konnte nicht kopiert werden",
+
     "Profile": "Profil",
     "Personal details": "Persönliche Angaben",
     "Not specified": "Nicht angegeben",

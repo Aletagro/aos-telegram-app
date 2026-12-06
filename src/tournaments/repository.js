@@ -1,5 +1,12 @@
+import omit from 'lodash/omit'
+import {teamLineup, assignLineupSlots, rosterData, emptyRoster, vacateLineupPlace} from './lineup'
+import find from 'lodash/find'
+import map from 'lodash/map'
+import filter from 'lodash/filter'
+import some from 'lodash/some'
+import {registrationIsOpen, hasRegistration, myRegistration, canDrop, canManageEntry, playerAdditionError} from './registration'
 import {mockTournaments, MOCK_USER_ID} from './mockData'
-import {isActiveTournament, isMyTournament, STATUS} from './model'
+import {isActiveTournament, isMyTournament, isOrganizer, FORMAT, STATUS} from './model'
 
 // Локальные черновики прототипа храним отдельно от данных дашборда и реального бека.
 const DRAFTS_KEY = 'tournaments.prototype.drafts.v1'
@@ -28,8 +35,202 @@ export const saveDraft = draft => {
 
 export const getCreatedTournaments = () => getAll().filter(item => item.creatorId === MOCK_USER_ID)
 export const saveTournament = draft => {
-    const saved = {...saveDraft(draft), status: STATUS.REGISTRATION, formatLocked: true}
+    const saved = {...saveDraft(draft), status: STATUS.REGISTRATION, formatLocked: true, isRegOpen: true, rostersBeingAccepted: true}
     const items = loadDrafts().filter(item => item.id !== saved.id)
     localStorage.setItem(DRAFTS_KEY, JSON.stringify([saved, ...items]))
     return saved
+}
+
+// Запись одной операцией сохраняет заявку, игроков и участие в списке своих турниров.
+const storeTournament = tournament => {
+    const items = loadDrafts().filter(item => item.id !== tournament.id)
+    localStorage.setItem(DRAFTS_KEY, JSON.stringify([tournament, ...items]))
+    return tournament
+}
+
+const addRegistration = (tournamentId, profile, details) => {
+    const tournament = getTournament(tournamentId)
+    if (!registrationIsOpen(tournament)) throw new Error('Registration is closed.')
+    if (hasRegistration(tournament, MOCK_USER_ID)) throw new Error('You are already registered for this tournament.')
+    const paired = tournament.format !== FORMAT.SOLO
+    if (paired && (!details.name.trim() || !details.city.trim())) throw new Error('Enter a name and city.')
+    const entryId = crypto.randomUUID()
+    const player = {
+        id: crypto.randomUUID(), userId: MOCK_USER_ID, profileId: profile.id, tournamentId,
+        name: (profile.firstname || '').trim(), surname: (profile.lastname || '').trim(), country: (profile.country || '').trim(), city: (profile.city || '').trim(),
+        teamId: paired ? entryId : null, active: true, reserve: false, roster: null, games: {},
+        ...(tournament.format === FORMAT.TEAM ? {lineupSlot: 1} : {})
+    }
+    const entry = {
+        id: entryId, tournamentId, playerIds: [player.id], active: true, games: {},
+        registeredAt: new Date().toISOString(),
+        ...(paired ? {name: details.name.trim(), city: details.city.trim(), captainId: player.id} : {})
+    }
+    return storeTournament({
+        ...tournament,
+        entries: [...(tournament.entries || []), entry],
+        players: [...(tournament.players || []), player],
+        participantUserIds: [...tournament.participantUserIds, MOCK_USER_ID]
+    })
+}
+
+export const registerSolo = (tournamentId, profile) => {
+    if (getTournament(tournamentId).format !== FORMAT.SOLO) throw new Error('Create a team or pair to register.')
+    return addRegistration(tournamentId, profile)
+}
+
+export const registerTeam = (tournamentId, profile, details) => {
+    if (getTournament(tournamentId).format === FORMAT.SOLO) throw new Error('This is a singles tournament.')
+    return addRegistration(tournamentId, profile, details)
+}
+
+export const updateEntryDetails = (tournamentId, details) => {
+    const tournament = getTournament(tournamentId)
+    const {player, entry} = myRegistration(tournament, MOCK_USER_ID)
+    if (!entry || (entry.captainId !== player.id && !isOrganizer(tournament, MOCK_USER_ID))) throw new Error('Only the captain or an organizer can edit this entry.')
+    if (!details.name.trim() || !details.city.trim()) throw new Error('Enter a name and city.')
+    return storeTournament({...tournament, entries: map(tournament.entries, item => item.id === entry.id
+        ? {...item, name: details.name.trim(), city: details.city.trim()} : item)})
+}
+
+export const dropRegistration = tournamentId => {
+    const tournament = getTournament(tournamentId)
+    if (!canDrop(tournament)) throw new Error('Contact an organizer to drop from the tournament after the first round starts.')
+    if (!hasRegistration(tournament, MOCK_USER_ID)) throw new Error('You are not registered for this tournament.')
+    const {player, entry} = myRegistration(tournament, MOCK_USER_ID)
+    const removeEntry = tournament.format === FORMAT.SOLO || Boolean(entry && entry.captainId === player?.id)
+    const removedPlayers = filter(tournament.players, item =>
+        removeEntry && entry ? entry.playerIds.includes(item.id) : item.userId === MOCK_USER_ID)
+    const removedIds = map(removedPlayers, 'id')
+    const remainingEntries = filter(tournament.entries, item => !removeEntry || item.id !== entry?.id)
+    const teamMemberLeaving = tournament.format === FORMAT.TEAM && !removeEntry && entry
+    const players = teamMemberLeaving ? assignLineupSlots(tournament, entry) : tournament.players
+    return storeTournament({
+        ...tournament,
+        entries: map(remainingEntries, item => ({
+            ...(teamMemberLeaving && item.id === entry.id ? vacateLineupPlace(tournament, item, player.id) : item),
+            playerIds: filter(item.playerIds, id => !removedIds.includes(id))
+        })),
+        players: filter(players, item => !removedIds.includes(item.id)),
+        participantUserIds: filter(tournament.participantUserIds, id =>
+            id !== MOCK_USER_ID && !some(removedPlayers, {userId: id}))
+    })
+}
+
+const managedEntry = (tournament, entryId) => {
+    const entry = find(tournament.entries, {id: entryId})
+    if (tournament.format === FORMAT.SOLO || !canManageEntry(tournament, entry, MOCK_USER_ID)) {
+        throw new Error('Only the captain or an organizer can manage these players.')
+    }
+    return entry
+}
+
+const checkPlayerAccount = (tournament, profile) => {
+    if (profile.id && (hasRegistration(tournament, profile.userId) || some(tournament.players, player => String(player.profileId) === String(profile.id)))) {
+        throw new Error('This player already participates in this tournament.')
+    }
+}
+
+export const addTeamPlayer = (tournamentId, entryId, profile) => {
+    const tournament = getTournament(tournamentId)
+    const entry = managedEntry(tournament, entryId)
+    const error = playerAdditionError(tournament, entry)
+    if (error) throw new Error(error)
+    checkPlayerAccount(tournament, profile)
+    if (!profile.firstname.trim() || (!profile.id && !profile.lastname.trim())) throw new Error('Enter the player’s name and surname.')
+    const team = tournament.format === FORMAT.TEAM
+    const vacancy = team ? find(teamLineup(tournament, entry), place => !place.player) : null
+    const reserve = team && !vacancy
+    const player = {
+        id: crypto.randomUUID(), tournamentId, teamId: entryId,
+        userId: profile.id ? profile.userId : null, profileId: profile.id || null,
+        name: profile.firstname.trim(), surname: (profile.lastname || '').trim(),
+        country: profile.country || '', city: profile.id ? profile.city || '' : entry.city,
+        active: true, reserve, roster: null, games: {},
+        ...(team ? {lineupSlot: vacancy?.number || null, ...(vacancy ? vacancy.roster : emptyRoster)} : {})
+    }
+    return storeTournament({
+        ...tournament,
+        players: [...(team ? assignLineupSlots(tournament, entry) : tournament.players), player],
+        entries: map(tournament.entries, item => item.id === entryId ? {
+            ...item, playerIds: [...item.playerIds, player.id],
+            ...(vacancy ? {vacantSlots: omit(item.vacantSlots, vacancy.number)} : {})
+        } : item),
+        participantUserIds: player.userId ? [...tournament.participantUserIds, player.userId] : tournament.participantUserIds
+    })
+}
+
+export const removeTeamPlayer = (tournamentId, entryId, playerId) => {
+    const tournament = getTournament(tournamentId)
+    const entry = managedEntry(tournament, entryId)
+    if (!canDrop(tournament)) throw new Error('Players cannot be removed after the first round starts.')
+    const player = find(tournament.players, {id: playerId})
+    if (!entry.playerIds.includes(playerId)) throw new Error('This player is not in this entry.')
+    if (entry.captainId === playerId) throw new Error('The captain cannot be removed.')
+    return storeTournament({
+        ...tournament,
+        players: filter(tournament.format === FORMAT.TEAM ? assignLineupSlots(tournament, entry) : tournament.players, item => item.id !== playerId),
+        entries: map(tournament.entries, item => item.id === entryId ? {
+            ...(tournament.format === FORMAT.TEAM ? vacateLineupPlace(tournament, item, playerId) : item),
+            playerIds: filter(item.playerIds, id => id !== playerId)
+        } : item),
+        participantUserIds: filter(tournament.participantUserIds, id => id !== player.userId)
+    })
+}
+
+export const linkTeamPlayer = (tournamentId, entryId, playerId, profile) => {
+    const tournament = getTournament(tournamentId)
+    const entry = managedEntry(tournament, entryId)
+    const player = find(tournament.players, {id: playerId})
+    if (!entry.playerIds.includes(playerId) || player.userId) throw new Error('Select a player without an account.')
+    checkPlayerAccount(tournament, profile)
+    return storeTournament({
+        ...tournament,
+        players: map(tournament.players, item => item.id === playerId ? {
+            ...item, userId: profile.userId, profileId: profile.id,
+            name: profile.firstname, surname: profile.lastname || '', country: profile.country || '', city: profile.city || ''
+        } : item),
+        participantUserIds: [...tournament.participantUserIds, profile.userId]
+    })
+}
+
+const entryPlayer = (tournament, entry, playerId) => {
+    const player = find(tournament.players, {id: playerId})
+    if (!player || !entry.playerIds.includes(playerId)) throw new Error('Select a player from this entry.')
+    return player
+}
+
+export const transferCaptain = (tournamentId, entryId, playerId) => {
+    const tournament = getTournament(tournamentId)
+    const entry = managedEntry(tournament, entryId)
+    const player = entryPlayer(tournament, entry, playerId)
+    if (!player.userId) throw new Error('Link this player’s profile before making them captain.')
+    return storeTournament({...tournament, entries: map(tournament.entries, item => item.id === entryId
+        ? {...item, captainId: playerId} : item)})
+}
+
+// Замена, освобождение и заполнение места сохраняются вместе: промежуточного состава нет.
+export const changeTeamLineup = (tournamentId, entryId, {outgoingId, incomingId, slotNumber}) => {
+    const tournament = getTournament(tournamentId)
+    const entry = managedEntry(tournament, entryId)
+    if (tournament.format !== FORMAT.TEAM) throw new Error('Pairs do not have reserve players.')
+    const outgoing = outgoingId ? entryPlayer(tournament, entry, outgoingId) : null
+    const incoming = incomingId ? entryPlayer(tournament, entry, incomingId) : null
+    if (!outgoing && !incoming) throw new Error('Select a player to change the lineup.')
+    if (outgoing?.reserve) throw new Error('Select an active player to replace.')
+    if (incoming && !incoming.reserve) throw new Error('Select a reserve player.')
+    const lineup = teamLineup(tournament, entry)
+    const place = outgoing ? find(lineup, slot => slot.player?.id === outgoingId) : find(lineup, {number: slotNumber})
+    if (!place || (!outgoing && place.player)) throw new Error('Select a vacant active place.')
+    const roster = outgoing ? rosterData(outgoing) : place.roster
+    const vacantSlots = incoming ? omit(entry.vacantSlots, place.number) : {...entry.vacantSlots, [place.number]: roster}
+    const players = map(assignLineupSlots(tournament, entry), player => {
+        if (player.id === outgoingId) return {...player, ...emptyRoster, reserve: true, lineupSlot: null}
+        if (player.id === incomingId) return {...player, ...roster, reserve: false, active: true, lineupSlot: place.number}
+        return player
+    })
+    return storeTournament({
+        ...tournament, players,
+        entries: map(tournament.entries, item => item.id === entryId ? {...item, vacantSlots} : item)
+    })
 }

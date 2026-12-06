@@ -27,6 +27,8 @@ export const isMyTournament = (tournament, userId) => isOrganizer(tournament, us
  * @typedef {Object} Entry
  * @property {string} id
  * @property {string} tournamentId
+ * @property {string} captainId ID участника-капитана для команды или пары.
+ * @property {Object.<number, Object>} vacantSlots Ростеры временно свободных мест команды в локальном прототипе.
  * @property {string[]} playerIds
  * @property {Object.<string, Object>} games Ключи — номера туров.
  */
@@ -38,6 +40,7 @@ export const isMyTournament = (tournament, userId) => isOrganizer(tournament, us
  * @property {string|null} userId
  * @property {string|null} teamId
  * @property {boolean} active
+ * @property {number|null} lineupSlot Основное игровое место команды.
  * @property {boolean} reserve
  * @property {string|null} roster Сохранённая копия турнирного ростера.
  * @property {Object.<string, Object>} games

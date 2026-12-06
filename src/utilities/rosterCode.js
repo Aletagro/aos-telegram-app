@@ -41,6 +41,7 @@ export const encodeRosterCode = (rosterId) => {
 
 // Id списка из кода; null, если это не код ростера или в нём опечатка
 export const decodeRosterCode = (text) => {
+    if (/^(AOS|40K)[-\s]+PLAYER[-\s]+/i.test((text || '').trim())) return null
     let value = (text || '').toUpperCase().replace(/[^0-9A-Z]/g, '')
     if (value.startsWith(PREFIX)) value = value.slice(PREFIX.length)
     value = value.replace(/O/g, '0').replace(/[IL]/g, '1')

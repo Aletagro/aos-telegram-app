@@ -92,7 +92,7 @@ export const buildReglament = (tournament, rules = dataBase.data) => {
             : 'Players register through the tournament page in the app.',
         settings.entryLimit && `The first ${settings.entryLimit} ${entry} in registration order form the main list. Further entries join the waiting list.`,
         'For entry fees and payment details, contact the organizer.',
-        'If you cannot attend, withdraw your entry before the tournament starts or contact an organizer. Once play has started, contact an organizer to withdraw.',
+        'If you cannot attend, drop from the tournament before the tournament starts or contact an organizer. Once play has started, contact an organizer to drop from the tournament.',
         online
             ? 'Games are played online in Tabletop Simulator. Arrange a game time with your opponent within each round’s deadline.'
             : 'Bring your army, dice, measuring tools and access to your army rules. Check in with the organizers when you arrive.'

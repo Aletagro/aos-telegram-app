@@ -1,4 +1,8 @@
 const dictionary = {
+    "Share profile": "分享个人资料",
+    "Player code copied": "玩家代码已复制",
+    "Could not copy the player code": "无法复制玩家代码",
+
     "Profile": "个人资料",
     "Personal details": "个人信息",
     "Not specified": "未填写",

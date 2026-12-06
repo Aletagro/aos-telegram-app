@@ -3,6 +3,8 @@ import {ToastContainer, toast} from 'react-toastify'
 import {t} from '../utilities/i18n'
 import {main} from '../utilities/appState'
 import Constants from '../Constants'
+import {encodePlayerCode} from '../utilities/playerCode'
+import {copyText} from '../utilities/rosterCode'
 import countries from '../utilities/countries'
 import TextField from '../components/TextField'
 import SelectField from '../components/SelectField'
@@ -23,6 +25,12 @@ const Profile = () => {
     })
     const [savedProfile, setSavedProfile] = useState(profile)
     const [saving, setSaving] = useState(false)
+
+    const code = encodePlayerCode({tgId: main.user.tgId || main.tgId, vkId: main.user.vkId || main.vkId})
+    const shareProfile = async () => {
+        const copied = await copyText(code)
+        toast[copied ? 'success' : 'error'](t(copied ? 'Player code copied' : 'Could not copy the player code'), Constants.toastParams)
+    }
 
     const hasChanges = some(profile, (value, key) => value.trim() !== savedProfile[key])
 
@@ -99,6 +107,7 @@ const Profile = () => {
                 >
                     {t(saving ? 'Saving…' : 'Save changes')}
                 </Button>
+                <Button type='secondary' disabled={!code} onClick={shareProfile}>{t('Share profile')}</Button>
             </div>
         </Group>
         <ToastContainer/>

@@ -1,4 +1,8 @@
 const dictionary = {
+    "Share profile": "プロフィールを共有",
+    "Player code copied": "プレイヤーコードをコピーしました",
+    "Could not copy the player code": "プレイヤーコードをコピーできませんでした",
+
     "Profile": "プロフィール",
     "Personal details": "個人情報",
     "Not specified": "未設定",

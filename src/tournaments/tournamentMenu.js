@@ -1,0 +1,61 @@
+import map from 'lodash/map'
+import filter from 'lodash/filter'
+import {FORMAT, STATUS, isOrganizer} from './model'
+import {defaultSettings} from './settings'
+
+// Пока новые разделы не подключены, их пункты видны, но не ведут на пустые экраны.
+export const tournamentMenu = (tournament, userId) => {
+    const settings = {...defaultSettings(tournament.format, tournament.teamSize || 4), ...tournament.settings}
+    const organizer = isOrganizer(tournament, userId)
+    const participant = tournament.participantUserIds.includes(userId)
+    const draft = tournament.status === STATUS.DRAFT
+    const finished = tournament.status === STATUS.FINISHED
+    const cancelled = tournament.status === STATUS.CANCELLED
+    const open = !draft && !finished && !cancelled
+    const round = Number(tournament.round) || 0
+    const playing = open && tournament.isRoundActive
+    const standingsPublic = finished || tournament.isPlayersListShow !== false
+    const rostersPublic = finished || Boolean(tournament.isRostersShow)
+    const acceptingRosters = open && Boolean(tournament.rostersBeingAccepted)
+    const paired = tournament.format !== FORMAT.SOLO
+    const state = {tournamentId: tournament.id}
+
+    const sections = [
+        {title: 'Now', items: [
+            {show: participant && playing, title: 'Your game', hint: `Round ${round}`, primary: true},
+            {show: participant && playing, title: 'Call a judge', danger: true},
+            {show: participant && open && settings.sportsmanship && round === Number(settings.rounds), title: 'Sportsmanship voting'},
+            {show: participant && open && settings.painting && tournament.isPaintVotingOpen, title: 'Painting voting'}
+        ]},
+        {title: 'Organizer', items: [
+            {show: draft && tournament.creatorId === userId, title: 'Edit draft', to: 'tournaments/create/1', state: {...state, title: 'Create Tournament'}},
+            {show: organizer && !draft, title: 'Organizer dashboard'}
+        ]},
+        {title: 'Tournament', items: [
+            {show: !draft && !cancelled && round > 0, title: 'Rounds', hint: `${round} / ${settings.rounds}`},
+            {show: !draft && (organizer || standingsPublic), title: round || finished ? 'Standings' : 'Participants', hidden: !standingsPublic},
+            {show: !draft && tournament.format === FORMAT.TEAM && (organizer || standingsPublic), title: 'Individual standings', hidden: !standingsPublic},
+            {show: !draft && (organizer || ((round || finished) && standingsPublic)), title: finished ? 'Winners' : 'Tournament leaders', hidden: !standingsPublic || (!round && !finished)},
+            {show: !draft && (organizer || rostersPublic), title: 'Tournament statistics', hidden: !rostersPublic},
+            {show: !draft && (organizer || rostersPublic), title: 'Army lists', hidden: !rostersPublic},
+            {show: true, title: 'Reglament', to: 'tournaments/reglament', state}
+        ]},
+        {title: paired ? 'Your team and army' : 'Your army', items: [
+            {show: participant && !draft && paired, title: tournament.format === FORMAT.TEAM ? 'Your team' : 'Your pair', to: 'tournaments/registration', state},
+            {show: participant && !draft, title: 'Your army list'},
+            {show: participant && acceptingRosters, title: 'Submit or edit army list'},
+            {show: !draft && settings.photoValidation && (organizer || (participant && open)), title: 'Army photo validation'},
+            {show: !draft && settings.challenges && !round && !cancelled && !finished, title: 'First-round challenges'},
+            {show: participant && open && settings.painting, title: 'Enter painting competition'}
+        ]},
+    ]
+    return filter(map(sections, section => ({...section, items: filter(section.items, 'show')})), section => section.items.length)
+}
+
+export const tournamentStatusLabel = tournament => {
+    if (tournament.status === STATUS.DRAFT) return 'Draft'
+    if (tournament.status === STATUS.FINISHED) return 'Tournament finished'
+    if (tournament.status === STATUS.CANCELLED) return 'Tournament cancelled'
+    if (tournament.round) return `Round ${tournament.round} · ${tournament.isRoundActive ? 'In progress' : 'Break'}`
+    return tournament.isRegOpen === false ? 'Registration closed' : 'Registration open'
+}

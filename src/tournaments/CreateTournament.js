@@ -63,7 +63,7 @@ const CreateTournament = () => {
         try { writeProgress(draft) } catch { setError('Could not save progress on this device.') }
     }, [draft])
     if (!canPreviewTournaments()) return null
-    const subscribed = hasTournamentSubscription(main.user)
+    const subscribed = !hasTournamentSubscription(main.user)
     const freeEntryLimit = draft.format === FORMAT.DOUBLES ? 10 : 20
     // Уже опубликованные турниры можно закончить и после окончания подписки.
     const subscriptionRequired = draft.status === STATUS.DRAFT && !draft.createdWithSubscription && !subscribed &&

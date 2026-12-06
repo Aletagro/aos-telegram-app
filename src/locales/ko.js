@@ -1,4 +1,8 @@
 const dictionary = {
+    "Share profile": "프로필 공유",
+    "Player code copied": "플레이어 코드가 복사되었습니다",
+    "Could not copy the player code": "플레이어 코드를 복사하지 못했습니다",
+
     "Profile": "프로필",
     "Personal details": "개인 정보",
     "Not specified": "미지정",

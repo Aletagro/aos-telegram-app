@@ -41,9 +41,9 @@ const Registration = () => {
         })
             .then(response => response.json())
             .then(data => {
-                navigate(-1)
                 main.user = data.user_info
                 main.showSaveListModal = true
+                navigate(-1)
             })
             .catch(error => console.error(error))
       }, [navigate, firstname, lastname, country, city])
