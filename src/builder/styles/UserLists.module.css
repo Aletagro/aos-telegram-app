@@ -1,9 +1,9 @@
 #buttonContainer {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 14px;
+    gap: var(--saved-roster-gap, 14px);
     width: 100%;
-    margin-top: 14px;
+    margin-top: var(--saved-roster-top-spacing, 14px);
     margin-bottom: 16px;
 }
 #listContainer {
@@ -32,7 +32,7 @@
     right: 0;
     bottom: 0;
     left: 0;
-    padding: 28px 12px 10px;
+    padding: var(--saved-roster-caption-padding, 28px 12px 10px);
     background: linear-gradient(to top, rgba(10, 8, 4, 0.92), rgba(10, 8, 4, 0));
 }
 #text {

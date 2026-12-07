@@ -1,4 +1,7 @@
 import React, {useState} from 'react'
+import {useNavigate} from 'react-router-dom'
+import {canViewRoster, canSubmitRoster} from './rosterPolicy'
+import {teamRosterValidation} from './teamRosterValidation'
 import map from 'lodash/map'
 import filter from 'lodash/filter'
 import compact from 'lodash/compact'
@@ -6,6 +9,7 @@ import some from 'lodash/some'
 import {main} from '../utilities/appState'
 import {fetchPlayerByCode} from '../utilities/playerCode'
 import Button from '../components/Button'
+import ListStatus from '../builder/ListStatus'
 import TextField from '../components/TextField'
 import SelectField from '../components/SelectField'
 import Modal from '../components/Modal'
@@ -144,6 +148,7 @@ const LineupChange = ({tournament, entry, target, mode, onChange, onClose}) => {
 }
 
 const TeamPlayers = ({tournament, entry, onChange}) => {
+    const navigate = useNavigate()
     const [adding, setAdding] = useState(false)
     const [linking, setLinking] = useState(null)
     const [removing, setRemoving] = useState(null)
@@ -155,6 +160,12 @@ const TeamPlayers = ({tournament, entry, onChange}) => {
     const primary = team ? compact(map(teamLineup(tournament, entry), 'player')) : members
     const reserves = filter(members, 'reserve')
     const canManage = canManageEntry(tournament, entry, MOCK_USER_ID)
+    const [rosterIssuesExpanded, setRosterIssuesExpanded] = useState(false)
+    const validation = !tournament.round && (canManage || some(members, {userId: MOCK_USER_ID})) ? teamRosterValidation(tournament, entry, require('../utilities/db').data) : null
+    const viewRoster = player => {
+        setActionPlayer(null)
+        navigate('/tournaments/roster', {state: {title: playerName(player), tournamentId: tournament.id, playerId: player.id}})
+    }
     const additionError = playerAdditionError(tournament, entry)
 
     const openLineupChange = mode => {
@@ -180,7 +191,7 @@ const TeamPlayers = ({tournament, entry, onChange}) => {
             </span> : null}
         </div>
         <div className={Styles.memberActions}>
-            {canManage && (team || !player.userId || player.id !== entry.captainId) ? <button type='button'
+            {((canManage && (team || !player.userId || player.id !== entry.captainId)) || canViewRoster(tournament, player, MOCK_USER_ID) || canSubmitRoster(tournament, player, MOCK_USER_ID)) ? <button type='button'
                 className={Styles.playerActionsButton} aria-label={`Actions for ${playerName(player)}`} aria-haspopup='dialog'
                 aria-expanded={actionPlayer?.id === player.id} onClick={() => setActionPlayer(player)}>
                 <svg width='22' height='22' viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'>
@@ -191,6 +202,23 @@ const TeamPlayers = ({tournament, entry, onChange}) => {
     </div>
 
     return <div className={Styles.players}>
+        {validation ? <ListStatus
+            className={Styles.rosterValidation}
+            errors={map(validation.issues, issue => issue.message)}
+            warnings={!validation.complete ? [`Submitted army lists: ${validation.submitted} / ${validation.expected}. Only submitted lists have been checked.`] : []}
+            title={validation.issues.length ? 'Team army lists need attention' : validation.complete ? 'Team army lists are ready' : 'Team army lists are incomplete'}
+            expanded={rosterIssuesExpanded}
+            onToggle={() => setRosterIssuesExpanded(value => !value)}
+            renderIssueContent={message => {
+                const issue = validation.issues.find(item => item.message === message)
+                return <>{message}{map(issue?.playerIds, id => {
+                    const player = members.find(member => member.id === id)
+                    return canViewRoster(tournament, player, MOCK_USER_ID)
+                        ? <button key={id} className={Styles.rosterLink} onClick={() => viewRoster(player)}>{playerName(player)}</button>
+                        : <span key={id}> {playerName(player)}</span>
+                })}</>
+            }}
+        /> : null}
         {team ? <h4 className={Styles.rosterHeading}>Active players</h4> : null}
         {map(primary, renderPlayer)}
         <p className={Styles.count}>{primary.length} / {team ? tournament.teamSize : 2} players</p>
@@ -206,14 +234,15 @@ const TeamPlayers = ({tournament, entry, onChange}) => {
             Content={() => <AddPlayer tournament={tournament} entry={entry} guest={linking} onChange={onChange}
                 onClose={() => {setAdding(false); setLinking(null)}}/>}/> : null}
         {actionPlayer ? <Modal visible title={playerName(actionPlayer)} onClose={() => setActionPlayer(null)} Content={() => <div className={Styles.playerActionsMenu}>
-            {!actionPlayer.userId ? <Button type='secondary' onClick={() => {setLinking(actionPlayer); setActionPlayer(null)}}>Link profile</Button> : null}
-            {actionPlayer.userId && actionPlayer.id !== entry.captainId ? <Button type='secondary' onClick={() => openLineupChange('captain')}>Make captain</Button> : null}
-            {team && actionPlayer.reserve ? <Button type='secondary' onClick={() => openLineupChange('activate')}>Make active</Button> : null}
-            {team && !actionPlayer.reserve ? <>
+            {(canViewRoster(tournament, actionPlayer, MOCK_USER_ID) || canSubmitRoster(tournament, actionPlayer, MOCK_USER_ID)) ? <Button type='secondary' onClick={() => viewRoster(actionPlayer)}>Army list</Button> : null}
+            {canManage && !actionPlayer.userId ? <Button type='secondary' onClick={() => {setLinking(actionPlayer); setActionPlayer(null)}}>Link profile</Button> : null}
+            {canManage && actionPlayer.userId && actionPlayer.id !== entry.captainId ? <Button type='secondary' onClick={() => openLineupChange('captain')}>Make captain</Button> : null}
+            {canManage && team && actionPlayer.reserve ? <Button type='secondary' onClick={() => openLineupChange('activate')}>Make active</Button> : null}
+            {canManage && team && !actionPlayer.reserve ? <>
                 <Button type='secondary' disabled={!reserves.length} onClick={() => openLineupChange('replace')}>Replace with reserve</Button>
                 <Button type='secondary' onClick={() => openLineupChange('reserve')}>Move to reserves</Button>
             </> : null}
-            {canDrop(tournament) && actionPlayer.id !== entry.captainId ? <Button type='danger'
+            {canManage && canDrop(tournament) && actionPlayer.id !== entry.captainId ? <Button type='danger'
                 onClick={() => {setRemoving(actionPlayer); setActionPlayer(null); setError('')}}>Remove player</Button> : null}
         </div>}/> : null}
         {lineupChange ? <Modal visible title={playerName(lineupChange.player)} onClose={() => setLineupChange(null)}

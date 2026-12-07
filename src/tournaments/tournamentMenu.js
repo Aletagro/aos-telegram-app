@@ -1,6 +1,7 @@
 import map from 'lodash/map'
 import filter from 'lodash/filter'
 import {FORMAT, STATUS, isOrganizer} from './model'
+import {myRegistration} from './registration'
 import {defaultSettings} from './settings'
 
 // Пока новые разделы не подключены, их пункты видны, но не ведут на пустые экраны.
@@ -16,9 +17,11 @@ export const tournamentMenu = (tournament, userId) => {
     const playing = open && tournament.isRoundActive
     const standingsPublic = finished || tournament.isPlayersListShow !== false
     const rostersPublic = finished || Boolean(tournament.isRostersShow)
-    const acceptingRosters = open && Boolean(tournament.rostersBeingAccepted)
     const paired = tournament.format !== FORMAT.SOLO
     const state = {tournamentId: tournament.id}
+    const ownPlayer = myRegistration(tournament, userId).player
+    const playerId = ownPlayer?.id
+    const rosterState = {...state, playerId}
 
     const sections = [
         {title: 'Now', items: [
@@ -31,23 +34,22 @@ export const tournamentMenu = (tournament, userId) => {
             {show: draft && tournament.creatorId === userId, title: 'Edit draft', to: 'tournaments/create/1', state: {...state, title: 'Create Tournament'}},
             {show: organizer && !draft, title: 'Organizer dashboard'}
         ]},
+        {title: paired ? 'Your team and army' : 'Your army', items: [
+            {show: participant && !draft && paired, title: tournament.format === FORMAT.TEAM ? 'Your team' : 'Your pair', to: 'tournaments/registration', state},
+            {show: participant && !draft, title: 'Your army list', to: 'tournaments/roster', state: rosterState},
+            {show: !draft && settings.photoValidation && (organizer || (participant && open)), title: 'Army photo validation'},
+            {show: !draft && settings.challenges && !round && !cancelled && !finished, title: 'First-round challenges'},
+            {show: participant && open && settings.painting, title: 'Enter painting competition'}
+        ]},
         {title: 'Tournament', items: [
             {show: !draft && !cancelled && round > 0, title: 'Rounds', hint: `${round} / ${settings.rounds}`},
             {show: !draft && (organizer || standingsPublic), title: round || finished ? 'Standings' : 'Participants', hidden: !standingsPublic},
             {show: !draft && tournament.format === FORMAT.TEAM && (organizer || standingsPublic), title: 'Individual standings', hidden: !standingsPublic},
             {show: !draft && (organizer || ((round || finished) && standingsPublic)), title: finished ? 'Winners' : 'Tournament leaders', hidden: !standingsPublic || (!round && !finished)},
             {show: !draft && (organizer || rostersPublic), title: 'Tournament statistics', hidden: !rostersPublic},
-            {show: !draft && (organizer || rostersPublic), title: 'Army lists', hidden: !rostersPublic},
+            {show: !draft && (organizer || rostersPublic), title: 'Army lists', to: 'tournaments/rosters', state, hidden: !rostersPublic},
             {show: true, title: 'Reglament', to: 'tournaments/reglament', state}
-        ]},
-        {title: paired ? 'Your team and army' : 'Your army', items: [
-            {show: participant && !draft && paired, title: tournament.format === FORMAT.TEAM ? 'Your team' : 'Your pair', to: 'tournaments/registration', state},
-            {show: participant && !draft, title: 'Your army list'},
-            {show: participant && acceptingRosters, title: 'Submit or edit army list'},
-            {show: !draft && settings.photoValidation && (organizer || (participant && open)), title: 'Army photo validation'},
-            {show: !draft && settings.challenges && !round && !cancelled && !finished, title: 'First-round challenges'},
-            {show: participant && open && settings.painting, title: 'Enter painting competition'}
-        ]},
+        ]}
     ]
     return filter(map(sections, section => ({...section, items: filter(section.items, 'show')})), section => section.items.length)
 }

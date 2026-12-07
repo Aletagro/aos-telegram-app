@@ -1,3 +1,4 @@
+import {clearRosterSession} from '../tournaments/rosterSession'
 import {t} from '../utilities/i18n'
 import React, {useCallback, useEffect, useReducer, useState} from 'react'
 import {useNavigate} from 'react-router-dom'
@@ -131,6 +132,7 @@ const Lists = () => {
     }
 
     const handleNavigateToRoster = (list) => {
+        clearRosterSession()
         newPoints = JSON.parse(list.points) || {all: 0}
         const regiments = map(JSON.parse(list.regiments), (regiment) => {
             const _regiment = JSON.parse(regiment)

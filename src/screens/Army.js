@@ -1,3 +1,4 @@
+import {clearRosterSession} from '../tournaments/rosterSession'
 import {t} from '../utilities/i18n'
 import React from 'react'
 import {useLocation, useNavigate} from 'react-router-dom'
@@ -88,6 +89,7 @@ const Army = () => {
     }
 
     const handleClickBuilder = () => {
+        clearRosterSession()
         if (roster.allegianceId !== allegiance.id) {
             cleanBuilder()
             roster.allegiance = allegiance.name

@@ -1,8 +1,10 @@
 import React, {useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react'
 import {MemoryRouter, UNSAFE_NavigationContext as NavigationContext, useLocation} from 'react-router-dom'
+import {ToastContainer} from 'react-toastify'
 import {TabContext, createTabUiState} from './TabContext'
 import {t} from '../utilities/i18n'
 import './tabs.css'
+import {rosterSession, clearRosterSession} from '../tournaments/rosterSession'
 import {canPreviewTournaments} from '../tournaments/access'
 
 export const TABS = [
@@ -31,7 +33,8 @@ function Stack({tab, active, onOpen, controllers, children}) {
         const route = (method) => (to, state, options) => {
             remember()
             const pathname = typeof to === 'string' ? to.split(/[?#]/)[0] : to.pathname
-            const target = getRouteTab(pathname)
+            const tournamentEditor = tab.id === 'tournaments' && rosterSession.target && builderPaths.has(pathname) && pathname !== '/userLists'
+            const target = tournamentEditor ? tab.id : getRouteTab(pathname)
             if (target && target !== tab.id) {
                 onOpen(target, {...(typeof to === 'string' ? {pathname: to} : to), state})
             } else {
@@ -43,8 +46,9 @@ function Stack({tab, active, onOpen, controllers, children}) {
                 context.navigator[method](sameLocation ? {...to, key: current.key} : to, state, options)
             }
         }
-        return {...context.navigator, push: route('push'), replace: route('replace'), go: (delta) => {
+        return {...context.navigator, get index() {return context.navigator.index}, push: route('push'), replace: route('replace'), go: (delta) => {
             remember()
+            if (tab.id === 'tournaments' && rosterSession.target && context.navigator.index + delta <= rosterSession.target.sourceIndex) clearRosterSession()
             const current = currentLocation.current
             const wizard = current.pathname.match(/^\/tournaments\/create\/([2-4])$/)
             if (wizard && delta < 0) {
@@ -78,6 +82,7 @@ function Stack({tab, active, onOpen, controllers, children}) {
     return <TabContext.Provider value={tabContext}>
         <NavigationContext.Provider value={navigationContext}>
             {children}
+            {tab.id === 'tournaments' ? <ToastContainer containerId='tournament-rosters'/> : null}
         </NavigationContext.Provider>
     </TabContext.Provider>
 }

@@ -17,7 +17,8 @@ import findIndex from 'lodash/findIndex'
 
 const dataBase = require('./db')
 
-export const loadListToRoster = (list, asCopy = false) => {
+export const prepareListForBuilder = (list, asCopy = false) => {
+    const result = {}
     let newPoints = {all: 0}
     const getEncantmentsPoints = (unit) => {
         let points = 0
@@ -107,25 +108,34 @@ export const loadListToRoster = (list, asCopy = false) => {
     if (size(tactics) > 0) {
         tactics = compact(map(tactics, getTactic))
     }
-    roster.id = asCopy ? undefined : list.id
-    roster.allegiance = list.allegiance
-    roster.allegianceId = list.allegiance_id
-    roster.auxiliaryUnits = list.auxiliary_units ? getUnits(JSON.parse(list.auxiliary_units), true) : []
-    roster.battleFormation = list.battle_formation
-    roster.factionTerrain = list.faction_terrain
-    roster.generalRegimentIndex = list.general_regiment_index
-    roster.grandAlliance = list.grand_alliance
-    roster.manifestationLore = list.manifestation_lore
-    roster.manifestationsList = list.manifestations_list ? getUnits(JSON.parse(list.manifestations_list)) : []
-    roster.points = newPoints
-    roster.pointsLimit = list.points_limit
-    roster.prayersLore = list.prayers_lore
-    roster.regimentOfRenown = list.regiment_of_renown ? find(dataBase.data.ability_group, ['id', JSON.parse(list.regiment_of_renown)?.id]) : null
-    roster.regiments = regiments
-    roster.regimentsOfRenownUnits = list.regiments_of_renown_units ? getUnits(JSON.parse(list.regiments_of_renown_units), true, true) : []
-    roster.tactics = tactics
-    roster.spellsLore = list.spells_lore
-    roster.isPublic = list.is_public
-    roster.note = list.note
-    roster.name = list.name
+    result.id = asCopy ? undefined : list.id
+    result.allegiance = list.allegiance
+    result.allegianceId = list.allegiance_id
+    result.auxiliaryUnits = list.auxiliary_units ? getUnits(JSON.parse(list.auxiliary_units), true) : []
+    result.battleFormation = list.battle_formation
+    result.factionTerrain = list.faction_terrain
+    result.generalRegimentIndex = list.general_regiment_index
+    result.grandAlliance = list.grand_alliance
+    result.manifestationLore = list.manifestation_lore
+    result.manifestationsList = list.manifestations_list ? getUnits(JSON.parse(list.manifestations_list)) : []
+    result.points = newPoints
+    result.pointsLimit = list.points_limit
+    result.prayersLore = list.prayers_lore
+    result.regimentOfRenown = list.regiment_of_renown ? find(dataBase.data.ability_group, ['id', JSON.parse(list.regiment_of_renown)?.id]) : null
+    result.regiments = regiments
+    result.regimentsOfRenownUnits = list.regiments_of_renown_units ? getUnits(JSON.parse(list.regiments_of_renown_units), true, true) : []
+    result.tactics = tactics
+    result.spellsLore = list.spells_lore
+    result.isPublic = list.is_public
+    result.note = list.note
+    result.noteText = JSON.parse(list.note || '{}').noteText || ''
+    result.name = list.name
+    result.otherEnhancements = list.otherEnhancements || []
+    result.withoutBattleFormation = list.withoutBattleFormation || false
+    result.requiredGeneral = list.requiredGeneral || null
+    result.requiredUnitsIds = list.requiredUnitsIds || []
+    result.requiredUnitsLimit = list.requiredUnitsLimit
+    return result
 }
+
+export const loadListToRoster = (list, asCopy = false) => Object.assign(roster, prepareListForBuilder(list, asCopy))

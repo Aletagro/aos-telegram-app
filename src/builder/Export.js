@@ -27,12 +27,12 @@ const Export = () => {
     // eslint-disable-next-line
     const [_, forceUpdate] = useReducer((x) => x + 1, 0)
     const [isCopy, setIsCopy] = useState(false)
-    const {handleClickSaveButton, saveModal} = useSaveList()
+    const {handleClickSaveButton, saveModal, tournamentEditor} = useSaveList()
     const errors = getErrors(roster)
     const warnings = getWarnings(roster)
     const wounds = getWoundsCount(roster)
     const drops = getDropsCount(roster)
-    const disableButton = Boolean(size(errors))
+    const disableButton = Boolean(size(errors)) && !tournamentEditor.organizer
 
     const getErrorText = (error) => `- ${error}`
 
@@ -137,7 +137,7 @@ ${getFooter()}
 
     return <div id={Styles.container}>
         <div id={Styles.buttonContainer}>
-            <Button className={disableButton ? Styles.disableButton : Styles.button} disabled={disableButton} onClick={handleClickSaveButton}>{t('Save List')}</Button>
+            <Button className={disableButton ? Styles.disableButton : Styles.button} disabled={disableButton} onClick={handleClickSaveButton}>{tournamentEditor.active ? 'Submit army list' : t('Save List')}</Button>
         </div>
         {disableButton
             ? <p id={Styles.errorText}>{t('Until all errors are corrected, the list cannot be saved')}</p>

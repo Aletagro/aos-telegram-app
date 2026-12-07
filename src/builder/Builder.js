@@ -49,7 +49,7 @@ const Builder = () => {
     const [showIssues, setShowIssues] = useState(false)
     const statusRef = useRef(null)
     const [flashRegiment, setFlashRegiment] = useState(null)
-    const {handleClickSaveButton, saveModal} = useSaveList()
+    const {handleClickSaveButton, saveModal, tournamentEditor} = useSaveList()
     const _alliganceId = alliganceId || allegiance?.id
     const navigate = useNavigate()
     // eslint-disable-next-line
@@ -431,9 +431,11 @@ const Builder = () => {
     const hasLores = spellsLores.length > 0 || preyersLores.length > 0 || manifestationsLores.length > 0 || factionTerrains.length > 0
 
     return <div id='column' className='Chapter'>
+
+
         <div id='summary'>
         <SummaryCard alliance={roster.grandAlliance} army={roster.allegiance} onClick={handleClickAllegiance}>
-            <Stat label={t('Points')} value={`${roster.points?.all}/${roster.pointsLimit}`} onClick={handleOpenModal} />
+            <Stat label={t('Points')} value={`${roster.points?.all}/${roster.pointsLimit}`} onClick={tournamentEditor.active ? undefined : handleOpenModal} />
             <Stat label={t('Drops')} value={getDropsCount(roster)} />
             <Stat label={t('Wounds')} value={getWoundsCount(roster)} />
         </SummaryCard>
@@ -505,8 +507,8 @@ const Builder = () => {
                 <span className={`${SaveStyles.points} ${pointError ? SaveStyles.pointsOver : ''}`}>{roster.points?.all}/{roster.pointsLimit} {t('pts')}</span>
                 <span className={SaveStyles.hint}>{hasErrors || size(warnings) ? getStatusText(errors, warnings) : t('Ready to save')}</span>
             </div>
-            <Button className={SaveStyles.button} type={hasErrors ? 'secondary' : 'primary'} onClick={hasErrors ? handleReview : handleClickSaveButton}>
-                {hasErrors ? t('Review') : t('Save list')}
+            <Button className={SaveStyles.button} type={hasErrors ? 'secondary' : 'primary'} onClick={hasErrors && !tournamentEditor.organizer ? handleReview : handleClickSaveButton}>
+                {hasErrors && !tournamentEditor.organizer ? t('Review') : tournamentEditor.active ? 'Submit army list' : t('Save list')}
             </Button>
         </div>
         {saveModal}

@@ -1,3 +1,5 @@
+import pick from 'lodash/pick'
+import {canSubmitRoster, ownsRoster} from './rosterPolicy'
 import omit from 'lodash/omit'
 import {teamLineup, assignLineupSlots, rosterData, emptyRoster, vacateLineupPlace} from './lineup'
 import find from 'lodash/find'
@@ -233,4 +235,28 @@ export const changeTeamLineup = (tournamentId, entryId, {outgoingId, incomingId,
         ...tournament, players,
         entries: map(tournament.entries, item => item.id === entryId ? {...item, vacantSlots} : item)
     })
+}
+
+export const submitPlayerRoster = (tournamentId, playerId, snapshot, stat, errors = []) => {
+    const tournament = getTournament(tournamentId)
+    const player = find(tournament.players, {id: playerId})
+    if (!player || !canSubmitRoster(tournament, player, MOCK_USER_ID)) throw new Error('Army list submission is not available for this player.')
+    if (errors.length && !isOrganizer(tournament, MOCK_USER_ID)) throw new Error('Fix the army list errors before submitting.')
+    const updated = {roster: JSON.stringify(snapshot), roster_stat: JSON.stringify(stat), rosterUpdatedAt: new Date().toISOString()}
+    return storeTournament({...tournament, players: map(tournament.players, item => item.id === playerId ? {...item, ...updated} : item)})
+}
+
+export const confirmPlayerRoster = (tournamentId, playerId, errors = []) => {
+    const tournament = getTournament(tournamentId)
+    const player = find(tournament.players, {id: playerId})
+    if (!player?.roster || (!ownsRoster(tournament, player, MOCK_USER_ID) && !isOrganizer(tournament, MOCK_USER_ID))) throw new Error('You cannot confirm this army list.')
+    if (errors.length) throw new Error('Fix the army list errors before confirming.')
+    return storeTournament({...tournament, players: map(tournament.players, item => item.id === playerId
+        ? {...item, rosterUpdatedAt: new Date().toISOString()} : item)})
+}
+
+export const updateRosterVisibility = (tournamentId, changes) => {
+    const tournament = getTournament(tournamentId)
+    if (!isOrganizer(tournament, MOCK_USER_ID)) throw new Error('Only an organizer can change army list settings.')
+    return storeTournament({...tournament, ...pick(changes, ['isRostersShow', 'rostersBeingAccepted'])})
 }

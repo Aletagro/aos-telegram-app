@@ -70,7 +70,7 @@ const RosterEasy = ({roster, onClick}) => {
 
     return <div id={Styles.container} onClick={handleClick}>
         <p>{t('Player:')} {roster.lastname} {roster.firstname}</p> 
-        <p>{t('List Name:')} {roster.name}</p> 
+        {roster.name ? <p>{t('List Name:')} {roster.name}</p> : null}
         <p>{t('Grand Alliance:')} {roster.grand_alliance}</p>
         <p>{t('Faction:')} {roster.allegiance}</p>
         <p>{t('Battle Formation:')} {roster.battle_formation}{points.battleFormation ? ` (${points.battleFormation} ${t('points')})` : null}</p>

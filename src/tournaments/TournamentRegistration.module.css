@@ -1,25 +1,25 @@
-.page h2 { margin: 8px 0 18px; color: #1d1810; font: 24px/1.2 'Minion Pro Bold'; text-align: center; }
-.fields { display: grid; gap: 14px; margin: 0; padding: 0 0 14px; min-width: 0; border: 0; }
+.page h2 { margin: 8px 0 16px; color: #1d1810; font: 24px/1.2 'Minion Pro Bold'; text-align: center; }
+.fields { display: grid; gap: 16px; margin: 0; padding: 0 0 16px; min-width: 0; border: 0; }
 .fields p { margin: 0; line-height: 1.4; }
 .hint { color: #8a7a4f; font-size: 14px; line-height: 1.4; }
-.notice { margin: 12px 0 18px; padding: 14px; border: 1px solid #b0953f; border-radius: 14px; background: #fff; color: #8a6d1f; line-height: 1.4; }
+.notice { margin: 12px 0 16px; padding: 16px; border: 1px solid #b0953f; border-radius: 14px; background: #fff; color: #8a6d1f; line-height: 1.4; }
 .error { color: #8c2a1d; line-height: 1.4; }
-.submit { width: 100%; margin: 14px 0 20px; }
-.member { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 2px; border-bottom: 1px solid #e8e8e8; color: #1d1810; }
+.submit { width: 100%; margin: 16px 0 20px; }
+.member { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 4px; border-bottom: 1px solid #e8e8e8; color: #1d1810; }
 
-.players { padding: 0 0 14px; }
+.players { padding: 0 0 16px; }
 .memberName { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
-.players .count { margin: 12px 2px 0; color: #8a7a4f; font-size: 14px; line-height: 1.4; }
+.players .count { margin: 12px 4px 0; color: #8a7a4f; font-size: 14px; line-height: 1.4; }
 .memberName { display: grid; gap: 4px; }
 .memberActions { display: flex; flex-shrink: 0; align-items: center; gap: 8px; }
-.rosterHeading { margin: 18px 2px 4px; color: #8a6d1f; font: 16px/1.3 'Minion Pro Bold'; }
+.rosterHeading { margin: 16px 4px 4px; color: #8a6d1f; font: 16px/1.3 'Minion Pro Bold'; }
 .addButton { width: 100%; margin: 16px 0 8px; }
-.addForm { display: grid; gap: 14px; }
+.addForm { display: grid; gap: 16px; }
 .addForm .fields { padding-bottom: 0; }
 .methods { display: flex; padding: 4px; gap: 4px; border: 1px solid #c9b36a; border-radius: 14px; }
-.methods button { flex: 1; padding: 9px 5px; border: 0; border-radius: 10px; background: #fff; color: #8a6d1f; font: inherit; font-size: 14px; cursor: pointer; }
+.methods button { flex: 1; padding: 8px; border: 0; border-radius: 10px; background: #fff; color: #8a6d1f; font: inherit; font-size: 14px; cursor: pointer; }
 .methods button[aria-pressed='true'] { background: #241c0b; color: #f0d98a; }
-.found { display: grid; gap: 5px; padding: 12px; border: 1px solid #c9b36a; border-radius: 14px; color: #1d1810; }
+.found { display: grid; gap: 4px; padding: 12px; border: 1px solid #c9b36a; border-radius: 14px; color: #1d1810; }
 .found span { color: #8a7a4f; font-size: 14px; }
 
 .playerActionsButton { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 1px solid #d8c88a; border-radius: 12px; background: #fff; color: #8a6d1f; cursor: pointer; }
@@ -27,3 +27,7 @@
 .playerActionsButton:focus-visible { outline: 2px solid #b0953f; outline-offset: 2px; }
 .playerActionsMenu { display: grid; gap: 12px; }
 .playerActionsMenu > button { width: 100%; }
+.rosterLink { padding: 4px 8px 4px 0; border: 0; background: none; color: #8a6d1f; text-decoration: underline; font: inherit; cursor: pointer; }
+
+.rosterValidation > button { padding: 12px 16px; }
+.rosterValidation > ul { padding: 0 16px 12px 56px; }

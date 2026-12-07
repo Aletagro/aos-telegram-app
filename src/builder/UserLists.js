@@ -1,3 +1,4 @@
+import {clearRosterSession} from '../tournaments/rosterSession'
 import {t} from '../utilities/i18n'
 import React, {useCallback, useEffect, useReducer, useState} from 'react'
 import {useNavigate} from 'react-router-dom'
@@ -10,17 +11,16 @@ import {encodeRosterCode, copyText} from '../utilities/rosterCode'
 import Modal from '../components/Modal'
 import Constants from '../Constants'
 import Button from '../components/Button'
+import SavedRosterCard from '../components/SavedRosterCard'
 import InfoNote from '../components/InfoNote'
 import {isSupporter, getSupportUntil, formatSupportDate, openSupportPage} from '../utilities/support'
 import {ModalActions, ModalButton} from '../components/ModalActions'
 
 import map from 'lodash/map'
-import find from 'lodash/find'
 import includes from 'lodash/includes'
 
 import Styles from './styles/UserLists.module.css'
 
-const dataBase = require('../utilities/db')
 
 const UserLists = () => {
     const navigate = useNavigate()
@@ -59,15 +59,18 @@ const UserLists = () => {
       }, [handleGetLists])
 
     const handleAddNewRoster = () => {
+        clearRosterSession()
         cleanBuilder()
         navigate('/chooseGrandAlliance')
     }
 
     const handlePasteList = () => {
+        clearRosterSession()
         navigate('/pasteList')
     }
 
     const handleNavigateToRoster = (list) => () => {
+        clearRosterSession()
         loadListToRoster(list)
         navigationState.isBuilder = true
         navigate('/builder', {state: {title: list.allegiance, alliganceId: list.allegiance_id}})
@@ -98,22 +101,15 @@ const UserLists = () => {
     </ModalActions>
 
     const renderList = (list) => {
-        const army = find(dataBase.data.faction_keyword, ['id', list.allegiance_id])
-        return <div id={Styles.listContainer} key={list.id}>
+        return <SavedRosterCard key={list.id} list={list} onClick={handleNavigateToRoster(list)}>
             <button type='button' className={`${Styles.closeIcon} ${Styles.copyIcon}`} onClick={handleCopyCode(list.id)} aria-label={t('Copy roster code')}>
                 <svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2.5' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'><path d='M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1' /><path d='M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1' /></svg>
             </button>
             <button type='button' className={Styles.closeIcon} onClick={handleClickDelete(list.id)} aria-label={t('Delete list')}>
                 <svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='3' strokeLinecap='round' aria-hidden='true'><path d='M6 6l12 12M18 6L6 18' /></svg>
             </button>
-            <button id={Styles.button} onClick={handleNavigateToRoster(list)} key={list.id}>
-                <img src={army?.moreInfoImage} alt={army?.name} id={Styles.image} />
-                <div id={Styles.textContainer}>
-                    <p id={Styles.text}>{list.name}</p>
-                    <p id={Styles.armyText}>{army?.name}</p>
-                </div>
-            </button>
-        </div>
+        </SavedRosterCard>
+
     }
 
     const renderLimitNote = () => {

@@ -11,6 +11,7 @@ import find from 'lodash/find'
 import {getAppendices} from './appendices'
 import TournamentCard from './TournamentCard'
 import TournamentDetail from './TournamentDetail'
+import {TournamentRosters, TournamentRoster, TournamentRosterSource} from './TournamentRosters'
 import TournamentRegistration from './TournamentRegistration'
 import Styles from './Tournaments.module.css'
 
@@ -25,6 +26,9 @@ const Tournaments = () => {
     }
     if (pathname === '/tournaments/new') return <TournamentTemplates/>
     if (pathname.startsWith('/tournaments/create')) return <CreateTournament/>
+    if (pathname === '/tournaments/rosters') return <TournamentRosters key={state?.tournamentId} tournament={getTournament(state?.tournamentId)}/>
+    if (pathname === '/tournaments/roster') return <TournamentRoster key={`${state?.tournamentId}:${state?.playerId}`} tournament={getTournament(state?.tournamentId)} playerId={state?.playerId}/>
+    if (pathname === '/tournaments/roster-source') return <TournamentRosterSource tournament={getTournament(state?.tournamentId)} playerId={state?.playerId}/>
     if (pathname === '/tournaments/registration') {
         return <TournamentRegistration key={state?.tournamentId} tournament={getTournament(state?.tournamentId)}/>
     }

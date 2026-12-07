@@ -3,6 +3,7 @@ import React, {useCallback, useEffect, useReducer, useState} from 'react'
 import {useNavigate} from 'react-router-dom'
 import {toast} from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
+import {useTournamentRoster} from '../tournaments/useTournamentRoster'
 import Modal from '../components/Modal'
 import Button from '../components/Button'
 import ToggleRow from '../components/ToggleRow'
@@ -27,6 +28,7 @@ const manifistationsKeys =  ['id', 'name']
 // Общее для экрана билдера и экспорта. Возвращает обработчик кнопки «Сохранить» и готовое окно, его нужно вывести на экране
 const useSaveList = () => {
     const navigate = useNavigate()
+    const tournamentEditor = useTournamentRoster()
     // eslint-disable-next-line
     const [_, forceUpdate] = useReducer((x) => x + 1, 0)
     const [isModalOpen, setIsModalOpen] = useState(false)
@@ -37,13 +39,14 @@ const useSaveList = () => {
     const unitsKeys =  ['id', 'name', 'points', 'modelCount', 'isReinforced', 'heroicTrait', 'artefact', 'otherWarscrollOption', 'marksOfChaos', ...roster.otherEnhancements, 'weaponOptions'] 
 
     useEffect(() => {
+        if (!tournamentEditor.tabActive || tournamentEditor.active) return
         if (main.showSaveListModal) {
             main.showSaveListModal = false
             setIsModalOpen(true)
         }
         handleGetLists()
     // eslint-disable-next-line
-    }, [])
+    }, [tournamentEditor.active, tournamentEditor.tabActive])
 
     const pickKeys = (unit, keys) => {
         return keys.reduce((acc, key) => {
@@ -134,6 +137,10 @@ const useSaveList = () => {
     }
 
     const handleClickSaveButton = () => {
+        if (tournamentEditor.active) {
+            tournamentEditor.submit()
+            return
+        }
         if (!get(main, 'user.id')) {
             navigate('/registration')
         } else {
@@ -222,7 +229,7 @@ const useSaveList = () => {
         Content={renderModalContent}
     />
 
-    return {handleClickSaveButton, saveModal}
+    return {handleClickSaveButton, saveModal: tournamentEditor.active ? null : saveModal, tournamentEditor}
 }
 
 export default useSaveList
