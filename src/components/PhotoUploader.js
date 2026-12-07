@@ -21,6 +21,7 @@ const PhotoUploader = ({photos = [], onUpload, onDelete, maxFiles = 3, disabled 
             // Последовательность важна: каждый ответ содержит весь обновлённый список фотографий.
             for (let index = 0; index < files.length; index++) {
                 setStatus(`Preparing photo ${index + 1} / ${files.length}…`)
+                // TODO: при подключении реального API поднять maxSizeMB до 3 МБ.
                 const file = await imageCompression(files[index], {maxSizeMB: 0.35, maxWidthOrHeight: 1200, useWebWorker: true, fileType: 'image/jpeg'})
                 setStatus(`Uploading photo ${index + 1} / ${files.length}…`)
                 await onUpload(file)

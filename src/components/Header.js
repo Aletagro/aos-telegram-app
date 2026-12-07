@@ -9,6 +9,7 @@ import Search from '../icons/search.svg'
 import ArrowBack from '../icons/arrowBack.svg'
 import Export from '../icons/export.svg'
 import Home from '../icons/home.svg'
+import RostersDownload from '../tournaments/RostersDownload'
 import ReglamentDownload from '../tournaments/ReglamentDownload'
 import {getTournament} from '../tournaments/repository'
 import {canPreviewTournaments} from '../tournaments/access'
@@ -68,6 +69,8 @@ const Header = () => {
 
     const renderRightButton = () => {
         switch (pathname) {
+            case '/tournaments/rosters':
+                return canPreviewTournaments() ? <RostersDownload id={Styles.rightButton} tournament={getTournament(state?.tournamentId)}/> : null
             case '/tournaments/reglament':
                 return canPreviewTournaments() ? <ReglamentDownload
                     id={Styles.rightButton}
