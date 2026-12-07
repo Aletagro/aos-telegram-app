@@ -22,6 +22,7 @@ function Stack({tab, active, onOpen, controllers, children}) {
     const location = useLocation()
     const positions = useRef(new Map())
     const [ui] = useState(createTabUiState)
+    const [headerAction, setHeaderAction] = useState(null)
     const positionKey = location.pathname.startsWith('/tournaments/create/') ? `${location.pathname}:${location.state?.tournamentId || ''}` : location.key
     const currentKey = useRef(positionKey)
     const currentLocation = useRef(location)
@@ -78,7 +79,7 @@ function Stack({tab, active, onOpen, controllers, children}) {
 
     const navigationContext = useMemo(() => ({...context, navigator}), [context, navigator])
     const resetStack = useCallback(() => onOpen(tab.id, null, [tab.root]), [onOpen, tab.id, tab.root])
-    const tabContext = useMemo(() => ({active, root: tab.root, tab: tab.id, ui, resetStack}), [active, tab, ui, resetStack])
+    const tabContext = useMemo(() => ({active, root: tab.root, tab: tab.id, ui, resetStack, headerAction, setHeaderAction}), [active, tab, ui, resetStack, headerAction])
     return <TabContext.Provider value={tabContext}>
         <NavigationContext.Provider value={navigationContext}>
             {children}

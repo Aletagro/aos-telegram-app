@@ -11,6 +11,7 @@ import {cleanBuilder, getErrors, getWarnings} from '../utilities/utils'
 import {loadListToRoster, prepareListForBuilder} from '../utilities/loadList'
 import Roster from '../components/Roster'
 import RosterEasy from '../components/RosterEasy'
+import RosterViewSwitch from '../components/RosterViewSwitch'
 import Button from '../components/Button'
 import ToggleRow from '../components/ToggleRow'
 import {Group} from '../components/RosterParts'
@@ -92,7 +93,7 @@ export const TournamentRosters = ({tournament: initial}) => {
     </div>
 }
 
-export const TournamentRoster = ({tournament: initial, playerId}) => {
+export const TournamentRoster = ({tournament: initial, playerId, embedded = false, onChange}) => {
     const [tournament, setTournament] = useState(initial)
     const {ui} = useTab()
     const viewKey = `${initial?.id}:${playerId}`
@@ -107,7 +108,7 @@ export const TournamentRoster = ({tournament: initial, playerId}) => {
     const [error, setError] = useState('')
     const navigate = useNavigate()
     const player = find(tournament?.players, {id: playerId})
-    if (!player) return <div id='column' className='Chapter'>Player not found</div>
+    if (!player) return <div id={embedded ? undefined : 'column'} className={embedded ? undefined : 'Chapter'}>Player not found</div>
     const visible = canViewRoster(tournament, player, MOCK_USER_ID)
     const editable = canSubmitRoster(tournament, player, MOCK_USER_ID)
     const orderedPlayers = tournament.format === FORMAT.SOLO ? tournament.players : flatMap(tournament.entries, entry =>
@@ -126,24 +127,21 @@ export const TournamentRoster = ({tournament: initial, playerId}) => {
     const confirm = (ownsRoster(tournament, player, MOCK_USER_ID) || isOrganizer(tournament, MOCK_USER_ID)) && needsRosterConfirmation(tournament, player, database.metadata.data_version)
     const edit = () => navigate('/tournaments/roster-source', {state: {title: 'Army list', tournamentId: tournament.id, playerId}})
     const confirmRoster = () => {
-        try {setTournament(confirmPlayerRoster(tournament.id, playerId, errors))} catch (err) {setError(err.message)}
+        try {const next = confirmPlayerRoster(tournament.id, playerId, errors); setTournament(next); onChange?.(next)} catch (err) {setError(err.message)}
     }
-    return <div id='column' className='Chapter'>
-        {rosterIndex >= 0 && availableRosters.length > 1 ? <div className={Styles.views}>
+    return <div id={embedded ? undefined : 'column'} className={embedded ? undefined : 'Chapter'}>
+        {!embedded && rosterIndex >= 0 && availableRosters.length > 1 ? <div className={Styles.views}>
             <Button type='secondary' onClick={() => switchRoster(-1)}>Previous</Button>
             <Button type='secondary' onClick={() => switchRoster(1)}>Next</Button>
         </div> : null}
-        {canViewValidationPhotos(tournament, player, MOCK_USER_ID) ? <Button type='secondary' className={Styles.action} onClick={() => navigate('/tournaments/army-photos', {state: {title: nameOf(player), tournamentId: tournament.id, playerId}})}>Army photo validation</Button> : null}
+        {!embedded && canViewValidationPhotos(tournament, player, MOCK_USER_ID) ? <Button type='secondary' className={Styles.action} onClick={() => navigate('/tournaments/army-photos', {state: {title: nameOf(player), tournamentId: tournament.id, playerId}})}>Army photo validation</Button> : null}
         {editable ? <Button className={Styles.action} onClick={edit}>{player.roster ? 'Edit army list' : 'Submit army list'}</Button> : null}
         {rosterDeadlinePassed(tournament) && !player.roster && editable ? <p className={Styles.notice}>The army list deadline has passed. Please submit your list.</p> : null}
         {snapshot ? <>
             {confirm ? <p className={Styles.notice}>This list was submitted before the rules freeze and needs to be checked.</p> : null}
             {errors.length ? <ListStatus className={Styles.validation} errors={errors} warnings={warnings} expanded={issues} onToggle={() => rememberView('issues', !issues)}/> : null}
             {confirm && !errors.length ? <Button className={Styles.action} onClick={confirmRoster}>Confirm army list</Button> : null}
-            <div className={Styles.views}>
-                <Button type={!compact ? 'primary' : 'secondary'} onClick={() => rememberView('compact', false)}>Detailed</Button>
-                <Button type={compact ? 'primary' : 'secondary'} onClick={() => rememberView('compact', true)}>Compact</Button>
-            </div>
+            <RosterViewSwitch compact={compact} onChange={value => rememberView('compact', value)}/>
             {compact ? <RosterEasy roster={{...snapshotAsList(prepared, JSON.parse(player.roster_stat || '{}')), firstname: nameOf(player), lastname: ''}}/> : <Roster roster={prepared}/>}
         </> : <p className={Styles.hint}>{player.roster ? 'This army list is not published.' : 'No army list submitted yet.'}</p>}
         {error ? <p className={Styles.error} role='alert'>{error}</p> : null}

@@ -349,3 +349,25 @@ export const linkSoloPlayer = (tournamentId, playerId, profile) => {
         ...item, userId: profile.userId, profileId: profile.id, name: profile.firstname, surname: profile.lastname || '', country: profile.country || '', city: profile.city || ''
     } : item), participantUserIds: [...tournament.participantUserIds, profile.userId]})
 }
+
+export const updateTournamentPlayer = (tournamentId, playerId, changes) => {
+    const tournament = organizerTournament(tournamentId)
+    const player = find(tournament.players, {id: playerId})
+    if (!player) throw new Error('Player not found.')
+    if (tournament.format === FORMAT.SOLO) {
+        const entry = find(tournament.entries, item => item.playerIds.includes(playerId))
+        return updateTournamentEntry(tournamentId, entry.id, pick(changes, ['active']))
+    }
+    return storeTournament({...tournament, players: map(tournament.players, item => item.id === playerId ? {...item, ...pick(changes, ['active'])} : item)})
+}
+
+// До подключения нового API сообщение сохраняется в локальной очереди прототипа.
+export const queuePlayerMessage = (tournamentId, playerId, message) => {
+    const tournament = organizerTournament(tournamentId)
+    const player = find(tournament.players, {id: playerId})
+    if (!player?.userId) throw new Error('Link a profile to message this player.')
+    if (!message.trim()) throw new Error('Enter a message.')
+    return storeTournament({...tournament, messageOutbox: [...(tournament.messageOutbox || []), {
+        id: crypto.randomUUID(), playerId, message: message.trim(), createdAt: new Date().toISOString()
+    }]})
+}

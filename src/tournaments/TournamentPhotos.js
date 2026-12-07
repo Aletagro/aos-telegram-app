@@ -49,27 +49,28 @@ export const TournamentPhotoList = ({tournament}) => {
     </div>
 }
 
-export const TournamentPlayerPhotos = ({tournament: initial, playerId}) => {
+export const TournamentPlayerPhotos = ({tournament: initial, playerId, embedded = false, onChange}) => {
     const [tournament, setTournament] = useState(initial)
     const [error, setError] = useState('')
     const player = find(tournament?.players, {id: playerId})
-    if (!player || !canViewValidationPhotos(tournament, player, MOCK_USER_ID)) return <div id='column' className='Chapter'>Army photos are not available.</div>
+    if (!player || !canViewValidationPhotos(tournament, player, MOCK_USER_ID)) return <div id={embedded ? undefined : 'column'} className={embedded ? undefined : 'Chapter'}>Army photos are not available.</div>
     const editable = canUploadValidationPhotos(tournament, player, MOCK_USER_ID)
     const reviewer = canReviewValidationPhotos(tournament, MOCK_USER_ID)
     const photos = player.validation_photo_path || []
+    const update = next => {setTournament(next); onChange?.(next)}
     const upload = async file => {
         const photo = await imageCompression.getDataUrlFromFile(file)
-        setTournament(addValidationPhoto(tournament.id, player.id, photo))
+        update(addValidationPhoto(tournament.id, player.id, photo))
     }
-    const remove = index => setTournament(deleteValidationPhoto(tournament.id, player.id, index))
+    const remove = index => update(deleteValidationPhoto(tournament.id, player.id, index))
     const review = () => {
         setError('')
         try {
-            setTournament(reviewValidationPhotos(tournament.id, player.id, !player.paint_checked))
+            update(reviewValidationPhotos(tournament.id, player.id, !player.paint_checked))
             toast.success(player.paint_checked ? 'Photo acceptance cancelled' : 'Army photos accepted', {...Constants.toastParams, containerId: 'tournament-rosters'})
         } catch (err) {setError(err.message)}
     }
-    return <div id='column' className='Chapter'>
+    return <div id={embedded ? undefined : 'column'} className={embedded ? undefined : 'Chapter'}>
         <Group title='Army photo validation' className={Styles.photoGroup}>
             <div className={Styles.content}>
             <p className={player.paint_checked ? Styles.accepted : Styles.status}>{photoValidationStatus(player)}</p>

@@ -1,26 +1,22 @@
 import React, {useState} from 'react'
 import {useNavigate} from 'react-router-dom'
 import map from 'lodash/map'
-import filter from 'lodash/filter'
 import find from 'lodash/find'
+import filter from 'lodash/filter'
 import findIndex from 'lodash/findIndex'
 import some from 'lodash/some'
 import SearchBar from '../components/SearchBar'
 import TextField from '../components/TextField'
 import Button from '../components/Button'
 import Modal from '../components/Modal'
-import MenuRow from '../components/MenuRow'
-import {Group} from '../components/RosterParts'
 import {useTab} from '../navigation/TabContext'
 import {isOrganizer, FORMAT} from './model'
 import {MOCK_USER_ID} from './mockData'
 import {canDrop} from './registration'
-import {canViewRoster, canSubmitRoster, needsRosterConfirmation, rosterSettings} from './rosterPolicy'
-import {canViewValidationPhotos} from './photoValidation'
+import {canViewRoster, needsRosterConfirmation, rosterSettings} from './rosterPolicy'
 import {participantName, entryStatus, canViewParticipants} from './participantUtils'
-import {addTournamentEntry, linkSoloPlayer} from './repository'
+import {addTournamentEntry} from './repository'
 import AddPlayer from './AddPlayer'
-import EntryActions from './EntryActions'
 import Styles from './Participants.module.css'
 
 const database = require('../utilities/db')
@@ -80,7 +76,7 @@ export const Participants = ({tournament: initial}) => {
         const entries = filter(tournament.entries, entry => entryStatus(tournament, entry) === status && matches(entry))
         if (!entries.length) return null
         return <section className={Styles.section} key={status}>
-            <h3>{status}</h3>
+            {status !== 'Main list' ? <h3>{status}</h3> : null}
             <div className={`${Styles.table} ${!solo ? Styles.paired : ''}`}>
                 <div className={`${Styles.row} ${Styles.header}`}><span>№</span><span>{solo ? 'Player' : tournament.format === FORMAT.TEAM ? 'Team' : 'Pair'}</span>{solo ? <span>Army</span> : <span/>}</div>
                 {map(entries, entry => {
@@ -89,7 +85,7 @@ export const Participants = ({tournament: initial}) => {
                     const army = info.allegianceId ? find(database.data.faction_keyword, {id: info.allegianceId}) : null
                     return <button key={entry.id} type='button' className={`${Styles.row} ${status === 'Inactive' ? Styles.inactive : ''}`} onClick={() => navigate('/tournaments/participant', {state: {title: solo ? participantName(player) : entry.name, tournamentId: tournament.id, entryId: entry.id}})}>
                         <span className={Styles.number}>{status === 'Main list' ? findIndex(filter(tournament.entries, item => entryStatus(tournament, item) === 'Main list'), {id: entry.id}) + 1 : '—'}</span>
-                        <span><strong>{solo ? participantName(player) : entry.name}</strong><span className={Styles.hint}>{solo ? player.city : entry.city}</span>{organizer && entry.paid ? <span className={Styles.paid}>Paid</span> : null}</span>
+                        <span><span className={Styles.nameLine}><strong>{solo ? participantName(player) : entry.name}</strong>{organizer && entry.paid ? <span className={Styles.paidIcon} title='Entry fee paid' aria-label='Entry fee paid'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='m7 12 3 3 7-7'/></svg></span> : null}</span><span className={Styles.hint}>{solo ? player.city : entry.city}</span></span>
                         {solo ? <span className={Styles.army}>{army?.moreInfoImage ? <img src={army.moreInfoImage} alt='' loading='lazy'/> : null}<span>{info.allegiance || (player.roster ? 'Not published' : '—')}</span></span> : <span className={Styles.chevron} aria-hidden='true'/>}
                     </button>
                 })}
@@ -118,24 +114,4 @@ export const Participants = ({tournament: initial}) => {
     </div>
 }
 
-export const Participant = ({tournament: initial, entryId}) => {
-    const [tournament, setTournament] = useState(initial)
-    const [linking, setLinking] = useState(false)
-    const entry = find(tournament?.entries, {id: entryId})
-    const player = entry && find(tournament.players, {id: entry.playerIds[0]})
-    if (!entry || !player || !canViewParticipants(tournament)) return <div id='column' className='Chapter'>Participant not available.</div>
-    const organizer = isOrganizer(tournament, MOCK_USER_ID)
-    return <div id='column' className='Chapter'>
-        <Group title={participantName(player)}>
-            <div className={Styles.actions}>
-                {player.city ? <p>{player.city}</p> : null}
-                <p className={Styles.hint}>{entryStatus(tournament, entry)}{!player.userId ? ' · Without account' : ''}</p>
-                {canViewRoster(tournament, player, MOCK_USER_ID) || canSubmitRoster(tournament, player, MOCK_USER_ID) ? <MenuRow title='Army list' navigateTo='tournaments/roster' state={{title: participantName(player), tournamentId: tournament.id, playerId: player.id}}/> : null}
-                {canViewValidationPhotos(tournament, player, MOCK_USER_ID) ? <MenuRow title='Army photo validation' navigateTo='tournaments/army-photos' state={{title: participantName(player), tournamentId: tournament.id, playerId: player.id}}/> : null}
-                {organizer && !player.userId ? <Button type='secondary' onClick={() => setLinking(true)}>Link profile</Button> : null}
-            </div>
-        </Group>
-        <EntryActions tournament={tournament} entry={entry} onChange={setTournament}/>
-        {linking ? <Modal visible title='Link profile' onClose={() => setLinking(false)} Content={() => <AddPlayer tournament={tournament} guest={player} onSubmit={profile => linkSoloPlayer(tournament.id, player.id, profile)} onChange={setTournament} onClose={() => setLinking(false)}/>}/> : null}
-    </div>
-}
+export {default as Participant} from './TournamentPlayer'

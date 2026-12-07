@@ -31,3 +31,5 @@
 
 .rosterValidation > button { padding: 12px 16px; }
 .rosterValidation > ul { padding: 0 16px 12px 56px; }
+
+.playerName { display: block; padding: 0; border: 0; background: none; color: #1d1810; font: inherit; text-align: left; cursor: pointer; }

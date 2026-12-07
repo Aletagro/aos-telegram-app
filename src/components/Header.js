@@ -20,7 +20,7 @@ import Styles from './styles/Header.module.css'
 
 const Header = () => {
     const navigate = useNavigate()
-    const {root, tab, ui: {search, isCollapseUnitsTypes, isCollapseRegimentAlliances}} = useTab()
+    const {root, tab, headerAction, ui: {search, isCollapseUnitsTypes, isCollapseRegimentAlliances}} = useTab()
     const {pathname, state} = useLocation()
     const rootTitle = tab === 'builder' ? 'Builder' : tab === 'dashboard' ? 'Dashboard' : tab === 'tournaments' ? 'Tournaments' : 'Age of Sigmar'
     const title = pathname.startsWith('/tournaments/create') ? 'Create Tournament' : state?.title || (pathname === root ? rootTitle : 'Age of Sigmar')
@@ -68,6 +68,10 @@ const Header = () => {
     }
 
     const renderRightButton = () => {
+        const playerPage = pathname === '/tournaments/player' || (pathname === '/tournaments/participant' && getTournament(state?.tournamentId)?.format === 'solo')
+        if (playerPage) return headerAction?.type === 'player-share' ? <button id={Styles.rightButton} type='button' aria-label='Share player card' title='Share player card' aria-busy={headerAction.disabled} disabled={headerAction.disabled} onClick={headerAction.onClick}>
+            <svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='white' strokeWidth='1.8' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'><path d='M12 16V3m-5 5 5-5 5 5M4 13v8h16v-8'/></svg>
+        </button> : null
         switch (pathname) {
             case '/tournaments/rosters':
                 return canPreviewTournaments() ? <RostersDownload id={Styles.rightButton} tournament={getTournament(state?.tournamentId)}/> : null

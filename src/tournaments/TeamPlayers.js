@@ -115,7 +115,7 @@ const TeamPlayers = ({tournament, entry, onChange}) => {
 
     const renderPlayer = player => <div key={player.id} className={Styles.member}>
         <div className={Styles.memberName}>
-            <span>{playerName(player)}</span>
+            <button type='button' className={Styles.playerName} onClick={() => navigate('/tournaments/player', {state: {title: playerName(player), tournamentId: tournament.id, playerId: player.id}})}>{playerName(player)}</button>
             {player.id === entry.captainId || !player.userId ? <span className={Styles.hint}>
                 {compact([player.id === entry.captainId && 'Captain', !player.userId && 'Without account']).join(' · ')}
             </span> : null}

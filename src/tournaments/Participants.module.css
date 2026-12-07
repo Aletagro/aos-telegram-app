@@ -9,7 +9,6 @@
 .header { background: linear-gradient(180deg, #2a2210, #14100a); color: #f0d98a; font-family: 'Minion Pro Bold'; cursor: default; }
 .number { text-align: center; color: #8a7a4f; }
 .hint { display: block; margin: 4px 0 0; color: #8a7a4f; font-size: 14px; line-height: 1.4; }
-.paid { display: block; margin-top: 4px; color: #5c783f; font-size: 12px; }
 .inactive { opacity: .55; }
 .actions { display: grid; gap: 16px; padding: 12px 0 16px; }
 .actions p { margin: 0; }
@@ -31,3 +30,10 @@
 .army { display: flex; align-items: center; gap: 8px; }
 .army img { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid #c9b36a; object-fit: cover; object-position: top; }
 .army span { min-width: 0; overflow-wrap: anywhere; }
+
+.nameLine { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.nameLine strong { min-width: 0; }
+.paidIcon { display: flex; flex: none; color: #5c783f; }
+.organizerActions { display: grid; gap: 12px; }
+.organizerActions > button[role='switch'] { gap: 16px; padding: 12px 0; }
+.organizerActions > button[role='switch'] > span:first-child { flex: 1; min-width: 0; align-items: flex-start; text-align: left; gap: 4px; }
