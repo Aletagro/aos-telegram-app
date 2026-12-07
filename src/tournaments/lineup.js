@@ -7,8 +7,8 @@ import compact from 'lodash/compact'
 import pick from 'lodash/pick'
 
 // Ростер и его дата относятся к игровому месту. История игр и личные показатели остаются у игрока.
-export const emptyRoster = {roster: null, roster_stat: null, rosterUpdatedAt: null}
-export const rosterData = player => ({...emptyRoster, ...pick(player, ['roster', 'roster_stat', 'rosterUpdatedAt'])})
+export const emptyRoster = {roster: null, roster_stat: null, rosterUpdatedAt: null, validation_photo_path: [], paint_checked: false}
+export const rosterData = player => ({...emptyRoster, ...pick(player, ['roster', 'roster_stat', 'rosterUpdatedAt', 'validation_photo_path', 'paint_checked'])})
 
 export const teamLineup = (tournament, entry) => {
     const places = range(1, tournament.teamSize + 1)

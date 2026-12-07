@@ -37,7 +37,7 @@ export const tournamentMenu = (tournament, userId) => {
         {title: paired ? 'Your team and army' : 'Your army', items: [
             {show: participant && !draft && paired, title: tournament.format === FORMAT.TEAM ? 'Your team' : 'Your pair', to: 'tournaments/registration', state},
             {show: participant && !draft, title: 'Your army list', to: 'tournaments/roster', state: rosterState},
-            {show: !draft && settings.photoValidation && (organizer || (participant && open)), title: 'Army photo validation'},
+            {show: !draft && settings.photoValidation && (organizer || (participant && open)), title: 'Army photo validation', to: 'tournaments/photo-validation', state},
             {show: !draft && settings.challenges && !round && !cancelled && !finished, title: 'First-round challenges'},
             {show: participant && open && settings.painting, title: 'Enter painting competition'}
         ]},

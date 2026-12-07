@@ -1,6 +1,7 @@
 import React, {useState} from 'react'
 import {useNavigate} from 'react-router-dom'
 import {canViewRoster, canSubmitRoster} from './rosterPolicy'
+import {canViewValidationPhotos} from './photoValidation'
 import {teamRosterValidation} from './teamRosterValidation'
 import map from 'lodash/map'
 import filter from 'lodash/filter'
@@ -191,7 +192,7 @@ const TeamPlayers = ({tournament, entry, onChange}) => {
             </span> : null}
         </div>
         <div className={Styles.memberActions}>
-            {((canManage && (team || !player.userId || player.id !== entry.captainId)) || canViewRoster(tournament, player, MOCK_USER_ID) || canSubmitRoster(tournament, player, MOCK_USER_ID)) ? <button type='button'
+            {((canManage && (team || !player.userId || player.id !== entry.captainId)) || canViewRoster(tournament, player, MOCK_USER_ID) || canSubmitRoster(tournament, player, MOCK_USER_ID) || canViewValidationPhotos(tournament, player, MOCK_USER_ID)) ? <button type='button'
                 className={Styles.playerActionsButton} aria-label={`Actions for ${playerName(player)}`} aria-haspopup='dialog'
                 aria-expanded={actionPlayer?.id === player.id} onClick={() => setActionPlayer(player)}>
                 <svg width='22' height='22' viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'>
@@ -235,6 +236,7 @@ const TeamPlayers = ({tournament, entry, onChange}) => {
                 onClose={() => {setAdding(false); setLinking(null)}}/>}/> : null}
         {actionPlayer ? <Modal visible title={playerName(actionPlayer)} onClose={() => setActionPlayer(null)} Content={() => <div className={Styles.playerActionsMenu}>
             {(canViewRoster(tournament, actionPlayer, MOCK_USER_ID) || canSubmitRoster(tournament, actionPlayer, MOCK_USER_ID)) ? <Button type='secondary' onClick={() => viewRoster(actionPlayer)}>Army list</Button> : null}
+            {canViewValidationPhotos(tournament, actionPlayer, MOCK_USER_ID) ? <Button type='secondary' onClick={() => {setActionPlayer(null); navigate('/tournaments/army-photos', {state: {title: playerName(actionPlayer), tournamentId: tournament.id, playerId: actionPlayer.id}})}}>Army photo validation</Button> : null}
             {canManage && !actionPlayer.userId ? <Button type='secondary' onClick={() => {setLinking(actionPlayer); setActionPlayer(null)}}>Link profile</Button> : null}
             {canManage && actionPlayer.userId && actionPlayer.id !== entry.captainId ? <Button type='secondary' onClick={() => openLineupChange('captain')}>Make captain</Button> : null}
             {canManage && team && actionPlayer.reserve ? <Button type='secondary' onClick={() => openLineupChange('activate')}>Make active</Button> : null}

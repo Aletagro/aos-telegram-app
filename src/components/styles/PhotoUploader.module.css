@@ -1,0 +1,8 @@
+.wrapper { width: 100%; display: grid; gap: 16px; }
+.upload { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 16px; border: 2px dashed #b0953f; border-radius: 16px; background: #1d1810; color: #f0d98a; font: inherit; cursor: pointer; }
+.upload strong { font-family: 'Minion Pro Bold'; }
+.upload svg { width: 40px; height: 40px; }
+.upload span { font-size: 14px; color: #d8c88a; }
+.upload:disabled { opacity: .6; cursor: default; }
+.hint { margin: 0; color: #8a7a4f; }
+.error { margin: 0; color: #8c2a1d; }

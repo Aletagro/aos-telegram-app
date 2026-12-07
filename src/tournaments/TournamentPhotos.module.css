@@ -1,0 +1,22 @@
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.table { width: 100%; border: 1px solid #c9b36a; border-radius: 16px; overflow: hidden; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 12px; margin: 0; border: 0; border-bottom: 1px solid #eee7d2; border-radius: 0; background: #fff; color: #1d1810; font: inherit; text-align: left; cursor: pointer; }
+.row:last-child { border-bottom: 0; }
+.row > span { min-width: 0; overflow-wrap: anywhere; }
+.row > span:last-child { text-align: right; max-width: 48%; }
+.row strong { font-family: 'Minion Pro Bold'; }
+.hint { display: block; margin: 4px 0 0; color: #8a7a4f; font-size: 14px; }
+.team { margin-bottom: 16px; width: 100%; }
+.team h3 { margin: 0 0 8px; color: #1d1810; font: 20px 'Minion Pro Bold'; }
+.status, .accepted { margin: 0; color: #1d1810; font-family: 'Minion Pro Bold'; }
+.accepted { color: #5c783f; }
+.description { margin: 0; line-height: 1.4; color: #1d1810; }
+.notice { margin: 0; color: #a63925; }
+.review { width: 100%; margin: 0; }
+.error { color: #8c2a1d; }
+
+.content { display: grid; gap: 12px; padding: 16px 0; min-width: 0; }
+.content > p { margin: 0; }
+
+.photoGroup > div:first-child { margin-bottom: 0; padding: 12px 16px; }
+.photoGroup > div:last-child { padding: 0 16px; }

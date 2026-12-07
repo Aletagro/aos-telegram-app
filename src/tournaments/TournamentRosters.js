@@ -20,6 +20,7 @@ import {FORMAT, isOrganizer, STATUS} from './model'
 import {MOCK_USER_ID} from './mockData'
 import {canViewRoster, canSubmitRoster, rosterSettings, rosterDeadlinePassed, needsRosterConfirmation, ownsRoster} from './rosterPolicy'
 import {confirmPlayerRoster, updateRosterVisibility} from './repository'
+import {canViewValidationPhotos} from './photoValidation'
 import {teamRosterValidation} from './teamRosterValidation'
 import {startRosterSession} from './rosterSession'
 import {snapshotAsList} from './rosterSnapshot'
@@ -132,6 +133,7 @@ export const TournamentRoster = ({tournament: initial, playerId}) => {
             <Button type='secondary' onClick={() => switchRoster(-1)}>Previous</Button>
             <Button type='secondary' onClick={() => switchRoster(1)}>Next</Button>
         </div> : null}
+        {canViewValidationPhotos(tournament, player, MOCK_USER_ID) ? <Button type='secondary' className={Styles.action} onClick={() => navigate('/tournaments/army-photos', {state: {title: nameOf(player), tournamentId: tournament.id, playerId}})}>Army photo validation</Button> : null}
         {editable ? <Button className={Styles.action} onClick={edit}>{player.roster ? 'Edit army list' : 'Submit army list'}</Button> : null}
         {rosterDeadlinePassed(tournament) && !player.roster && editable ? <p className={Styles.notice}>The army list deadline has passed. Please submit your list.</p> : null}
         {snapshot ? <>

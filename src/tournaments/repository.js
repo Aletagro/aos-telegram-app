@@ -1,3 +1,4 @@
+import {PHOTO_LIMIT, canUploadValidationPhotos, canReviewValidationPhotos} from './photoValidation'
 import pick from 'lodash/pick'
 import {canSubmitRoster, ownsRoster} from './rosterPolicy'
 import omit from 'lodash/omit'
@@ -259,4 +260,33 @@ export const updateRosterVisibility = (tournamentId, changes) => {
     const tournament = getTournament(tournamentId)
     if (!isOrganizer(tournament, MOCK_USER_ID)) throw new Error('Only an organizer can change army list settings.')
     return storeTournament({...tournament, ...pick(changes, ['isRostersShow', 'rostersBeingAccepted'])})
+}
+
+// Поля и операции повторяют validation_photo и paint_checked старого API.
+// Пока сохраняем результат локально, без запросов к серверу старого турнира.
+export const addValidationPhoto = (tournamentId, playerId, photo) => {
+    const tournament = getTournament(tournamentId)
+    const player = find(tournament.players, {id: playerId})
+    if (!player || !canUploadValidationPhotos(tournament, player, MOCK_USER_ID)) throw new Error('Photo submission is closed.')
+    const paths = player.validation_photo_path || []
+    if (paths.length >= PHOTO_LIMIT) throw new Error('You can upload up to 3 photos.')
+    return storeTournament({...tournament, players: map(tournament.players, item => item.id === playerId
+        ? {...item, validation_photo_path: [...paths, photo], paint_checked: false} : item)})
+}
+
+export const deleteValidationPhoto = (tournamentId, playerId, photoId) => {
+    const tournament = getTournament(tournamentId)
+    const player = find(tournament.players, {id: playerId})
+    if (!player || !canUploadValidationPhotos(tournament, player, MOCK_USER_ID)) throw new Error('Photo submission is closed.')
+    return storeTournament({...tournament, players: map(tournament.players, item => item.id === playerId
+        ? {...item, validation_photo_path: filter(item.validation_photo_path, (_, index) => index !== photoId), paint_checked: false} : item)})
+}
+
+export const reviewValidationPhotos = (tournamentId, playerId, accepted) => {
+    const tournament = getTournament(tournamentId)
+    const player = find(tournament.players, {id: playerId})
+    if (!player || !canReviewValidationPhotos(tournament, MOCK_USER_ID)) throw new Error('Only organizers can review army photos.')
+    if (accepted && !player.validation_photo_path?.length) throw new Error('No army photos have been submitted.')
+    return storeTournament({...tournament, players: map(tournament.players, item => item.id === playerId
+        ? {...item, paint_checked: accepted} : item)})
 }

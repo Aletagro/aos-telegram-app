@@ -54,7 +54,7 @@ export const Stat = ({label, value, isOver, onClick}) => {
 }
 
 // Подложка группы в стиле регимента: тёмная шапка и тонированное тело
-export const Group = ({title, subtitle, children}) => <section className={Styles.group}>
+export const Group = ({title, subtitle, children, className = ''}) => <section className={`${Styles.group} ${className}`}>
     <div className={Styles.groupHead}>
         <span className={Styles.groupTitle}>{title}</span>
         {subtitle ? <span className={Styles.groupSubtitle}>{subtitle}</span> : null}
