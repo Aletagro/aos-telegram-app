@@ -87,10 +87,11 @@ export const registerTeam = (tournamentId, profile, details) => {
     return addRegistration(tournamentId, profile, details)
 }
 
-export const updateEntryDetails = (tournamentId, details) => {
+export const updateEntryDetails = (tournamentId, details, entryId) => {
     const tournament = getTournament(tournamentId)
-    const {player, entry} = myRegistration(tournament, MOCK_USER_ID)
-    if (!entry || (entry.captainId !== player.id && !isOrganizer(tournament, MOCK_USER_ID))) throw new Error('Only the captain or an organizer can edit this entry.')
+    const own = myRegistration(tournament, MOCK_USER_ID)
+    const entry = entryId ? find(tournament.entries, {id: entryId}) : own.entry
+    if (!entry || !canManageEntry(tournament, entry, MOCK_USER_ID)) throw new Error('Only the captain or an organizer can edit this entry.')
     if (!details.name.trim() || !details.city.trim()) throw new Error('Enter a name and city.')
     return storeTournament({...tournament, entries: map(tournament.entries, item => item.id === entry.id
         ? {...item, name: details.name.trim(), city: details.city.trim()} : item)})
@@ -289,4 +290,62 @@ export const reviewValidationPhotos = (tournamentId, playerId, accepted) => {
     if (accepted && !player.validation_photo_path?.length) throw new Error('No army photos have been submitted.')
     return storeTournament({...tournament, players: map(tournament.players, item => item.id === playerId
         ? {...item, paint_checked: accepted} : item)})
+}
+
+const organizerTournament = tournamentId => {
+    const tournament = getTournament(tournamentId)
+    if (!isOrganizer(tournament, MOCK_USER_ID)) throw new Error('Only organizers can manage tournament entries.')
+    return tournament
+}
+
+export const addTournamentEntry = (tournamentId, profile, details = {}) => {
+    const tournament = organizerTournament(tournamentId)
+    if (!canDrop(tournament)) throw new Error('Entries cannot be added here after the first round starts.')
+    checkPlayerAccount(tournament, profile)
+    if (!profile.firstname?.trim() || (!profile.id && !profile.lastname?.trim())) throw new Error('Enter the player’s name and surname.')
+    const paired = tournament.format !== FORMAT.SOLO
+    if (paired && (!details.name?.trim() || !details.city?.trim())) throw new Error('Enter a name and city.')
+    const id = crypto.randomUUID()
+    const player = {
+        id: crypto.randomUUID(), tournamentId, teamId: paired ? id : null,
+        userId: profile.id ? profile.userId : null, profileId: profile.id || null,
+        name: profile.firstname.trim(), surname: (profile.lastname || '').trim(), country: profile.country || '', city: profile.city || details.city || '',
+        active: true, reserve: false, ...emptyRoster, games: {},
+        ...(tournament.format === FORMAT.TEAM ? {lineupSlot: 1} : {})
+    }
+    const entry = {id, tournamentId, playerIds: [player.id], active: true, paid: false, games: {}, registeredAt: new Date().toISOString(),
+        ...(paired ? {name: details.name.trim(), city: details.city.trim(), captainId: player.id} : {})}
+    return storeTournament({...tournament, entries: [...(tournament.entries || []), entry], players: [...(tournament.players || []), player],
+        participantUserIds: player.userId ? [...tournament.participantUserIds, player.userId] : tournament.participantUserIds})
+}
+
+export const updateTournamentEntry = (tournamentId, entryId, changes) => {
+    const tournament = organizerTournament(tournamentId)
+    const entry = find(tournament.entries, {id: entryId})
+    if (!entry) throw new Error('Entry not found.')
+    const updated = pick(changes, ['active', 'paid'])
+    return storeTournament({...tournament,
+        entries: map(tournament.entries, item => item.id === entryId ? {...item, ...updated} : item),
+        players: tournament.format === FORMAT.SOLO && 'active' in updated
+            ? map(tournament.players, item => entry.playerIds.includes(item.id) ? {...item, active: updated.active} : item) : tournament.players})
+}
+
+export const removeTournamentEntry = (tournamentId, entryId) => {
+    const tournament = organizerTournament(tournamentId)
+    if (!canDrop(tournament)) throw new Error('Entries cannot be deleted after the first round starts. Make the entry inactive instead.')
+    const entry = find(tournament.entries, {id: entryId})
+    if (!entry) throw new Error('Entry not found.')
+    const players = filter(tournament.players, player => !entry.playerIds.includes(player.id))
+    return storeTournament({...tournament, entries: filter(tournament.entries, item => item.id !== entryId), players,
+        participantUserIds: filter(tournament.participantUserIds, id => some(players, {userId: id}))})
+}
+
+export const linkSoloPlayer = (tournamentId, playerId, profile) => {
+    const tournament = organizerTournament(tournamentId)
+    const player = find(tournament.players, {id: playerId})
+    if (tournament.format !== FORMAT.SOLO || !player || player.userId) throw new Error('Select a player without an account.')
+    checkPlayerAccount(tournament, profile)
+    return storeTournament({...tournament, players: map(tournament.players, item => item.id === playerId ? {
+        ...item, userId: profile.userId, profileId: profile.id, name: profile.firstname, surname: profile.lastname || '', country: profile.country || '', city: profile.city || ''
+    } : item), participantUserIds: [...tournament.participantUserIds, profile.userId]})
 }

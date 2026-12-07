@@ -43,9 +43,9 @@ export const tournamentMenu = (tournament, userId) => {
         ]},
         {title: 'Tournament', items: [
             {show: !draft && !cancelled && round > 0, title: 'Rounds', hint: `${round} / ${settings.rounds}`},
-            {show: !draft && (organizer || standingsPublic), title: round || finished ? 'Standings' : 'Participants', hidden: !standingsPublic},
-            {show: !draft && tournament.format === FORMAT.TEAM && (organizer || standingsPublic), title: 'Individual standings', hidden: !standingsPublic},
-            {show: !draft && (organizer || ((round || finished) && standingsPublic)), title: finished ? 'Winners' : 'Tournament leaders', hidden: !standingsPublic || (!round && !finished)},
+            {show: !draft && (organizer || standingsPublic), title: round || finished ? 'Standings' : 'Players', to: 'tournaments/participants', state, hidden: !standingsPublic},
+            {show: !draft && Boolean(round || finished) && tournament.format === FORMAT.TEAM && (organizer || standingsPublic), title: 'Individual standings', hidden: !standingsPublic},
+            {show: !draft && Boolean(round || finished) && (organizer || standingsPublic), title: finished ? 'Winners' : 'Tournament leaders', hidden: !standingsPublic || (!round && !finished)},
             {show: !draft && (organizer || rostersPublic), title: 'Tournament statistics', hidden: !rostersPublic},
             {show: !draft && (organizer || rostersPublic), title: 'Army lists', to: 'tournaments/rosters', state, hidden: !rostersPublic},
             {show: true, title: 'Reglament', to: 'tournaments/reglament', state}

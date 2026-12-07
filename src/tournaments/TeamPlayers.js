@@ -8,93 +8,22 @@ import filter from 'lodash/filter'
 import compact from 'lodash/compact'
 import some from 'lodash/some'
 import {main} from '../utilities/appState'
-import {fetchPlayerByCode} from '../utilities/playerCode'
 import Button from '../components/Button'
 import ListStatus from '../builder/ListStatus'
-import TextField from '../components/TextField'
 import SelectField from '../components/SelectField'
 import Modal from '../components/Modal'
 import {ModalActions, ModalButton} from '../components/ModalActions'
 import {teamLineup} from './lineup'
 import {FORMAT} from './model'
 import {MOCK_USER_ID} from './mockData'
-import {canManageEntry, playerAdditionError, canDrop, hasRegistration} from './registration'
-import {addTeamPlayer, removeTeamPlayer, linkTeamPlayer, changeTeamLineup, transferCaptain} from './repository'
+import {canManageEntry, playerAdditionError, canDrop} from './registration'
+import {removeTeamPlayer, changeTeamLineup, transferCaptain} from './repository'
+import AddPlayer from './AddPlayer'
 import Styles from './TournamentRegistration.module.css'
 
 const playerName = player => {
     const ownName = player.userId === MOCK_USER_ID ? compact([main.user.firstname, main.user.lastname]).join(' ') : ''
     return ownName || compact([player.name, player.surname]).join(' ')
-}
-
-const AddPlayer = ({tournament, entry, guest, onChange, onClose}) => {
-    const [mode, setMode] = useState('code')
-    const [code, setCode] = useState('')
-    const [candidate, setCandidate] = useState(null)
-    const [firstname, setFirstname] = useState('')
-    const [lastname, setLastname] = useState('')
-    const [finding, setFinding] = useState(false)
-    const [saving, setSaving] = useState(false)
-    const [error, setError] = useState('')
-
-    const findPlayer = async () => {
-        setFinding(true)
-        setCandidate(null)
-        setError('')
-        try {
-            const profile = await fetchPlayerByCode(code)
-            // В прототипе текущий пользователь обозначен MOCK_USER_ID; ID профиля сохраняем отдельно.
-            const userId = String(profile.id) === String(main.user.id) ? MOCK_USER_ID : String(profile.id)
-            if (hasRegistration(tournament, userId) || some(tournament.players, player => String(player.profileId) === String(profile.id))) {
-                throw new Error('This player already participates in this tournament.')
-            }
-            setCandidate({...profile, userId})
-        } catch (err) {
-            setError(err.message)
-        } finally {
-            setFinding(false)
-        }
-    }
-
-    const add = () => {
-        setSaving(true)
-        setError('')
-        try {
-            const profile = mode === 'code' ? candidate : {firstname: firstname.trim(), lastname: lastname.trim()}
-            const updated = guest
-                ? linkTeamPlayer(tournament.id, entry.id, guest.id, profile)
-                : addTeamPlayer(tournament.id, entry.id, profile)
-            onChange(updated)
-            onClose()
-        } catch (err) {
-            setError(err.message)
-            setSaving(false)
-        }
-    }
-
-    return <div className={Styles.addForm}>
-        {!guest ? <div className={Styles.methods} role='group' aria-label='Add player method'>
-            {[['code', 'Player code'], ['manual', 'Without account']].map(([value, title]) => <button key={value} type='button'
-                aria-pressed={mode === value} disabled={finding || saving} onClick={() => {setMode(value); setCandidate(null); setError('')}}>{title}</button>)}
-        </div> : <p className={Styles.hint}>Link an account to {playerName(guest)}. Their army list and results will be kept.</p>}
-        <fieldset className={Styles.fields} disabled={finding || saving}>
-            {mode === 'code' ? <>
-                <TextField label='Player code' value={code} onChange={event => {setCode(event.target.value); setCandidate(null); setError('')}}/>
-                <Button type='secondary' disabled={!code.trim() || finding || saving} onClick={findPlayer}>{finding ? 'Finding player…' : 'Find player'}</Button>
-                {candidate ? <div className={Styles.found}>
-                    <strong>{compact([candidate.firstname, candidate.lastname]).join(' ')}</strong>
-                    <span>{compact([candidate.city, candidate.country]).join(', ')}</span>
-                </div> : null}
-            </> : <>
-                <TextField label='Name' value={firstname} onChange={event => setFirstname(event.target.value)}/>
-                <TextField label='Surname' value={lastname} onChange={event => setLastname(event.target.value)}/>
-            </>}
-        </fieldset>
-        {error ? <p role='alert' className={Styles.error}>{error}</p> : null}
-        <Button disabled={finding || saving || (mode === 'code' ? !candidate : !firstname.trim() || !lastname.trim())} onClick={add}>
-            {saving ? 'Saving…' : guest ? 'Link profile' : 'Add player'}
-        </Button>
-    </div>
 }
 
 const LineupChange = ({tournament, entry, target, mode, onChange, onClose}) => {

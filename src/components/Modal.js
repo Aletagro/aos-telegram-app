@@ -10,7 +10,7 @@ import {useTab} from '../navigation/TabContext'
 
 import Styles from './styles/Modal.module.css'
 
-// Оформление окна в стиле новых экранов: кремовый фон, золотая рамка, затемнение с размытием
+// Оформление окна в стиле приложения: белый фон, золотая рамка, затемнение с размытием
 const backdropSx = {backgroundColor: 'rgba(18, 14, 7, 0.65)', backdropFilter: 'blur(3px)'}
 
 const getDialogSx = (isCard) => ({
@@ -25,12 +25,24 @@ const getDialogSx = (isCard) => ({
 })
 
 const closeSx = {
-    top: 10,
-    right: 10,
-    paddingBottom: 10,
+    top: 8,
+    right: 8,
+    bottom: 'auto',
+    left: 'auto',
+    width: 40,
+    height: 40,
+    minWidth: 40,
+    minHeight: 40,
+    maxWidth: 40,
+    maxHeight: 40,
+    padding: 0,
+    boxSizing: 'border-box',
+    display: 'grid',
+    placeItems: 'center',
     borderRadius: '50%',
     color: '#8a6d1f',
     '&:hover': {backgroundColor: 'rgba(176, 149, 63, 0.18)'},
+    '&:focus-visible': {outline: '2px solid #b0953f', outlineOffset: 2},
 }
 
 // Заголовок по центру с золотой линией, тающей к краям

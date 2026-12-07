@@ -13,6 +13,8 @@ import TournamentCard from './TournamentCard'
 import TournamentDetail from './TournamentDetail'
 import {TournamentRosters, TournamentRoster, TournamentRosterSource} from './TournamentRosters'
 import {TournamentPhotoList, TournamentPlayerPhotos} from './TournamentPhotos'
+import {Participants, Participant} from './Participants'
+import {FORMAT} from './model'
 import TournamentRegistration from './TournamentRegistration'
 import Styles from './Tournaments.module.css'
 
@@ -27,6 +29,13 @@ const Tournaments = () => {
     }
     if (pathname === '/tournaments/new') return <TournamentTemplates/>
     if (pathname.startsWith('/tournaments/create')) return <CreateTournament/>
+    if (pathname === '/tournaments/participants') return <Participants key={state?.tournamentId} tournament={getTournament(state?.tournamentId)}/>
+    if (pathname === '/tournaments/participant') {
+        const tournament = getTournament(state?.tournamentId)
+        return tournament?.format === FORMAT.SOLO
+            ? <Participant key={state?.entryId} tournament={tournament} entryId={state?.entryId}/>
+            : <TournamentRegistration key={state?.entryId} tournament={tournament} entryId={state?.entryId}/>
+    }
     if (pathname === '/tournaments/photo-validation') return <TournamentPhotoList key={state?.tournamentId} tournament={getTournament(state?.tournamentId)}/>
     if (pathname === '/tournaments/army-photos') return <TournamentPlayerPhotos key={`${state?.tournamentId}:${state?.playerId}`} tournament={getTournament(state?.tournamentId)} playerId={state?.playerId}/>
     if (pathname === '/tournaments/rosters') return <TournamentRosters key={state?.tournamentId} tournament={getTournament(state?.tournamentId)}/>
