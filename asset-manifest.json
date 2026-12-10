@@ -1,18 +1,23 @@
 {
   "files": {
     "main.css": "/aos-telegram-app/static/css/main.65116815.css",
-    "main.js": "/aos-telegram-app/static/js/main.a06ad2be.js",
-    "static/css/819.e3e57e5c.chunk.css": "/aos-telegram-app/static/css/819.e3e57e5c.chunk.css",
-    "static/js/819.f4da6279.chunk.js": "/aos-telegram-app/static/js/819.f4da6279.chunk.js",
+    "main.js": "/aos-telegram-app/static/js/main.0afcbd35.js",
+    "static/css/993.103e03cf.chunk.css": "/aos-telegram-app/static/css/993.103e03cf.chunk.css",
+    "static/js/993.5e6705da.chunk.js": "/aos-telegram-app/static/js/993.5e6705da.chunk.js",
+    "static/js/639.5fbedd8e.chunk.js": "/aos-telegram-app/static/js/639.5fbedd8e.chunk.js",
+    "static/js/922.d88bce06.chunk.js": "/aos-telegram-app/static/js/922.d88bce06.chunk.js",
     "static/css/412.c107d8a5.chunk.css": "/aos-telegram-app/static/css/412.c107d8a5.chunk.css",
     "static/js/412.3526cb1c.chunk.js": "/aos-telegram-app/static/js/412.3526cb1c.chunk.js",
-    "static/js/191.5b6e3cbd.chunk.js": "/aos-telegram-app/static/js/191.5b6e3cbd.chunk.js",
+    "static/js/239.4b1e5f1e.chunk.js": "/aos-telegram-app/static/js/239.4b1e5f1e.chunk.js",
+    "static/js/448.f887cc60.chunk.js": "/aos-telegram-app/static/js/448.f887cc60.chunk.js",
+    "static/js/327.38ec7f8a.chunk.js": "/aos-telegram-app/static/js/327.38ec7f8a.chunk.js",
     "static/js/216.7e696450.chunk.js": "/aos-telegram-app/static/js/216.7e696450.chunk.js",
     "static/media/placeholder.png": "/aos-telegram-app/static/media/placeholder.816f67bc014b91894c3e.png",
     "static/media/malekith.png": "/aos-telegram-app/static/media/malekith.6e0b07f7d78ebe386dc6.png",
     "static/media/MinionPro-Bold.woff": "/aos-telegram-app/static/media/MinionPro-Bold.e73f42dae2e6ae675375.woff",
     "static/media/MinionPro-Regular.woff": "/aos-telegram-app/static/media/MinionPro-Regular.7cfa635450eff096f301.woff",
     "static/media/calculator.svg": "/aos-telegram-app/static/media/calculator.f724ea6fabd284bd48378ca5b8742f9f.svg",
+    "static/media/sRGB_IEC61966_2_1.icc": "/aos-telegram-app/static/media/sRGB_IEC61966_2_1.38b05b78f50224cfe229.icc",
     "static/media/export.svg": "/aos-telegram-app/static/media/export.891ab20efb017ba3fc68b8ca59b6b9e7.svg",
     "static/media/delete.svg": "/aos-telegram-app/static/media/delete.5b90fab076dec066ad769f8f7e7448cf.svg",
     "static/media/whiteClose.svg": "/aos-telegram-app/static/media/whiteClose.5a0cb2bed81922514e4c4015f9b6a12a.svg",
@@ -29,16 +34,20 @@
     "static/media/plus.svg": "/aos-telegram-app/static/media/plus.1821b69dd59c40f640858714c03302df.svg",
     "static/media/minus.svg": "/aos-telegram-app/static/media/minus.e96d94d06862f0e438941502b49deb0e.svg",
     "main.65116815.css.map": "/aos-telegram-app/static/css/main.65116815.css.map",
-    "main.a06ad2be.js.map": "/aos-telegram-app/static/js/main.a06ad2be.js.map",
-    "819.e3e57e5c.chunk.css.map": "/aos-telegram-app/static/css/819.e3e57e5c.chunk.css.map",
-    "819.f4da6279.chunk.js.map": "/aos-telegram-app/static/js/819.f4da6279.chunk.js.map",
+    "main.0afcbd35.js.map": "/aos-telegram-app/static/js/main.0afcbd35.js.map",
+    "993.103e03cf.chunk.css.map": "/aos-telegram-app/static/css/993.103e03cf.chunk.css.map",
+    "993.5e6705da.chunk.js.map": "/aos-telegram-app/static/js/993.5e6705da.chunk.js.map",
+    "639.5fbedd8e.chunk.js.map": "/aos-telegram-app/static/js/639.5fbedd8e.chunk.js.map",
+    "922.d88bce06.chunk.js.map": "/aos-telegram-app/static/js/922.d88bce06.chunk.js.map",
     "412.c107d8a5.chunk.css.map": "/aos-telegram-app/static/css/412.c107d8a5.chunk.css.map",
     "412.3526cb1c.chunk.js.map": "/aos-telegram-app/static/js/412.3526cb1c.chunk.js.map",
-    "191.5b6e3cbd.chunk.js.map": "/aos-telegram-app/static/js/191.5b6e3cbd.chunk.js.map",
+    "239.4b1e5f1e.chunk.js.map": "/aos-telegram-app/static/js/239.4b1e5f1e.chunk.js.map",
+    "448.f887cc60.chunk.js.map": "/aos-telegram-app/static/js/448.f887cc60.chunk.js.map",
+    "327.38ec7f8a.chunk.js.map": "/aos-telegram-app/static/js/327.38ec7f8a.chunk.js.map",
     "216.7e696450.chunk.js.map": "/aos-telegram-app/static/js/216.7e696450.chunk.js.map"
   },
   "entrypoints": [
     "static/css/main.65116815.css",
-    "static/js/main.a06ad2be.js"
+    "static/js/main.0afcbd35.js"
   ]
 }
