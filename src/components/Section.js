@@ -3,7 +3,7 @@ import React, {useState} from 'react'
 import Styles from './styles/Section.module.css'
 
 // Блок экрана с заголовком и необязательным пояснением. collapsible: блок можно свернуть, defaultOpen задаёт начальное состояние
-const Section = ({title, hint, collapsible = false, defaultOpen = true, children}) => {
+const Section = ({title, hint, collapsible = false, defaultOpen = true, tone, children}) => {
     const [open, setOpen] = useState(defaultOpen)
     const head = <>
         <span className={Styles.titles}>
@@ -16,7 +16,7 @@ const Section = ({title, hint, collapsible = false, defaultOpen = true, children
     const isOpen = !collapsible || open
     const headClass = `${Styles.head} ${isOpen ? Styles.headOpen : ''}`
 
-    return <section className={Styles.section}>
+    return <section className={`${Styles.section} ${tone === 'danger' ? Styles.danger : ''}`}>
         {collapsible
             ? <button type='button' className={`${headClass} ${Styles.headButton}`} onClick={() => setOpen(!open)} aria-expanded={open}>{head}</button>
             : <div className={headClass}>{head}</div>

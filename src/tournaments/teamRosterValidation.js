@@ -11,7 +11,7 @@ import {rosterSettings} from './rosterPolicy'
 
 export const teamRosterValidation = (tournament, entry, rules) => {
     const settings = rosterSettings(tournament)
-    const primary = filter(tournament.players, player => entry.playerIds.includes(player.id) && !player.reserve)
+    const primary = filter(tournament.players, player => entry.playerIds.includes(player.id) && player.active !== false && !player.reserve)
     const submitted = map(filter(primary, 'roster'), player => ({player, roster: JSON.parse(player.roster)}))
     const expected = tournament.format === FORMAT.TEAM ? tournament.teamSize : 2
     const issues = []

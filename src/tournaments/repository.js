@@ -1,3 +1,4 @@
+import {canPrepareTournament, tournamentPreparation} from './preparation'
 import {organizerControls, announcementRecipients} from './organizerSettings'
 import forEach from 'lodash/forEach'
 import {changeChallenge, validChallenges} from './challengeRules'
@@ -405,4 +406,18 @@ export const queueTournamentMessage = (tournamentId, message) => {
     return storeTournament({...tournament, messageOutbox: [...(tournament.messageOutbox || []), ...map(recipients, player => ({
         id: crypto.randomUUID(), playerId: player.id, message: message.trim(), createdAt
     }))]})
+}
+
+// Подготовка не запускает турнир: закрываем приём заявок и сохраняем явное решение организатора.
+export const approveTournamentPreparation = (tournamentId, reviewKey) => {
+    const tournament = organizerTournament(tournamentId)
+    if (!canPrepareTournament(tournament)) throw new Error('Preparation is only available before the first round starts.')
+    if (tournamentPreparation(tournament).reviewKey !== reviewKey) throw new Error('Tournament data has changed. Review the updated checks before confirming.')
+    const prepared = {...tournament, isRegOpen: false, rostersBeingAccepted: false, isChallengesOpen: false,
+        ...(tournament.challenges ? {challenges: validChallenges(tournament)} : {})}
+    const report = tournamentPreparation(prepared)
+    return storeTournament({...prepared, startApproval: {
+        approvedBy: MOCK_USER_ID, approvedAt: new Date().toISOString(),
+        reviewKey: report.reviewKey, acceptedIssues: report.issues.length
+    }})
 }

@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react'
+import React, {useEffect, useMemo, useState} from 'react'
 import map from 'lodash/map'
 import filter from 'lodash/filter'
 import flatMap from 'lodash/flatMap'
@@ -18,6 +18,7 @@ import {entryStatus} from './participantUtils'
 import {rosterDeadlinePassed, rosterSettings} from './rosterPolicy'
 import {acceptedChallenges} from './challengeRules'
 import {organizerControls, announcementRecipients} from './organizerSettings'
+import {canPrepareTournament, tournamentPreparation} from './preparation'
 import {tournamentStatusLabel} from './tournamentMenu'
 import RostersDownload from './RostersDownload'
 import Styles from './OrganizerDashboard.module.css'
@@ -31,6 +32,8 @@ const OrganizerDashboard = ({tournament: initial}) => {
     useEffect(() => {
         if (active && initial) setTournament(getTournament(initial.id))
     }, [active, initial])
+    const preparation = useMemo(() => tournament && isOrganizer(tournament, MOCK_USER_ID) && canPrepareTournament(tournament)
+        ? tournamentPreparation(tournament) : null, [tournament])
     if (!tournament || !isOrganizer(tournament, MOCK_USER_ID)) return <div className='Chapter'>Only organizers can access this dashboard.</div>
     if (tournament.status === STATUS.DRAFT) return <div className='Chapter'>Save the tournament to open the organizer dashboard.</div>
     const settings = rosterSettings(tournament)
@@ -86,6 +89,12 @@ const OrganizerDashboard = ({tournament: initial}) => {
             </div>
         </div>
         {error && !pending ? <p className={Styles.error} role='alert'>{error}</p> : null}
+        {preparation ? <Section title='Prepare for start Tournament' tone={!preparation.approved && preparation.errors.length ? 'danger' : undefined}>
+            <div className={`${Styles.links} ${!preparation.approved && preparation.errors.length ? Styles.preparationAlert : ''}`}>
+                <MenuRow title='Review preparation' text={preparation.approved ? 'Approved by organizer' : `${preparation.errors.length} errors · ${preparation.warnings.length} warnings`}
+                    navigateTo='tournaments/preparation' state={{...state, title: 'Tournament preparation'}}/>
+            </div>
+        </Section> : null}
         <Section title='Registration and submissions'>
             {map(filter(controls, {group: 'registration'}), renderControl)}
             {tournament.rostersBeingAccepted && rosterDeadlinePassed(tournament) ? <p className={Styles.hint}>The submission deadline has passed. Army lists are still being accepted.</p> : null}

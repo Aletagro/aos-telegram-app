@@ -32,3 +32,7 @@
 .error { margin: 0 0 16px; color: #8c2a1d; line-height: 1.4; }
 
 .confirmText { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.preparationAlert > button { background: #f9e8e4; }
+.preparationAlert > button:active { background: #f2d5cf; }
+.preparationAlert > button > span:last-child { border-color: #8c2a1d; }

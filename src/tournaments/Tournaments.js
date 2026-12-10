@@ -14,6 +14,7 @@ import TournamentDetail from './TournamentDetail'
 import {TournamentRosters, TournamentRoster, TournamentRosterSource} from './TournamentRosters'
 import {TournamentPhotoList, TournamentPlayerPhotos} from './TournamentPhotos'
 import TournamentPlayer from './TournamentPlayer'
+import TournamentPreparation from './TournamentPreparation'
 import OrganizerDashboard from './OrganizerDashboard'
 import Challenges from './TournamentChallenges'
 import {Participants, Participant} from './Participants'
@@ -32,6 +33,7 @@ const Tournaments = () => {
     }
     if (pathname === '/tournaments/new') return <TournamentTemplates/>
     if (pathname.startsWith('/tournaments/create')) return <CreateTournament/>
+    if (pathname === '/tournaments/preparation') return <TournamentPreparation key={state?.tournamentId} tournament={getTournament(state?.tournamentId)}/>
     if (pathname === '/tournaments/organizer') return <OrganizerDashboard key={state?.tournamentId} tournament={getTournament(state?.tournamentId)}/>
     if (pathname === '/tournaments/challenges') return <Challenges key={state?.tournamentId} tournament={getTournament(state?.tournamentId)}/>
     if (pathname === '/tournaments/player') return <TournamentPlayer key={`${state?.tournamentId}:${state?.playerId}`} tournament={getTournament(state?.tournamentId)} playerId={state?.playerId}/>

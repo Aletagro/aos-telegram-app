@@ -1,5 +1,6 @@
 import map from 'lodash/map'
 import {FORMAT, STATUS} from './model'
+import {createPreparationMock} from './preparationMock'
 
 export const MOCK_USER_ID = 'demo-user'
 const tournament = (id, name, format, status, overrides = {}) => {
@@ -48,6 +49,7 @@ challengesDemo.challenges = map([[0, 1], [2, 3], [4, 5]], ([from, to], index) =>
 
 // Только демонстрационные данные: не отправляем их на сервер и не смешиваем с реальными турнирами.
 export const mockTournaments = [
+    createPreparationMock(MOCK_USER_ID),
     challengesDemo,
     tournament('demo-solo', 'Club tournament', FORMAT.SOLO, STATUS.REGISTRATION, {participantUserIds: [MOCK_USER_ID], rostersBeingAccepted: true, settings: {challenges: true, photoValidation: true, painting: true}}),
     tournament('demo-team', 'Team tournament', FORMAT.TEAM, STATUS.DRAFT),

@@ -58,3 +58,9 @@
 .body {
     padding: 16px 16px 8px;
 }
+
+.danger { border-color: #8c2a1d; }
+.danger .head { background: linear-gradient(180deg, #a23828, #742319); }
+.danger .headOpen { box-shadow: inset 0 -2px 0 #8c2a1d; }
+.danger .title { color: #fff; }
+.danger .body { background: #f9e8e4; }
