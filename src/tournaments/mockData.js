@@ -22,8 +22,33 @@ const tournament = (id, name, format, status, overrides = {}) => {
     return {...item, players, entries}
 }
 
+// Отдельный турнир, чтобы сохранённые локальные изменения Club tournament не скрывали примеры.
+const challengeProfiles = [
+    {userId: MOCK_USER_ID, name: 'Никита', surname: 'Рукосуев', city: 'Екатеринбург'},
+    {userId: 'demo-alex', name: 'Александр', surname: 'Константинов', city: 'Тюмень'},
+    {userId: 'demo-anna', name: 'Анна', surname: 'Соколова', city: 'Челябинск'},
+    {userId: 'demo-ivan', name: 'Иван', surname: 'Петров', city: 'Пермь'},
+    {userId: 'demo-mikhail', name: 'Михаил', surname: 'Волков', city: 'Екатеринбург'},
+    {userId: 'demo-dmitry', name: 'Дмитрий', surname: 'Смирнов', city: 'Казань'},
+    {userId: 'demo-olga', name: 'Ольга', surname: 'Морозова', city: 'Тюмень'},
+    {userId: 'demo-sergey', name: 'Сергей', surname: 'Орлов', city: 'Пермь'}
+]
+const challengesDemo = tournament('demo-challenges', 'First-round challenges demo', FORMAT.SOLO, STATUS.REGISTRATION, {
+    participantUserIds: map(challengeProfiles, 'userId'), settings: {challenges: true}
+})
+challengesDemo.players = map(challengesDemo.players, (player, index) => ({...player, ...challengeProfiles[index]}))
+challengesDemo.challenges = map([[0, 1], [2, 3], [4, 5]], ([from, to], index) => ({
+    id: `demo-challenge-${index + 1}`,
+    fromEntryId: challengesDemo.entries[from].id,
+    toEntryId: challengesDemo.entries[to].id,
+    status: 'accepted',
+    createdAt: '2026-12-10T15:00:00.000Z',
+    acceptedAt: '2026-12-10T15:05:00.000Z'
+}))
+
 // Только демонстрационные данные: не отправляем их на сервер и не смешиваем с реальными турнирами.
 export const mockTournaments = [
+    challengesDemo,
     tournament('demo-solo', 'Club tournament', FORMAT.SOLO, STATUS.REGISTRATION, {participantUserIds: [MOCK_USER_ID], rostersBeingAccepted: true, settings: {challenges: true, photoValidation: true, painting: true}}),
     tournament('demo-team', 'Team tournament', FORMAT.TEAM, STATUS.DRAFT),
     tournament('demo-doubles', 'Doubles tournament', FORMAT.DOUBLES, STATUS.RUNNING, {creatorId: 'demo-organizer', participantUserIds: [MOCK_USER_ID], round: 2, isRoundActive: true, roundEndsAt: Date.now() + 180 * 60 * 1000, isRostersShow: true}),

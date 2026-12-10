@@ -1,0 +1,46 @@
+.page { gap: 16px; }
+.hint { margin: 0; color: #8a7a4f; font-size: 14px; line-height: 1.4; }
+.request { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 12px 0; border-bottom: 1px solid #e8dfc3; }
+.request:last-child { border-bottom: 0; }
+.outgoing { display: grid; gap: 12px; padding-bottom: 8px; }
+.outgoing .request { padding: 0; border-bottom: 0; }
+.entry { display: grid; flex: 1; min-width: 0; gap: 4px; padding: 8px 0; border: 0; background: transparent; text-align: left; color: #1d1810; font: inherit; cursor: pointer; overflow-wrap: anywhere; }
+.entry strong, .opponent strong { font-family: 'Minion Pro Bold'; font-size: 17px; line-height: 1.25; }
+.entry span, .opponent span { color: #8a7a4f; font-size: 14px; line-height: 1.3; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.sendButton { width: 100%; }
+.searchList { display: grid; margin-top: 12px; border: 1px solid #d8c88a; border-radius: 16px; overflow: hidden; }
+.opponent { display: grid; gap: 4px; padding: 16px; border: 0; border-bottom: 1px solid #e8dfc3; background: #fff; color: #1d1810; font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.opponent:last-child { border-bottom: 0; }
+.opponent:active { background: #b0953f14; }
+.matches { display: grid; gap: 12px; }
+.match {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid #d8c88a;
+  border-radius: 16px;
+}
+.match > .entry { padding: 0; }
+.ownMatch { border-color: #b0953f; }
+.versus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #8a7a4f;
+  font-size: 12px;
+  line-height: 1;
+}
+.versus::before,
+.versus::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #e8dfc3;
+}
+.error { color: #8c2a1d; line-height: 1.4; }
+@media (max-width: 360px) {
+  .request > .entry { flex-basis: 100%; }
+}

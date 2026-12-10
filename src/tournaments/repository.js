@@ -1,3 +1,4 @@
+import {changeChallenge, validChallenges} from './challengeRules'
 import {PHOTO_LIMIT, canUploadValidationPhotos, canReviewValidationPhotos} from './photoValidation'
 import pick from 'lodash/pick'
 import {canSubmitRoster, ownsRoster} from './rosterPolicy'
@@ -45,7 +46,8 @@ export const saveTournament = draft => {
 }
 
 // Запись одной операцией сохраняет заявку, игроков и участие в списке своих турниров.
-const storeTournament = tournament => {
+const storeTournament = source => {
+    const tournament = source.challenges ? {...source, challenges: validChallenges(source)} : source
     const items = loadDrafts().filter(item => item.id !== tournament.id)
     localStorage.setItem(DRAFTS_KEY, JSON.stringify([tournament, ...items]))
     return tournament
@@ -370,4 +372,11 @@ export const queuePlayerMessage = (tournamentId, playerId, message) => {
     return storeTournament({...tournament, messageOutbox: [...(tournament.messageOutbox || []), {
         id: crypto.randomUUID(), playerId, message: message.trim(), createdAt: new Date().toISOString()
     }]})
+}
+
+// Пока используем локальное хранилище прототипа; старое API отдельного турнира не вызываем.
+export const updateTournamentChallenge = (tournamentId, action, id, userId = MOCK_USER_ID) => {
+    const tournament = getTournament(tournamentId)
+    if (!tournament) throw new Error('Tournament not found.')
+    return storeTournament({...tournament, challenges: changeChallenge(tournament, userId, action, id)})
 }

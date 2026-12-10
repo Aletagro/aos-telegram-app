@@ -45,3 +45,14 @@ export const isMyTournament = (tournament, userId) => isOrganizer(tournament, us
  * @property {string|null} roster Сохранённая копия турнирного ростера.
  * @property {Object.<string, Object>} games
  */
+
+/**
+ * Челлендж первого тура между заявками (игроками, парами или командами).
+ * @typedef {Object} Challenge
+ * @property {string} id
+ * @property {string} fromEntryId
+ * @property {string} toEntryId
+ * @property {'pending'|'accepted'} status
+ * @property {string} createdAt
+ * @property {string} [acceptedAt]
+ */
