@@ -1,0 +1,34 @@
+.overview { margin: 8px 0 24px; }
+.overview h2 { margin: 0 0 8px; color: #1d1810; font: 24px/1.2 'Minion Pro Bold'; overflow-wrap: anywhere; }
+.status { margin: 0 0 16px; color: #8a6d1f; font-size: 14px; line-height: 1.4; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid #d8c88a; border-radius: 16px; overflow: hidden; }
+.stats > div { display: grid; align-content: start; gap: 4px; padding: 12px 8px; text-align: center; }
+.stats > div + div { border-left: 1px solid #e8dfc3; }
+.stats strong { color: #1d1810; font: 20px/1.2 'Minion Pro Bold'; }
+.stats span { color: #8a7a4f; font-size: 12px; line-height: 1.3; }
+.hint { margin: 12px 0 8px; color: #8a7a4f; font-size: 14px; line-height: 1.4; }
+.links { margin: -16px -16px -8px; }
+.links > button {
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  border-radius: 0;
+}
+.links > button + button { position: relative; }
+.links > button + button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 1px;
+  background: #efe6c6;
+}
+.message { display: grid; gap: 16px; padding-bottom: 8px; }
+.message .hint { margin: 0; }
+.message textarea { box-sizing: border-box; width: 100%; min-height: 128px; padding: 12px 16px; border: 1px solid #b0953f; border-radius: 16px; resize: none; background: #fff; color: #1d1810; font: inherit; }
+.download { width: 100%; margin-bottom: 8px; padding: 12px 16px; border: 2px solid #b0953f; border-radius: 32px; background: #fff; color: #8a6d1f; font: 16px/1.25 'Minion Pro Bold'; cursor: pointer; }
+.download:disabled { opacity: 0.5; cursor: default; }
+.error { margin: 0 0 16px; color: #8c2a1d; line-height: 1.4; }
+
+.confirmText { white-space: pre-wrap; overflow-wrap: anywhere; }

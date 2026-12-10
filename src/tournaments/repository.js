@@ -1,3 +1,5 @@
+import {organizerControls, announcementRecipients} from './organizerSettings'
+import forEach from 'lodash/forEach'
 import {changeChallenge, validChallenges} from './challengeRules'
 import {PHOTO_LIMIT, canUploadValidationPhotos, canReviewValidationPhotos} from './photoValidation'
 import pick from 'lodash/pick'
@@ -262,7 +264,7 @@ export const confirmPlayerRoster = (tournamentId, playerId, errors = []) => {
 export const updateRosterVisibility = (tournamentId, changes) => {
     const tournament = getTournament(tournamentId)
     if (!isOrganizer(tournament, MOCK_USER_ID)) throw new Error('Only an organizer can change army list settings.')
-    return storeTournament({...tournament, ...pick(changes, ['isRostersShow', 'rostersBeingAccepted'])})
+    return updateOrganizerSettings(tournamentId, pick(changes, ['isRostersShow', 'rostersBeingAccepted']))
 }
 
 // Поля и операции повторяют validation_photo и paint_checked старого API.
@@ -379,4 +381,28 @@ export const updateTournamentChallenge = (tournamentId, action, id, userId = MOC
     const tournament = getTournament(tournamentId)
     if (!tournament) throw new Error('Tournament not found.')
     return storeTournament({...tournament, challenges: changeChallenge(tournament, userId, action, id)})
+}
+
+export const updateOrganizerSettings = (tournamentId, changes) => {
+    const tournament = organizerTournament(tournamentId)
+    const updated = {}
+    forEach(organizerControls(tournament), control => {
+        if (control.field in changes) {
+            if (control.disabled) throw new Error('This setting cannot be changed at this stage of the tournament.')
+            updated[control.field] = Boolean(changes[control.field])
+        }
+    })
+    return storeTournament({...tournament, ...updated})
+}
+
+// В очередь записываем конкретных получателей одним сохранением, как в карточке игрока.
+export const queueTournamentMessage = (tournamentId, message) => {
+    const tournament = organizerTournament(tournamentId)
+    if (!message.trim()) throw new Error('Enter a message.')
+    const recipients = announcementRecipients(tournament)
+    if (!recipients.length) throw new Error('No players with linked accounts are available to receive this message.')
+    const createdAt = new Date().toISOString()
+    return storeTournament({...tournament, messageOutbox: [...(tournament.messageOutbox || []), ...map(recipients, player => ({
+        id: crypto.randomUUID(), playerId: player.id, message: message.trim(), createdAt
+    }))]})
 }

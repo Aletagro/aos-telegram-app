@@ -4,10 +4,10 @@ import PdfDownload from '../components/PdfDownload'
 import {getTournament} from './repository'
 import {rosterPdfEntries} from './rosterPdfEntries'
 
-const RostersDownload = ({tournament, id}) => <PdfDownload id={id}
+const RostersDownload = ({tournament, id, label, className, toastOptions = {...Constants.toastParams, containerId: 'tournament-rosters'}}) => <PdfDownload id={id} label={label} className={className}
     disabled={!tournament || !rosterPdfEntries(tournament).length}
     description='Save the army lists to your files or share them.'
-    toastOptions={{...Constants.toastParams, containerId: 'tournament-rosters'}}
+    toastOptions={toastOptions}
     buildFile={async () => {
         // PDF-рендерер загружается только по нажатию кнопки скачивания.
         const {buildRostersPdf} = await import('./RostersPdfExport')

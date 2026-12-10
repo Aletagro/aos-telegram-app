@@ -3,6 +3,9 @@ export const FORMAT = {SOLO: 'solo', DOUBLES: 'doubles', TEAM: 'team'}
 export const STATUS = {DRAFT: 'draft', REGISTRATION: 'registration', RUNNING: 'running', FINISHED: 'finished', CANCELLED: 'cancelled'}
 export const TEAM_SIZES = [4, 6, 8]
 
+export const canViewReglament = (tournament, userId) => tournament.status === STATUS.FINISHED ||
+    tournament.isTournamentRulesShow !== false || isOrganizer(tournament, userId)
+
 export const isActiveTournament = tournament => ![STATUS.FINISHED, STATUS.CANCELLED].includes(tournament.status)
 export const isOrganizer = (tournament, userId) => tournament.creatorId === userId || tournament.organizerIds.includes(userId)
 export const isMyTournament = (tournament, userId) => isOrganizer(tournament, userId) || tournament.participantUserIds.includes(userId)

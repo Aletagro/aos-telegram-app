@@ -76,7 +76,7 @@ export const TournamentRosters = ({tournament: initial}) => {
         return {entry, members, hasRosterErrors}
     })
     return <div id='column' className='Chapter'>
-        {organizer && tournament.status !== STATUS.FINISHED ? <Group title='Army list settings'>
+        {organizer && [STATUS.REGISTRATION, STATUS.RUNNING].includes(tournament.status) ? <Group title='Army list settings'>
             <ToggleRow label='Accept army lists' checked={Boolean(tournament.rostersBeingAccepted)} onChange={() => toggle('rostersBeingAccepted', !tournament.rostersBeingAccepted)}/>
             <ToggleRow label='Publish army lists' checked={Boolean(tournament.isRostersShow)} onChange={() => toggle('isRostersShow', !tournament.isRostersShow)}/>
             {tournament.rostersBeingAccepted && rosterDeadlinePassed(tournament) ? <p className={Styles.notice}>The submission deadline has passed. Army lists are still being accepted.</p> : null}

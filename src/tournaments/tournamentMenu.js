@@ -1,6 +1,6 @@
 import map from 'lodash/map'
 import filter from 'lodash/filter'
-import {FORMAT, STATUS, isOrganizer} from './model'
+import {FORMAT, STATUS, isOrganizer, canViewReglament} from './model'
 import {myRegistration} from './registration'
 import {defaultSettings} from './settings'
 
@@ -32,7 +32,7 @@ export const tournamentMenu = (tournament, userId) => {
         ]},
         {title: 'Organizer', items: [
             {show: draft && tournament.creatorId === userId, title: 'Edit draft', to: 'tournaments/create/1', state: {...state, title: 'Create Tournament'}},
-            {show: organizer && !draft, title: 'Organizer dashboard'}
+            {show: organizer && !draft, title: 'Organizer dashboard', to: 'tournaments/organizer', state}
         ]},
         {title: paired ? 'Your team and army' : 'Your army', items: [
             {show: participant && !draft && paired, title: tournament.format === FORMAT.TEAM ? 'Your team' : 'Your pair', to: 'tournaments/registration', state},
@@ -49,7 +49,7 @@ export const tournamentMenu = (tournament, userId) => {
             {show: !draft && Boolean(round || finished) && (organizer || standingsPublic), title: finished ? 'Winners' : 'Tournament leaders', hidden: !standingsPublic || (!round && !finished)},
             {show: !draft && (organizer || rostersPublic), title: 'Tournament statistics', hidden: !rostersPublic},
             {show: !draft && (organizer || rostersPublic), title: 'Army lists', to: 'tournaments/rosters', state, hidden: !rostersPublic},
-            {show: true, title: 'Reglament', to: 'tournaments/reglament', state}
+            {show: canViewReglament(tournament, userId), title: 'Reglament', hidden: !finished && tournament.isTournamentRulesShow === false, to: 'tournaments/reglament', state}
         ]}
     ]
     return filter(map(sections, section => ({...section, items: filter(section.items, 'show')})), section => section.items.length)

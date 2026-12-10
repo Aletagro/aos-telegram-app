@@ -4,6 +4,8 @@ import {ToastContainer} from 'react-toastify'
 import map from 'lodash/map'
 import find from 'lodash/find'
 import MenuRow from '../components/MenuRow'
+import {canViewReglament} from './model'
+import {MOCK_USER_ID} from './mockData'
 import {buildReglament, reglamentCellText} from './reglamentContent'
 import Styles from './Reglament.module.css'
 
@@ -19,6 +21,7 @@ export const ReglamentAppendix = ({appendix}) => <article id='column' className=
 const Reglament = ({tournament}) => {
     const navigate = useNavigate()
     if (!tournament) return <div id='column' className='Chapter'>Tournament not found</div>
+    if (!canViewReglament(tournament, MOCK_USER_ID)) return <div className='Chapter'>The reglament is not published yet.</div>
     const reglament = buildReglament(tournament)
 
     const viewMission = id => {
