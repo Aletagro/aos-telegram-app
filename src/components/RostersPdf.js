@@ -1,3 +1,4 @@
+import {greatPlanStageNames} from '../utilities/greatPlan'
 import React from 'react'
 import {Document, Page, View, Text, StyleSheet, Font} from '@react-pdf/renderer'
 
@@ -100,6 +101,7 @@ const RosterBody = ({roster, info}) => {
             <Text style={s.line}>Faction: {roster.allegiance}</Text>
             <Text style={s.line}>Battle Formation: {withPoints(roster.battleFormation, points.battleFormation)}</Text>
             <Text style={s.line}>Battle Tactics Cards: {tactics}</Text>
+            {roster.greatPlanStages?.length ? <Text style={s.line}>Great Plan Stages: {greatPlanStageNames(roster.greatPlanStages)}</Text> : null}
             <Text style={s.line}>Drops: {info.drops}</Text>
             {size(roster.auxiliaryUnits) ? <Text style={s.line}>Auxiliaries: {size(roster.auxiliaryUnits)}</Text> : null}
 

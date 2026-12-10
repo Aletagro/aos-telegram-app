@@ -1,4 +1,8 @@
 const dictionary = {
+    "Great Plan Stages": "宏伟计划阶段",
+    "Great Plan Stage": "宏伟计划阶段",
+    "Choose 3 stages": "选择3个阶段",
+    "Choose 3 Great Plan stages (now selected {{stages}})": "请选择3个宏伟计划阶段（当前已选择{{stages}}个）",
     "Share profile": "分享个人资料",
     "Player code copied": "玩家代码已复制",
     "Could not copy the player code": "无法复制玩家代码",

@@ -1,4 +1,8 @@
 const dictionary = {
+    "Great Plan Stages": "위대한 계획의 단계",
+    "Great Plan Stage": "위대한 계획의 단계",
+    "Choose 3 stages": "단계 3개 선택",
+    "Choose 3 Great Plan stages (now selected {{stages}})": "위대한 계획의 단계 3개를 선택하세요 (현재 {{stages}}개 선택)",
     "Share profile": "프로필 공유",
     "Player code copied": "플레이어 코드가 복사되었습니다",
     "Could not copy the player code": "플레이어 코드를 복사하지 못했습니다",

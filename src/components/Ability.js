@@ -92,6 +92,7 @@ ${keywords.length ? `Keywords: ${join(map(keywords, (keyword) => keyword.name), 
                 {ability.declare ? <p id={Styles.text}><b>{t('Declare:')}</b> {replaceAsterisks(ability.declare)}</p> : null}
                 {ability.usedBy ? <p id={Styles.text}><b>{t('Used By:')}</b> {replaceAsterisks(ability.usedBy)}</p> : null}
                 <p id={Styles.text}><b>{t('Effect:')}</b> {replaceAsterisks(ability.effect)}</p>
+                {ability.image ? <img className={Styles.image} src={ability.image} alt={ability.name} loading='lazy' /> : null}
                 {ability.altText ? <p id={Styles.text}>{replaceAsterisks(ability.altText)}</p> : null}
                 {keywordsLength
                     ? <div id={Styles.keywordsContainer}>

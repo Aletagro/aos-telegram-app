@@ -13,7 +13,7 @@ export const TABS = [
     {id: 'dashboard', root: '/dashboard', label: 'Dashboard', icon: 'swords'},
     {id: 'tournaments', root: '/tournaments', label: 'Tournaments', icon: 'trophy'},
 ]
-const builderPaths = new Set(['/userLists', '/builder', '/chooseGrandAlliance', '/chooseFaction', '/addUnit', '/chooseEnhancement', '/builderChooseTacticsCard', '/chooseOption', '/chooseWeapon', '/export', '/pasteList', '/rosterInfo'])
+const builderPaths = new Set(['/userLists', '/builder', '/chooseGrandAlliance', '/chooseFaction', '/addUnit', '/chooseEnhancement', '/builderChooseTacticsCard', '/builderGreatPlanStages', '/chooseOption', '/chooseWeapon', '/export', '/pasteList', '/rosterInfo'])
 const dashboardPaths = new Set(['/dashboard', '/gameSetup', '/gameChooseArmy', '/gameMission', '/gameHistory', '/game'])
 export const getRouteTab = (pathname) => pathname?.startsWith('/tournaments') ? 'tournaments' : builderPaths.has(pathname) ? 'builder' : dashboardPaths.has(pathname) ? 'dashboard' : pathname === '/' ? 'main' : null
 

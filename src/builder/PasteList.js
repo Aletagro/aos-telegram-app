@@ -1,4 +1,5 @@
 import {t} from '../utilities/i18n'
+import {parseGreatPlanStages} from '../utilities/greatPlan'
 import React, {useRef, useState} from 'react'
 import {useNavigate} from 'react-router-dom'
 import Textarea from '@mui/joy/Textarea'
@@ -317,6 +318,7 @@ const PasteList = () => {
             roster.regiments = regiments
             roster.regimentsOfRenownUnits = getUnits(parsedRegiments.regimentOfRenown.units)
             roster.tactics = tactics
+            roster.greatPlanStages = parseGreatPlanStages(list)
             roster.spellsLore = spellsLore
             return {title: allegiance, alliganceId: allegianceId}
         }
@@ -362,6 +364,7 @@ const PasteList = () => {
             roster.regiments = regiments
             roster.regimentsOfRenownUnits = getRegimentOfRenownUnits(regimentOfRenown?.id)
             roster.tactics = tactics
+            roster.greatPlanStages = parseGreatPlanStages(list)
             roster.spellsLore = spellsLore
             return {title: listInfo[1], alliganceId: allegianceId}
         }
@@ -400,6 +403,7 @@ const PasteList = () => {
             roster.regiments = map(regiments, setRegiment)
             roster.regimentsOfRenownUnits = getRegimentOfRenownUnits(regimentOfRenown?.id)
             roster.tactics = tactics
+            roster.greatPlanStages = parseGreatPlanStages(list)
             roster.spellsLore = meta.spellsLore
             return {title: allegiance, alliganceId: allegianceId}
         }

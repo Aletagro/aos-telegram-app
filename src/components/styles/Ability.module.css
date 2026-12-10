@@ -134,3 +134,11 @@
 #usedKeyword:active {
   background: rgba(176, 149, 63, 0.12);
 }
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 12px 0;
+  object-fit: contain;
+}

@@ -125,6 +125,7 @@ export const prepareListForBuilder = (list, asCopy = false) => {
     result.regiments = regiments
     result.regimentsOfRenownUnits = list.regiments_of_renown_units ? getUnits(JSON.parse(list.regiments_of_renown_units), true, true) : []
     result.tactics = tactics
+    result.greatPlanStages = JSON.parse(list.note || '{}').greatPlanStages || []
     result.spellsLore = list.spells_lore
     result.isPublic = list.is_public
     result.note = list.note

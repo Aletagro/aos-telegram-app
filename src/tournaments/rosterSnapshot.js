@@ -5,7 +5,7 @@ import snakeCase from 'lodash/snakeCase'
 
 const unitFields = ['id', 'name', 'points', 'modelCount', 'isReinforced', 'heroicTrait', 'artefact', 'otherWarscrollOption', 'marksOfChaos', 'weaponOptions', 'onlyOne']
 const fields = ['grandAlliance', 'allegiance', 'allegianceId', 'battleFormation', 'withoutBattleFormation', 'factionTerrain', 'generalRegimentIndex',
-    'manifestationLore', 'spellsLore', 'prayersLore', 'points', 'pointsLimit', 'noteText', 'otherEnhancements', 'requiredUnitsIds', 'requiredUnitsLimit']
+    'manifestationLore', 'spellsLore', 'prayersLore', 'points', 'pointsLimit', 'noteText', 'greatPlanStages', 'otherEnhancements', 'requiredUnitsIds', 'requiredUnitsLimit']
 
 // Только данные списка: личный ID сохранённого ростера и тяжёлые тексты правил сюда не попадают.
 export const rosterSnapshot = roster => {
@@ -39,5 +39,5 @@ export const snapshotAsList = (snapshot, stat = {}) => ({
     regiment_of_renown: snapshot.regimentOfRenown ? JSON.stringify(snapshot.regimentOfRenown) : '',
     manifestations_list: JSON.stringify(snapshot.manifestationsList || []),
     tactics: JSON.stringify(map(snapshot.tactics, card => typeof card === 'string' ? card : card.name)),
-    note: JSON.stringify({...stat, noteText: snapshot.noteText || ''})
+    note: JSON.stringify({...stat, noteText: snapshot.noteText || '', greatPlanStages: snapshot.greatPlanStages || []})
 })

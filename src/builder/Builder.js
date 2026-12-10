@@ -8,6 +8,7 @@ import Textarea from '@mui/joy/Textarea'
 import Constants from '../Constants'
 import {roster} from '../utilities/appState'
 import {getWoundsCount, getInfo, setRosterGrandAlliance, isScourgeOfGhyran, getErrors, getWarnings, getUnitsRowRightText, getDropsCount} from '../utilities/utils'
+import {usesGreatPlan, greatPlanStageNames} from '../utilities/greatPlan'
 import ListStatus, {getStatusText, getRegimentIndexFromIssue} from './ListStatus'
 import useSaveList from './useSaveList'
 import {ToastContainer} from 'react-toastify'
@@ -409,6 +410,9 @@ const Builder = () => {
             case 'Choose Spells Lore':
                 return handleChooseEnhancement('Spell Lore', 'spellsLore', spellsLores)
             default:
+                if (startsWith(text, 'Choose 3 Great Plan stages')) {
+                    return handleChooseGreatPlan
+                }
                 if (startsWith(text, 'Choose 2 Battle Tactics Cards')) {
                     return handleChooseTactics
                 }
@@ -417,6 +421,10 @@ const Builder = () => {
                 }
                 return null
         }
+    }
+
+    const handleChooseGreatPlan = () => {
+        navigate('/builderGreatPlanStages', {state: {title: t('Great Plan Stages')}})
     }
 
     const handleToggleIssues = () => {
@@ -462,6 +470,12 @@ const Builder = () => {
             />
             {roster.tactics[0] ? <Fact label={t('First Card')} value={roster.tactics[0].name} onClick={handleClickTactics(roster.tactics[0])} /> : null}
             {roster.tactics[1] ? <Fact label={t('Second Card')} value={roster.tactics[1].name} onClick={handleClickTactics(roster.tactics[1])} /> : null}
+            {usesGreatPlan(roster) ? <Fact
+                label={t('Great Plan Stages')}
+                value={greatPlanStageNames(roster.greatPlanStages) || t('Choose 3 stages')}
+                isEmpty={!roster.greatPlanStages?.length}
+                onClick={handleChooseGreatPlan}
+            /> : null}
         </Facts>
         {map(roster.regiments, renderRegiment)}
         {canCreateNewRegiment

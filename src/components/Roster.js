@@ -2,6 +2,7 @@ import React, {useMemo, useState} from 'react'
 import {t} from '../utilities/i18n'
 import {prepareRoster} from '../utilities/prepareRoster'
 import InfoNote from './InfoNote'
+import {getGreatPlanStages} from '../utilities/greatPlan'
 import {useNavigate} from 'react-router-dom'
 import Row from './Row'
 import UnitStats from './UnitStats'
@@ -193,6 +194,12 @@ const Roster = ({roster: source, info}) => {
         <Facts>
             <Fact label={t('Battle Formation')} value={roster.battleFormation} onClick={handleClickFormation} />
             {map(roster.tactics, renderBattleTacticCard)}
+            {map(getGreatPlanStages(roster.greatPlanStages), stage => <Fact
+                key={stage.id}
+                label={t('Great Plan Stage')}
+                value={stage.name}
+                onClick={() => setModalData({visible: true, title: stage.name, text: stage.rulesText.replace(/\*\*/g, '')})}
+            />)}
             {roster.spellsLore ? <Fact label={t('Spells Lore')} value={roster.spellsLore} onClick={handleClickSpellsLore} /> : null}
             {roster.prayersLore ? <Fact label={t('Prayers Lore')} value={roster.prayersLore} onClick={handleClickPrayersLore} /> : null}
         </Facts>

@@ -162,6 +162,7 @@ const Lists = () => {
         roster.regiments = regiments
         roster.regimentsOfRenownUnits = list.regiments_of_renown_units ? getUnits(JSON.parse(list.regiments_of_renown_units), true, true) : []
         roster.tactics = tactics
+        roster.greatPlanStages = JSON.parse(list.note || '{}').greatPlanStages || []
         roster.spellsLore = list.spells_lore
         roster.isPublic = list.is_public
         roster.note = list.note

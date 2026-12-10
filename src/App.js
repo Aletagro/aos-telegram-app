@@ -2,6 +2,7 @@ import {useEffect} from 'react'
 import {Route, Routes} from 'react-router-dom'
 import useSwipeBack from './utilities/useSwipeBack'
 import Main from './screens/Main'
+import BuilderGreatPlanStages from './builder/BuilderGreatPlanStages'
 import MainRules from './screens/MainRules'
 import Catalog from './screens/Catalog'
 import Army from './screens/Army'
@@ -99,6 +100,7 @@ function AppRoutes() {
       <Route path={'regimentOfRenown'} element={<RegimentOfRenown />} />
       <Route path={'regimentOfRenownList'} element={<RegimentsOfRenownList />} />
       <Route path={'chooseEnhancement'} element={<ChooseEnhancement />} />
+      <Route path={'builderGreatPlanStages'} element={<BuilderGreatPlanStages />} />
       <Route path={'builderChooseTacticsCard'} element={<BuilderChooseTacticsCard />} />
       <Route path={'chooseOption'} element={<ChooseOption />} />
       <Route path={'chooseWeapon'} element={<ChooseWeapon />} />

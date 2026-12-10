@@ -8,3 +8,12 @@
   font-size: 17px;
   line-height: 1.4;
 }
+
+.rulesText {
+  margin: 0 0 16px;
+  line-height: 1.5;
+}
+
+.subsectionTitle {
+  margin: 16px 0 12px;
+}

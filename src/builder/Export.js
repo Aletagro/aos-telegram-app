@@ -1,4 +1,5 @@
 import {t} from '../utilities/i18n'
+import {greatPlanStageNames} from '../utilities/greatPlan'
 import React, {useState, useReducer} from 'react'
 import {useNavigate} from 'react-router-dom'
 import {ToastContainer, toast} from 'react-toastify'
@@ -67,7 +68,7 @@ const Export = () => {
         const rosterText = `${errors.length > 0 ? `Roster errors:\n${getErrorsText(errors)}\n\n` : ''}${warnings.length > 0 ? `Roster warnings:\n${getErrorsText(warnings)}\n\n` : ''}Grand Alliance: ${roster.grandAlliance}
 Faction: ${roster.allegiance}
 Battle Formation: ${roster.battleFormation}${roster.points.battleFormation ? ` (${roster.points.battleFormation}${Constants.noBreakSpace}pts)` : ''}
-Battle Tactics Cards: ${get(roster, 'tactics[0].name', '')}${size(roster.tactics) === 2 ? ` and ${get(roster, 'tactics[1].name', '')}` : ''}
+Battle Tactics Cards: ${get(roster, 'tactics[0].name', '')}${size(roster.tactics) === 2 ? ` and ${get(roster, 'tactics[1].name', '')}` : ''}${roster.greatPlanStages?.length ? `\nGreat Plan Stages: ${greatPlanStageNames(roster.greatPlanStages)}` : ''}
 Drops: ${drops}${roster.auxiliaryUnits.length > 0 ? `\nAuxiliaries: ${roster.auxiliaryUnits.length}` : ''}
 
 ${roster.spellsLore ? `Spell Lore: ${roster.spellsLore}${roster.points.spellsLore ? ` (${roster.points.spellsLore}${Constants.noBreakSpace}pts)` : ''}` : ''}${roster.prayersLore ? `\nPrayer Lore: ${roster.prayersLore}${roster.points.prayersLore ? ` (${roster.points.prayersLore}${Constants.noBreakSpace}pts)` : ''}` : ''}${roster.manifestationLore ? `\nManifestation Lore: ${roster.manifestationLore}${roster.points.manifestations ? ` (${roster.points.manifestations}${Constants.noBreakSpace}pts)` : ''}` : ''}${roster.factionTerrain ? `\nFaction Terrain: ${roster.factionTerrain}${roster.points.terrain ? ` (${roster.points.terrain}${Constants.noBreakSpace}pts)` : ''}` : ''}
@@ -171,6 +172,7 @@ ${getFooter()}
         <p>{t('Faction:')} {roster.allegiance}</p>
         <p>{t('Battle Formation:')} {roster.battleFormation}{roster.points.battleFormation ? ` (${roster.points.battleFormation}${t('pts')})` : ''}</p>
         <p>{t('Battle Tactics Cards:')} {get(roster, 'tactics[0].name', '')}{size(roster.tactics) === 2 ? ` and ${get(roster, 'tactics[1].name', '')}` : ''}</p>
+        {roster.greatPlanStages?.length ? <p>{t('Great Plan Stages')}: {greatPlanStageNames(roster.greatPlanStages)}</p> : null}
         <p>{t('Drops:')} {drops}</p>
         {roster.auxiliaryUnits.length > 0 ? <p>{t('Auxiliaries:')} {roster.auxiliaryUnits.length}</p> : null}
         <br/>

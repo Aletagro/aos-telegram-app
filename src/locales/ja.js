@@ -1,4 +1,8 @@
 const dictionary = {
+    "Great Plan Stages": "大計画の段階",
+    "Great Plan Stage": "大計画の段階",
+    "Choose 3 stages": "3つの段階を選択",
+    "Choose 3 Great Plan stages (now selected {{stages}})": "大計画の段階を3つ選択してください（現在{{stages}}つ選択）",
     "Share profile": "プロフィールを共有",
     "Player code copied": "プレイヤーコードをコピーしました",
     "Could not copy the player code": "プレイヤーコードをコピーできませんでした",

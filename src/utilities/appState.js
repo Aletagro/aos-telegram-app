@@ -43,6 +43,7 @@ export const roster = {
         all: 0
     },
     tactics: [],
+    greatPlanStages: [],
     otherEnhancements: []
 }
 

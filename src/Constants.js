@@ -432,7 +432,9 @@ const Constants = {
         'Vanari Paragons',
         'Aelementiri Conclave',
         'The Iron March',
-        'Allies of the Free Cities'
+        'Allies of the Free Cities',
+        'Starborne Warhost',
+        'Envoys of Tepok'
     ],
     tacticsCards: ['Burning for Vengeance', 'Legend of the Parch', 'Siege of Ashes', 'Flanking Firestorm', 'Smokescreen', 'Blazing Onslaught'],
     oldTacticsCards: ['Attuned to Ghyran', 'Master The Paths', 'Restless Energy', 'Intercept and Recover', 'Wrathful Cycles', 'Scouting Force'],

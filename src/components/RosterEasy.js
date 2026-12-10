@@ -1,4 +1,5 @@
 import {t} from '../utilities/i18n'
+import {greatPlanStageNames} from '../utilities/greatPlan'
 import React from 'react'
 import Constants from '../Constants'
 
@@ -75,6 +76,7 @@ const RosterEasy = ({roster, onClick}) => {
         <p>{t('Faction:')} {roster.allegiance}</p>
         <p>{t('Battle Formation:')} {roster.battle_formation}{points.battleFormation ? ` (${points.battleFormation} ${t('points')})` : null}</p>
         <p>{t('Battle Tactics Cards:')} {tactics[0]}{size(tactics) === 2 ? ` and ${tactics[1]}` : ''}</p>
+        {note.greatPlanStages?.length ? <p>{t('Great Plan Stages')}: {greatPlanStageNames(note.greatPlanStages)}</p> : null}
         <p>{t('Drops:')} {note?.drops}</p>
         {size(auxiliaryUnits) ? <p>{t('Auxiliaries:')} {size(auxiliaryUnits)}</p> : null}
         <br/>

@@ -1,0 +1,91 @@
+.description {
+  margin: 0 0 16px;
+  line-height: 1.5;
+}
+
+.stage {
+  display: block;
+  width: 100%;
+  margin: 0 0 16px;
+  padding: 16px;
+  border: 1.5px solid #d8c88a;
+  border-radius: 16px;
+  background: white;
+  color: #211c13;
+  text-align: left;
+  cursor: pointer;
+}
+
+.selected {
+  border-color: #b0953f;
+  background: rgba(176, 149, 63, 0.08);
+}
+
+.stage:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+  font-size: 18px;
+}
+
+.heading .check {
+  margin: 0;
+}
+
+.rules {
+  display: block;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+:global(.Chapter).screen {
+  padding-bottom: 96px;
+}
+
+.bottomBar {
+  position: fixed;
+  bottom: var(--app-bottom-offset, 0px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  border-top: 1px solid #d8c88a;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(6px);
+}
+
+.progress {
+  flex: 1;
+  min-width: 0;
+}
+
+.progressLabel {
+  display: block;
+  color: #8a7a4f;
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.counter {
+  display: block;
+  margin-top: 4px;
+  color: #1d1810;
+  font-size: 20px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.backButton {
+  flex-shrink: 0;
+  min-width: 140px;
+}

@@ -1,4 +1,5 @@
 import {tEn} from './i18n'
+import {usesGreatPlan, getGreatPlanStages, GREAT_PLAN_LIMIT} from './greatPlan'
 import parse from 'html-react-parser';
 import Constants from '../Constants'
 import {roster} from '../utilities/appState'
@@ -73,6 +74,9 @@ export const getErrors = (roster) => {
     }
     if (size(roster.tactics) !== 2) {
         errors.push(tEn('Choose 2 Battle Tactics Cards (now selected {{tactics}})', {tactics: size(roster.tactics)}))
+    }
+    if (usesGreatPlan(roster) && size(getGreatPlanStages(roster.greatPlanStages)) !== GREAT_PLAN_LIMIT) {
+        errors.push(tEn('Choose 3 Great Plan stages (now selected {{stages}})', {stages: size(getGreatPlanStages(roster.greatPlanStages))}))
     }
     const uniqueUnits = []
     let heroicTraitsCount = 0
@@ -604,7 +608,15 @@ export const getInfo = (screen, allegiance) => {
     }
     const abilitiesRules = abilitiesGroup.map(formation => dataBase.data[screen.ruleName].filter((item) => item[screen.ruleIdName] === formation?.id))
     const abilities = abilitiesGroup.map((formation, index) => {
-        return {name: formation?.name, id: formation?.id, points: formation?.points || 0, abilities: abilitiesRules[index]}
+        return {
+            name: formation?.name,
+            id: formation?.id,
+            points: formation?.points || 0,
+            restrictionText: formation?.restrictionText,
+            subsectionName: formation?.subsectionName,
+            subsectionRulesText: formation?.subsectionRulesText,
+            abilities: abilitiesRules[index]
+        }
     })
     if (abilities.length > 0) {
         return {title: screen.title, abilities}
@@ -769,6 +781,7 @@ export const cleanBuilder = () => {
     roster.requiredUnitsIds = []
     roster.spellsLore = ''
     roster.tactics = []
+    roster.greatPlanStages = []
     roster.isPublic = true
     roster.note = ''
     roster.name = ''

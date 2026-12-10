@@ -27,6 +27,7 @@ export const prepareRoster = (source, data) => {
         pointsLimit: saved.points_limit ?? saved.pointsLimit,
         points: readJson(saved.points, {}),
         note: readJson(saved.note, {}),
+        greatPlanStages: saved.greatPlanStages || readJson(saved.note, {}).greatPlanStages || [],
         tactics: readJson(saved.tactics, []).filter(Boolean).map(card => typeof card === 'string' ? card : card.name),
         regiments: readJson(saved.regiments, []).map(item => {
             const regiment = readJson(item, {})

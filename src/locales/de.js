@@ -1,4 +1,8 @@
 const dictionary = {
+    "Great Plan Stages": "Phasen des Großen Plans",
+    "Great Plan Stage": "Phase des Großen Plans",
+    "Choose 3 stages": "3 Phasen wählen",
+    "Choose 3 Great Plan stages (now selected {{stages}})": "Wähle 3 Phasen des Großen Plans (aktuell {{stages}} gewählt)",
     "Share profile": "Profil teilen",
     "Player code copied": "Spielercode kopiert",
     "Could not copy the player code": "Der Spielercode konnte nicht kopiert werden",

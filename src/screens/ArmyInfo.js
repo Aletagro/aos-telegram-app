@@ -4,6 +4,7 @@ import {useLocation} from 'react-router-dom'
 import Constants from '../Constants'
 import {replaceAsterisks, sortByName} from '../utilities/utils'
 import Ability from '../components/Ability'
+import {getGreatPlanGroup, GREAT_PLAN_STAGES} from '../utilities/greatPlan'
 import {Group} from '../components/RosterParts'
 import HeaderImage from '../components/HeaderImage'
 
@@ -25,6 +26,12 @@ const ArmyInfo = () => {
     const renderBlock = (block) => {
         const abilities = sortByName(block.abilities, 'displayOrder')
         return <Group key={block.id} title={block.name} subtitle={block.points ? `${block.points} ${t('pts')}` : undefined}>
+            {block.restrictionText ? <p className={Styles.rulesText}>{replaceAsterisks(block.restrictionText)}</p> : null}
+            {block.subsectionName ? <h3 className={Styles.subsectionTitle}>{block.subsectionName}</h3> : null}
+            {block.subsectionRulesText ? <p className={Styles.rulesText}>{replaceAsterisks(block.subsectionRulesText)}</p> : null}
+            {block.id === getGreatPlanGroup()?.id ? map(GREAT_PLAN_STAGES, stage => <p key={stage.id} className={Styles.rulesText}>
+                <b>{stage.name}: </b>{replaceAsterisks(stage.rulesText)}
+            </p>) : null}
             {map(abilities, renderAbility)}
         </Group>
     }
