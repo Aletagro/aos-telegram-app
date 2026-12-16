@@ -2,7 +2,7 @@
 // asCopy: список станет новым (без id), его можно будет сохранить как свой
 import Constants from '../Constants'
 import {roster} from './appState'
-import {getStringAfterDash, checkForOnlyOneInRegiment} from './utils'
+import {findTacticRules, checkForOnlyOneInRegiment} from './utils'
 
 import map from 'lodash/map'
 import find from 'lodash/find'
@@ -64,7 +64,7 @@ export const prepareListForBuilder = (list, asCopy = false) => {
         if (!includes(Constants.tacticsCards, tacticName)) {
             return null
         }
-        const tacticCard = find(dataBase.data.rule_container, (card) => getStringAfterDash(card.title) === tacticName)
+        const tacticCard = findTacticRules(tacticName)
         return tacticCard ? {...tacticCard, name: tacticName} : null
     }
 

@@ -4,16 +4,14 @@ import {useNavigate} from 'react-router-dom'
 import Modal from '../components/Modal'
 import Button from '../components/Button'
 import InfoIcon from '../icons/InfoIcon'
-import {getStringAfterDash} from '../utilities/utils'
+import {findTacticRules} from '../utilities/utils'
 import {TACTIC_CARDS} from './missionData'
 
 import map from 'lodash/map'
-import find from 'lodash/find'
 import includes from 'lodash/includes'
 
 import Styles from './styles/Dashboard.module.css'
 
-const dataBase = require('../utilities/db')
 
 // Выбор двух карточек тактик. selected - id выбранных карточек, onChange получает новый список, onDone - когда выбрано две
 const TacticsPick = ({visible, selected, onChange, onDone, onClose}) => {
@@ -24,7 +22,7 @@ const TacticsPick = ({visible, selected, onChange, onDone, onClose}) => {
     }
 
     const openInfo = (card) => () => {
-        const tactic = find(dataBase.data.rule_container, container => getStringAfterDash(container.title) === card.name)
+        const tactic = findTacticRules(card.name)
         if (tactic) navigate('/tactic', {state: {title: card.name, tactic}})
     }
 

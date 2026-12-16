@@ -1,4 +1,6 @@
 import {tEn} from './i18n'
+import {canTakeUniversalArtefact} from './artefacts'
+import flatMap from 'lodash/flatMap'
 import {usesGreatPlan, getGreatPlanStages, GREAT_PLAN_LIMIT} from './greatPlan'
 import parse from 'html-react-parser';
 import Constants from '../Constants'
@@ -78,6 +80,15 @@ export const getErrors = (roster) => {
     if (usesGreatPlan(roster) && size(getGreatPlanStages(roster.greatPlanStages)) !== GREAT_PLAN_LIMIT) {
         errors.push(tEn('Choose 3 Great Plan stages (now selected {{stages}})', {stages: size(getGreatPlanStages(roster.greatPlanStages))}))
     }
+    const checkUniversalArtefact = (unit, isRegimentOfRenown = false) => {
+        if (!unit.artefact) return
+        const ability = find(dataBase.data.ability, {name: unit.artefact})
+        if (ability && !canTakeUniversalArtefact(ability, unit, isRegimentOfRenown)) {
+            errors.push(tEn('{{unit}} cannot take {{artefact}}.', {unit: unit.name, artefact: unit.artefact}))
+        }
+    }
+    forEach([...flatMap(roster.regiments, 'units'), ...(roster.auxiliaryUnits || [])], unit => checkUniversalArtefact(unit))
+    forEach(roster.regimentsOfRenownUnits, unit => checkUniversalArtefact(unit, true))
     const uniqueUnits = []
     let heroicTraitsCount = 0
     let atrefactsCount = 0
@@ -590,7 +601,7 @@ export const randomFromInterval = (min, max) => {
 export const getInfo = (screen, allegiance) => {
     const isAbility = screen.ruleName === 'ability'
     let abilitiesGroup = dataBase.data[screen.groupName].filter((item) => 
-        item.factionId === allegiance.id &&
+        (item.factionId === allegiance.id || (screen.abilityGroupType === 'artefactsOfPower' && item.isUniversalEnhancement)) &&
         item.abilityGroupType === screen.abilityGroupType &&
         !item.isLegends &&
         (screen.includesTexts
@@ -794,6 +805,10 @@ export const getStringAfterDash = (text) => {
     const match = text.match(/ - (.+)/)
     return match ? match[1] : text
 }
+
+// Названия миссий и тактик могут совпадать — ищем именно карточку тактик.
+export const findTacticRules = name => find(dataBase.data.rule_container, container =>
+    includes(container.title, 'Battle Tactics Card') && getStringAfterDash(container.title) === name)
 
 export const setRosterGrandAlliance = (allegiance) => {
     let grandAlliance = 'Order'

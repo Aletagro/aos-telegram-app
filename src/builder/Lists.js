@@ -3,7 +3,7 @@ import {t} from '../utilities/i18n'
 import React, {useCallback, useEffect, useReducer, useState} from 'react'
 import {useNavigate} from 'react-router-dom'
 import {navigationState, roster, lists} from '../utilities/appState'
-import {getStringAfterDash, checkForOnlyOneInRegiment} from '../utilities/utils'
+import {findTacticRules, checkForOnlyOneInRegiment} from '../utilities/utils'
 import RosterEasy from '../components/RosterEasy'
 import Button from '../components/Button'
 import Modal from '../components/Modal'
@@ -99,7 +99,7 @@ const Lists = () => {
     })
 
     const getTactic = (tacticName) => {
-        const tacticCard = find(dataBase.data.rule_container, (card) => getStringAfterDash(card.title) === tacticName)
+        const tacticCard = findTacticRules(tacticName)
         return tacticCard ? {...tacticCard, name: tacticName} : null
     }
 

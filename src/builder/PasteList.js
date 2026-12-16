@@ -5,7 +5,7 @@ import {useNavigate} from 'react-router-dom'
 import Textarea from '@mui/joy/Textarea'
 import Button from '../components/Button'
 import InfoNote from '../components/InfoNote'
-import {getTextAfter, parseRegiments, getStringAfterDash, getFactionForWHAoS, parseRegimentsForWHAoS, findCommonOptionId, setRosterGrandAlliance, parseListForListbot, cleanBuilder} from '../utilities/utils'
+import {getTextAfter, parseRegiments, findTacticRules, getFactionForWHAoS, parseRegimentsForWHAoS, findCommonOptionId, setRosterGrandAlliance, parseListForListbot, cleanBuilder} from '../utilities/utils'
 import {roster, navigationState} from '../utilities/appState'
 import Constants from '../Constants'
 import {looksLikeRosterCode, decodeRosterCode} from '../utilities/rosterCode'
@@ -173,7 +173,7 @@ const PasteList = () => {
       }
 
     const getTactic = (tacticName) => {
-        const tacticCard = find(dataBase.data.rule_container, (card) => getStringAfterDash(card.title) === tacticName)
+        const tacticCard = findTacticRules(tacticName)
         return tacticCard ? {...tacticCard, name: tacticName} : null
     }
 

@@ -436,7 +436,7 @@ const Constants = {
         'Starborne Warhost',
         'Envoys of Tepok'
     ],
-    tacticsCards: ['Burning for Vengeance', 'Legend of the Parch', 'Siege of Ashes', 'Flanking Firestorm', 'Smokescreen', 'Blazing Onslaught'],
+    tacticsCards: ['Burning for Vengeance', 'Legend of the Parch', 'Siege of Ashes', 'Flanking Firestorm', 'Smokescreen', 'Blazing Onslaught', 'Scorched Earth'],
     oldTacticsCards: ['Attuned to Ghyran', 'Master The Paths', 'Restless Energy', 'Intercept and Recover', 'Wrathful Cycles', 'Scouting Force'],
     universalCommands: [
         {name: 'Magical Intervention', id: '108d8f93-9216-495e-9245-971f9e74112b'},

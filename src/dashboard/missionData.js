@@ -1,4 +1,4 @@
-// Данные дашборда: 12 миссий Battleplans 2026-27 и 6 карточек тактик General's Handbook 2026-27.
+// Данные дашборда: 12 миссий Battleplans 2026-27 и 7 карточек тактик General's Handbook 2026-27.
 // Названия, twist и текст подсчёта очков берутся из базы по id (см. getMission в missionInfo.js), здесь - только то, что нужно для подсчёта.
 // conflicts: пункты, которые нельзя засчитать в тот же ход вместе с этим (связь работает в обе стороны)
 // rounds: 'first' - пункт доступен только в первом раунде, 'later' - со второго, без поля - всегда
@@ -87,7 +87,11 @@ export const TACTIC_CARDS = [
     {id: '361b0494-23b9-4ebf-a577-7774bcd11482', name: 'Smokescreen', stages: [
         {type: 'affray', id: 'd523ef1f-f27d-4012-902f-b55aa9ec0403', name: 'Keep the Enemy Close'},
         {type: 'strike', id: '19066f46-45ff-4b6b-ab79-05804db7327c', name: 'Feign Weakness'},
-        {type: 'domination', id: '97306252-4f68-449c-81ce-c761b4c2755c', name: 'Execute the Plan'}]}
+        {type: 'domination', id: '97306252-4f68-449c-81ce-c761b4c2755c', name: 'Execute the Plan'}]},
+    {id: '4e46111d-95e9-45ad-925a-803a3f3e1f62', name: 'Scorched Earth', stages: [
+        {type: 'affray', id: '8d9d9a47-8373-4294-b4d4-779195c904ae', name: 'Smoulder'},
+        {type: 'strike', id: 'ad1deb09-4570-4d62-89eb-ad2fe7ade747', name: 'Ignite'},
+        {type: 'domination', id: '7c414463-89fe-43a1-9e62-119c8d47b9ba', name: 'Incinerate'}]}
 ]
 
 export const getMissionData = (id) => MISSIONS.find(mission => mission.id === id)

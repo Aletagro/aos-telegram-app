@@ -24,7 +24,7 @@ const ChooseEnhancement = () => {
     } = useLocation().state
     const navigate = useNavigate()
     let _data = data
-    let info = {}
+    let info = type === 'artefact' ? {abilityKeywordsName: 'ability_keyword', abilityIdName: 'abilityId'} : {}
     if (type === 'battleFormation') {
         const formationsRules = data.map(formation => dataBase.data.battle_formation_rule.filter((item) => item.battleFormationId === formation?.id))
         _data = data.map((formation, index) => {

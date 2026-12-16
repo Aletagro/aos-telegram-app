@@ -9,6 +9,7 @@ import Constants from '../Constants'
 import {roster} from '../utilities/appState'
 import {getWoundsCount, getInfo, setRosterGrandAlliance, isScourgeOfGhyran, getErrors, getWarnings, getUnitsRowRightText, getDropsCount} from '../utilities/utils'
 import {usesGreatPlan, greatPlanStageNames} from '../utilities/greatPlan'
+import {artefactGroupForFaction} from '../utilities/artefacts'
 import ListStatus, {getStatusText, getRegimentIndexFromIssue} from './ListStatus'
 import useSaveList from './useSaveList'
 import {ToastContainer} from 'react-toastify'
@@ -71,7 +72,7 @@ const Builder = () => {
             manifestationsLores.unshift(lore)
         }
     })
-    const artefactsGroups = dataBase.data.ability_group.filter(group => group.factionId === _alliganceId && group.abilityGroupType === 'artefactsOfPower')
+    const artefactsGroups = filter(dataBase.data.ability_group, group => artefactGroupForFaction(group, _alliganceId))
     const artefacts = flatten(map(artefactsGroups, artefactsGroup => dataBase.data.ability.filter(ability => ability.abilityGroupId === artefactsGroup?.id && !isScourgeOfGhyran(ability.abilityGroupId, false, true))))
     const heroicTraitsGroups = dataBase.data.ability_group.filter(group => group.factionId === _alliganceId && group.abilityGroupType === 'heroicTraits')
     const heroicTraits = flatten(map(heroicTraitsGroups, heroicTraitsGroup => dataBase.data.ability.filter(ability => ability.abilityGroupId === heroicTraitsGroup?.id && !isScourgeOfGhyran(ability.abilityGroupId, false, true))))

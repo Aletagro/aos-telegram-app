@@ -11,9 +11,9 @@ const mission = MISSIONS[1] // Bloodstained Coasts: пункты зависят 
 const newGame = (first = 0) => createGame({id: 'g', setup: {missionId: mission.id, firstPlayer: first}, players: [{name: 'A', tactics: [BURN, BLAZE]}, {name: 'B', tactics: [BURN]}], now: 1})
 
 describe('данные', () => {
-    test('12 миссий и 6 карточек, у каждой карточки три стадии по порядку', () => {
+    test('12 миссий и 7 карточек, у каждой карточки три стадии по порядку', () => {
         expect(MISSIONS).toHaveLength(12)
-        expect(TACTIC_CARDS).toHaveLength(6)
+        expect(TACTIC_CARDS).toHaveLength(7)
         TACTIC_CARDS.forEach(card => expect(card.stages.map(s => s.type)).toEqual(['affray', 'strike', 'domination']))
     })
 })

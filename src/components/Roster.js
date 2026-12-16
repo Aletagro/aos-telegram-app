@@ -10,7 +10,7 @@ import Modal from './Modal'
 import Regiment from '../builder/Regiment'
 import UnitRow from '../builder/UnitRow'
 import Constants from '../Constants'
-import {getInfo, findEnhancementByName, getStringAfterDash, getUnitsRowRightText, getWoundsCount, getDropsCount} from '../utilities/utils'
+import {getInfo, findEnhancementByName, findTacticRules, getUnitsRowRightText, getWoundsCount, getDropsCount} from '../utilities/utils'
 
 import map from 'lodash/map'
 import find from 'lodash/find'
@@ -89,7 +89,7 @@ const Roster = ({roster: source, info}) => {
     }
 
     const handleClickTacticCard = (cardName) => () => {
-        const tacticCard = find(dataBase.data.rule_container, (card) => getStringAfterDash(card.title) === cardName)
+        const tacticCard = findTacticRules(cardName)
         if (tacticCard) navigate('/tactic', {state: {title: cardName, tactic: tacticCard}})
     }
 

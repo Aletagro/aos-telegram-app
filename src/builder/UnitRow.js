@@ -1,3 +1,4 @@
+import {canTakeUniversalArtefact} from '../utilities/artefacts'
 import {t} from '../utilities/i18n'
 import React from 'react'
 import {useNavigate} from 'react-router-dom'
@@ -103,7 +104,9 @@ const UnitRow = ({
     }
 
     const handleChooseEnhancement = (name, type) => () => {
-        const data = type === 'artefact' ? artefacts : heroicTraits
+        const data = type === 'artefact'
+            ? filter(artefacts, ability => canTakeUniversalArtefact(ability, unit, isRoRUnitWithKeyword || isRegimentsOfRenown))
+            : heroicTraits
         navigate('/chooseEnhancement', {state: {title: name, data, type, unitIndex, regimentIndex, isAuxiliary, isRoRUnitWithKeyword}})
     }
 

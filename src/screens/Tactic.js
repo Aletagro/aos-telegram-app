@@ -2,6 +2,7 @@ import React from 'react';
 import {useLocation} from 'react-router-dom'
 import {replaceAsterisks, sortByName} from '../utilities/utils'
 import BattleTactic from '../components/BattleTactic'
+import Ability from '../components/Ability'
 
 import map from 'lodash/map'
 import find from 'lodash/find'
@@ -24,6 +25,9 @@ const Tactic = () => {
     const renderItem = (item) => {
         if (item.contentType === 'text') {
             return <p id={Styles.text} key={item.id}>{replaceAsterisks(item.textContent)}</p>
+        } else if (item.contentType === 'ability') {
+            const ability = find(dataBase.data.ability, {id: item.abilityId})
+            return ability ? <Ability key={item.id} ability={ability} abilityKeywordsName='ability_keyword' abilityIdName='abilityId'/> : null
         } else if (item.contentType === 'battleTactic') {
             return renderBattleTactic(item.battleTacticId)
         }
