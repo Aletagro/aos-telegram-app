@@ -520,7 +520,7 @@ const Constants = {
         589760439, // Коля
         431627556 // Матвейка
     ],
-    lastUpdate: '20.11.2026',
+    lastUpdate: '16.12.2026',
     fullDatelastUpdate: '2026-09-24T22:00:00.0000',
     spearheadBattlepacksId: '97942bd2-6e43-4a5d-8561-300ca6a8b956'
 }
