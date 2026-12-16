@@ -78,7 +78,8 @@ const AddUnit = () => {
             (showLegends ?  true : !unit.isLegends) &&
             (showLegends ?  true : !isScourgeOfGhyran(unit.id, true)) &&
             !includes(unit.referenceKeywords, 'Faction Terrain') &&
-            !includes(unit.referenceKeywords, 'Manifestation')
+            !includes(unit.referenceKeywords, 'Manifestation') &&
+            !unit.requiredPrimaryHeroWarscrollId
         )
         // определяем кейворды всех юнитов фракции
         const allUnitsKeywordsIds = allUnits.map(unit => dataBase.data.warscroll_keyword.filter(keyword => keyword.warscrollId === unit.id))

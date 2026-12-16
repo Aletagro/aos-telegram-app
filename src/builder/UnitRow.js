@@ -67,9 +67,7 @@ const UnitRow = ({
                 filter(dataBase.data.ability_group_required_keyword, ['abilityGroupId', otherEnhancement.id]),
                 ({keywordId}) => find(dataBase.data.keyword, ['id', keywordId])?.name
             )
-            if (size(requiredKeywords)) {
-                requiredOtherEnhancementKeywords.push(requiredKeywords)
-            }
+            requiredOtherEnhancementKeywords.push(requiredKeywords)
             const excludedKeywords = filter(dataBase.data.ability_group_excluded_keyword, ['abilityGroupId', otherEnhancement.id])
             excludedOtherEnhancementKeywords.push(map(excludedKeywords, excludedKeyword => find(dataBase.data.keyword, ['id', excludedKeyword.keywordId])?.name))
         })
@@ -156,7 +154,7 @@ const UnitRow = ({
         if (isInfo) return unit[otherEnhancement.name] && otherEnhancement.id !== additionalOption?.id ? renderAdditionalOption(otherEnhancement) : null
         if (
             otherEnhancement &&
-            (requiredOtherEnhancementKeywords[index] ? find(requiredOtherEnhancementKeywords[index], keyword => includes(unit.referenceKeywords, keyword)) : true) &&
+            (!size(requiredOtherEnhancementKeywords[index]) || find(requiredOtherEnhancementKeywords[index], keyword => includes(unit.referenceKeywords, keyword))) &&
             (excludedOtherEnhancementKeywords[index] ? every(excludedOtherEnhancementKeywords[index], keyword => !includes(unit.referenceKeywords, keyword)) : true) &&
             !unit.referenceKeywords?.includes('Unique') &&
             !includes(hiddenEnhancements, otherEnhancement.id)
@@ -196,11 +194,11 @@ const UnitRow = ({
                     ? <button id={Styles.button} onClick={handleReinforced}><img src={Minus} alt="" /></button>
                     : <button id={Styles.button} onClick={handleReinforced}><img src={Plus} alt="" /></button>
             }
-            {isInfo || isAddUnit || isHero || withoutCopy || isAuxiliary || unit.onlyOne
+            {isInfo || isAddUnit || isHero || withoutCopy || isAuxiliary || unit.onlyOne || unit.requiredPrimaryHeroWarscrollId
                 ? null
                 : <button id={Styles.button} onClick={handleCopy}><img src={Copy} alt="" /></button>
             }
-            {onDelete && !isInfo ? <button id={Styles.button} onClick={handleDelete}><img src={Close} alt="" /></button> : null}
+            {onDelete && !isInfo && !unit.requiredPrimaryHeroWarscrollId ? <button id={Styles.button} onClick={handleDelete}><img src={Close} alt="" /></button> : null}
             {isAddUnit && !isInfo ? <button id={Styles.infoButton} onClick={handleClickInfo} aria-label={t('Info')}><InfoIcon /></button> : null}
         </div>
         {isInfo

@@ -92,7 +92,6 @@ export const getErrors = (roster) => {
     const uniqueUnits = []
     let heroicTraitsCount = 0
     let atrefactsCount = 0
-    let otherEnhancementCounts = size(roster.otherEnhancements) ? Array(size(roster.otherEnhancements)).fill(0) : []
     let hasWarmasterInRegiments = []
     let hasRequiredGeneral = false
     let isRequiredGeneralIsGeneral = false
@@ -131,11 +130,6 @@ export const getErrors = (roster) => {
             if (unit.artefact) {
                 atrefactsCount += 1
             }
-            forEach(roster.otherEnhancements, (otherEnhancement, index) => {
-                if (unit[otherEnhancement]) {
-                    otherEnhancementCounts[index] += 1
-                }
-            })
             if (unit.points * 2 > roster.pointsLimit) {
                 errors.push(tEn('{{name}} cost more than half the army', {name: unit.name}))
             }
@@ -199,9 +193,21 @@ export const getErrors = (roster) => {
     if (atrefactsCount > 1) {
         errors.push(tEn('You have {{atrefactsCount}} Atrefacts', {atrefactsCount}))
     }
-    forEach(roster.otherEnhancements, (otherEnhancement, index) => {
-        if (otherEnhancementCounts[index] > (otherEnhancement === 'First Circle Titles' ? 3 : 1)) {
-            errors.push(tEn('You have {{index}} {{otherEnhancement}}', {index: otherEnhancementCounts[index], otherEnhancement}))
+    const armyUnits = [...flatMap(roster.regiments, 'units'), ...(roster.auxiliaryUnits || [])]
+    forEach(roster.otherEnhancements, otherEnhancement => {
+        const group = find(dataBase.data.ability_group, {
+            factionId: roster.allegianceId,
+            abilityGroupType: 'otherEnhancements',
+            name: otherEnhancement
+        })
+        const selected = filter(map(armyUnits, unit => unit[otherEnhancement]), Boolean)
+        const limit = group ? group.rosterLevelLimit : 1
+        if (limit !== null && selected.length > limit) {
+            errors.push(tEn('You have {{index}} {{otherEnhancement}}', {index: selected.length, otherEnhancement}))
+        }
+        if (limit === null) {
+            const duplicates = filter(selected, (name, index) => indexOf(selected, name) !== index)
+            forEach(uniq(duplicates), unit => errors.push(tEn('You have more then one {{unit}}', {unit})))
         }
     })
     forEach(roster.auxiliaryUnits, unit => {
