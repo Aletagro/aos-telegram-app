@@ -1,10 +1,11 @@
+import {firstRoundBasis, generateFirstRound, pairSelectedEntries, validateFirstRoundMatches, initialFirstRoundMissions, validateFirstRoundMissions, numberFirstRoundTables, onlineRoundEnd, missedChallenges} from './firstRound'
 import {canPrepareTournament, tournamentPreparation} from './preparation'
 import {organizerControls, announcementRecipients} from './organizerSettings'
 import forEach from 'lodash/forEach'
 import {changeChallenge, validChallenges} from './challengeRules'
 import {PHOTO_LIMIT, canUploadValidationPhotos, canReviewValidationPhotos} from './photoValidation'
 import pick from 'lodash/pick'
-import {canSubmitRoster, ownsRoster} from './rosterPolicy'
+import {canSubmitRoster, ownsRoster, rosterSettings} from './rosterPolicy'
 import omit from 'lodash/omit'
 import {teamLineup, assignLineupSlots, rosterData, emptyRoster, vacateLineupPlace} from './lineup'
 import find from 'lodash/find'
@@ -420,4 +421,89 @@ export const approveTournamentPreparation = (tournamentId, reviewKey) => {
         approvedBy: MOCK_USER_ID, approvedAt: new Date().toISOString(),
         reviewKey: report.reviewKey, acceptedIssues: report.issues.length
     }})
+}
+
+const firstRoundEditor = tournamentId => {
+    const tournament = organizerTournament(tournamentId)
+    if (!canPrepareTournament(tournament) || tournament.rounds?.[1]) throw new Error('The first-round pairings have already been published.')
+    const report = tournamentPreparation(tournament)
+    if (!report.approved) throw new Error('Review and approve tournament preparation before creating pairings.')
+    return {tournament, basis: firstRoundBasis(tournament, report)}
+}
+const currentFirstRoundDraft = (tournamentId, draftId) => {
+    const {tournament, basis} = firstRoundEditor(tournamentId)
+    const draft = tournament.firstRoundDraft
+    if (!draft || draft.id !== draftId || draft.basis !== basis) throw new Error('The pairings or tournament data have changed. Reload or generate pairings again.')
+    return {tournament, draft}
+}
+export const createFirstRoundPairings = tournamentId => {
+    const {tournament, basis} = firstRoundEditor(tournamentId)
+    return storeTournament({...tournament, firstRoundDraft: {
+        id: crypto.randomUUID(), basis, createdAt: new Date().toISOString(),
+        matches: generateFirstRound(tournament), missions: initialFirstRoundMissions(tournament)
+    }})
+}
+export const editFirstRoundPairings = (tournamentId, draftId, selected) => {
+    const {tournament, draft} = currentFirstRoundDraft(tournamentId, draftId)
+    return storeTournament({...tournament, firstRoundDraft: {...draft, id: crypto.randomUUID(),
+        matches: pairSelectedEntries(tournament, draft.matches, selected)}})
+}
+export const setFirstRoundMissions = (tournamentId, draftId, missions) => {
+    const {tournament, draft} = currentFirstRoundDraft(tournamentId, draftId)
+    validateFirstRoundMissions(tournament, missions, true)
+    return storeTournament({...tournament, firstRoundDraft: {...draft, id: crypto.randomUUID(), missions}})
+}
+export const publishFirstRoundPairings = (tournamentId, draftId, allowMissedChallenges = false) => {
+    const {tournament, draft} = currentFirstRoundDraft(tournamentId, draftId)
+    const ignoredChallenges = missedChallenges(tournament, draft.matches)
+    if (ignoredChallenges.length && !allowMissedChallenges) throw new Error('Confirm the accepted challenges that will not be applied before publishing.')
+    validateFirstRoundMatches(tournament, draft.matches)
+    validateFirstRoundMissions(tournament, draft.missions)
+    const matches = numberFirstRoundTables(tournament, draft.matches)
+    const publishedAt = new Date().toISOString()
+    const settings = rosterSettings(tournament)
+    const next = {...tournament, status: STATUS.RUNNING, round: 1, isRoundActive: false, roundEndsAt: null,
+        firstRoundDraft: null, isRegOpen: false, rostersBeingAccepted: false, isChallengesOpen: false,
+        settings: {...settings, ...(settings.missionMode === 'by-round' ? {missions: {
+            ...settings.missions, ...Object.fromEntries(map(draft.missions, (id, index) => [`1:${index + 1}`, id]))
+        }} : {})}}
+    const gamesFor = entryId => {
+        const match = find(matches, item => item.entryIds.includes(entryId))
+        return match && {opponentId: find(match.entryIds, id => id !== entryId) || null, table: match.table,
+            ...(match.tableStart ? {tableStart: match.tableStart, tableEnd: match.tableEnd} : {}), bye: match.entryIds.length === 1}
+    }
+    next.entries = map(tournament.entries, entry => {
+        const game = gamesFor(entry.id)
+        return game ? {...entry, games: {...entry.games, 1: game}} : entry
+    })
+    // В командном формате здесь назначаются только команды; пары игроков определят капитаны.
+    next.players = tournament.format === FORMAT.SOLO ? map(tournament.players, player => {
+        const entry = find(tournament.entries, item => item.playerIds.includes(player.id))
+        const game = entry && gamesFor(entry.id)
+        const opponent = game?.opponentId && find(tournament.entries, {id: game.opponentId})
+        return game ? {...player, games: {...player.games, 1: {...game, opponentId: opponent?.playerIds[0] || null}}} : player
+    }) : tournament.players
+    next.rounds = {...tournament.rounds, 1: {number: 1, publishedAt, matches, missions: draft.missions, ignoredChallengeIds: map(ignoredChallenges, 'id'), basis: firstRoundBasis(next), startedAt: null}}
+    return storeTournament(next)
+}
+export const withdrawFirstRoundPairings = (tournamentId, publishedAt) => {
+    const tournament = organizerTournament(tournamentId)
+    const round = tournament.rounds?.[1]
+    if (tournament.status !== STATUS.RUNNING || !round || round.publishedAt !== publishedAt || tournament.round !== 1 || round.startedAt || tournament.isRoundActive) throw new Error('Published pairings can only be withdrawn before round 1 starts.')
+    return storeTournament({...tournament, status: STATUS.REGISTRATION, round: 0, rounds: omit(tournament.rounds, ['1']),
+        entries: map(tournament.entries, entry => ({...entry, games: omit(entry.games || {}, ['1'])})),
+        players: map(tournament.players, player => ({...player, games: omit(player.games || {}, ['1'])}))})
+}
+export const startFirstRound = (tournamentId, publishedAt, endDate) => {
+    const tournament = organizerTournament(tournamentId)
+    const round = tournament.rounds?.[1]
+    if (tournament.status !== STATUS.RUNNING || tournament.round !== 1 || !round || round.publishedAt !== publishedAt || round.startedAt || tournament.isRoundActive) throw new Error('Round 1 cannot be started again.')
+    if (round.basis !== firstRoundBasis(tournament)) throw new Error('Tournament data has changed. Withdraw the pairings and review preparation again.')
+    const now = Date.now() + (tournament.clockOffset || 0)
+    const endsAt = tournament.eventType === 'online'
+        ? onlineRoundEnd(endDate, tournament.timeZone || 'UTC') : now + Number(rosterSettings(tournament).roundMinutes) * 60000
+    if (!Number.isFinite(endsAt) || endsAt <= now) throw new Error('The round end must be in the future.')
+    const startedAt = new Date(now).toISOString()
+    return storeTournament({...tournament, isRoundActive: true, roundEndsAt: endsAt,
+        rounds: {...tournament.rounds, 1: {...round, startedAt, endsAt}}})
 }

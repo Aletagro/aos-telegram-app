@@ -95,6 +95,12 @@ const OrganizerDashboard = ({tournament: initial}) => {
                     navigateTo='tournaments/preparation' state={{...state, title: 'Tournament preparation'}}/>
             </div>
         </Section> : null}
+        {preparation || tournament.rounds?.[1] ? <Section title='Round 1 pairings'>
+            <div className={Styles.links}>
+                <MenuRow title={tournament.rounds?.[1] ? 'Manage round 1' : 'Prepare pairings'} text={tournament.rounds?.[1] ? tournament.isRoundActive ? 'In progress' : 'Pairings published' : preparation?.approved ? 'Preparation approved' : 'Review preparation before generating pairings'}
+                    navigateTo='tournaments/pairings' state={{...state, title: 'Round 1 pairings'}}/>
+            </div>
+        </Section> : null}
         <Section title='Registration and submissions'>
             {map(filter(controls, {group: 'registration'}), renderControl)}
             {tournament.rostersBeingAccepted && rosterDeadlinePassed(tournament) ? <p className={Styles.hint}>The submission deadline has passed. Army lists are still being accepted.</p> : null}

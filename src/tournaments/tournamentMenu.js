@@ -19,13 +19,14 @@ export const tournamentMenu = (tournament, userId) => {
     const rostersPublic = finished || Boolean(tournament.isRostersShow)
     const paired = tournament.format !== FORMAT.SOLO
     const state = {tournamentId: tournament.id}
-    const ownPlayer = myRegistration(tournament, userId).player
+    const ownRegistration = myRegistration(tournament, userId)
+    const ownPlayer = ownRegistration.player
     const playerId = ownPlayer?.id
     const rosterState = {...state, playerId}
 
     const sections = [
         {title: 'Now', items: [
-            {show: participant && playing, title: 'Your game', hint: `Round ${round}`, primary: true},
+            {show: participant && (playing || Boolean(tournament.rounds?.[round])), title: 'Your game', hint: `Round ${round}`, primary: true, to: tournament.rounds?.[round] ? 'tournaments/round' : undefined, state: {...state, focusEntryId: ownRegistration.entry?.id}},
             {show: participant && playing, title: 'Call a judge', danger: true},
             {show: participant && open && settings.sportsmanship && round === Number(settings.rounds), title: 'Sportsmanship voting'},
             {show: participant && open && settings.painting && tournament.isPaintVotingOpen, title: 'Painting voting'}
@@ -43,7 +44,7 @@ export const tournamentMenu = (tournament, userId) => {
             {show: participant && open && settings.painting, title: 'Enter painting competition'}
         ]},
         {title: 'Tournament', items: [
-            {show: !draft && !cancelled && round > 0, title: 'Rounds', hint: `${round} / ${settings.rounds}`},
+            {show: !draft && !cancelled && round > 0, title: 'Rounds', hint: `${round} / ${settings.rounds}`, to: tournament.rounds?.[1] ? 'tournaments/round' : undefined, state},
             {show: !draft && (organizer || standingsPublic), title: round || finished ? 'Standings' : 'Players', to: 'tournaments/participants', state, hidden: !standingsPublic},
             {show: !draft && Boolean(round || finished) && tournament.format === FORMAT.TEAM && (organizer || standingsPublic), title: 'Individual standings', hidden: !standingsPublic},
             {show: !draft && Boolean(round || finished) && (organizer || standingsPublic), title: finished ? 'Winners' : 'Tournament leaders', hidden: !standingsPublic || (!round && !finished)},
@@ -59,6 +60,7 @@ export const tournamentStatusLabel = tournament => {
     if (tournament.status === STATUS.DRAFT) return 'Draft'
     if (tournament.status === STATUS.FINISHED) return 'Tournament finished'
     if (tournament.status === STATUS.CANCELLED) return 'Tournament cancelled'
+    if (tournament.round === 1 && tournament.rounds?.[1] && !tournament.rounds[1].startedAt) return 'Round 1 · Pairings published'
     if (tournament.round) return `Round ${tournament.round} · ${tournament.isRoundActive ? 'In progress' : 'Break'}`
     return tournament.isRegOpen === false ? 'Registration closed' : 'Registration open'
 }

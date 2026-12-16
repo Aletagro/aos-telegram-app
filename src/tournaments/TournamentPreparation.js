@@ -40,6 +40,12 @@ const TournamentPreparation = ({tournament: initial}) => {
             tournamentId: tournament.id, entryId: issue.entryId, playerId: issue.playerId
         }})
     }
+    const proceed = () => {
+        setError('')
+        if (report.approved) {
+            navigate('/tournaments/pairings', {state: {title: 'Round 1 pairings', tournamentId: tournament.id}})
+        } else setPendingKey(report.reviewKey)
+    }
     const confirm = () => {
         try {
             setTournament(approveTournamentPreparation(tournament.id, pendingKey))
@@ -84,7 +90,7 @@ const TournamentPreparation = ({tournament: initial}) => {
         })}
         <div className={Styles.bottomBar}>
             <span className={Styles.bottomHint}>{report.approved ? 'Preparation approved' : `${report.issues.length} issues to review`}</span>
-            <Button className={Styles.finish} disabled={report.approved} onClick={() => {setError(''); setPendingKey(report.reviewKey)}}>Finish preparation</Button>
+            <Button className={Styles.finish} onClick={proceed}>{report.approved ? 'Prepare pairings' : 'Finish preparation'}</Button>
         </div>
         {pendingKey ? <Modal visible title={report.issues.length ? 'Approve preparation with issues?' : 'Finish preparation?'} onClose={() => setPendingKey(null)} Content={() => <>
             <p>Registration, army list submissions and first-round challenges will close.</p>
