@@ -2,7 +2,10 @@
 import React from 'react'
 import {render, screen, fireEvent} from '@testing-library/react'
 import {MemoryRouter, Routes, Route} from 'react-router-dom'
+import RosterEasy from '../components/RosterEasy'
+import ChooseEnhancement from './ChooseEnhancement'
 import PasteList from './PasteList'
+import {prepareListForBuilder} from '../utilities/loadList'
 import {roster} from '../utilities/appState'
 
 const dataBase = require('../utilities/db')
@@ -47,7 +50,7 @@ const missing = our.replace('Liberators', 'Nonexistent Guys')
 
 const run = (text) => {
     render(<MemoryRouter initialEntries={['/paste']}><Routes><Route path='/paste' element={<PasteList />} /><Route path='/builder' element={<div>BUILDER</div>} /></Routes></MemoryRouter>)
-    fireEvent.change(document.querySelector('textarea'), {target: {value: text}})
+    fireEvent.change(screen.getByRole('textbox'), {target: {value: text}})
     fireEvent.click(screen.getByText('Import list'))
 }
 
@@ -106,7 +109,7 @@ test('list without header: faction comes from battle formation', () => {
     expect(screen.getByText('BUILDER')).toBeTruthy()
     expect(roster.allegiance).toBe('Daughters of Khaine')
     expect(roster.battleFormation).toBe('Coven of Blood')
-    expect(roster.points.battleFormation).toBe(20)
+    expect(roster.points.battleFormation).toBe(dataBase.data.battle_formation.find(item => item.name === 'Coven of Blood').points)
     expect(roster.tactics.length).toBe(2)
 })
 test('bullet format: enhancements by name, weapons, typed bullets', () => {
@@ -117,4 +120,46 @@ test('bullet format: enhancements by name, weapons, typed bullets', () => {
     expect(units.find(unit => unit.name === 'Warchanter').heroicTrait).toBeTruthy()
     expect(units.find(unit => unit.name === 'Zoggrok Anvilsmasha').weaponOptions).toBeTruthy()
     expect(Object.values(units.find(unit => unit.name === 'Scourge of Aqshy: Brutes').weaponOptions)[0]['Gore-choppa']).toBe(2)
+})
+
+test.each([
+    ['Disciples of Tzeentch', 'Kairic Acolytes', 'Visions of Fate', 'Vision of Arcane Sacrifice', 20],
+    ['Maggotkin of Nurgle', 'Plaguebearers', "Plaguefather's Poxes", 'The Weeping Flux', 10]
+])('%s: paid unit enhancement survives paste and reload', (army, name, group, ability, cost) => {
+    const base = dataBase.data.warscroll.find(item => item.name === name && !item.isSpearhead)
+    const total = base.points + cost
+    run(our.replace('Stormcast Eternals', army).replace('Order', 'Chaos')
+        .replace(/1 x Lord-Celestant.*\n5 x Liberators.*/, `${base.modelCount} x ${name} (${total} points)\n[${group}]: ${ability}`))
+    const unit = roster.regiments[0].units[0]
+    expect(unit.isReinforced).toBe(false)
+    expect(unit.points).toBe(total)
+    expect(roster.points.all).toBe(total)
+    const saved = {id: unit.id, [group]: ability, points: base.points, isReinforced: true}
+    const communityList = {
+        note: '{}',
+        auxiliary_units: '[]',
+        allegiance_id: roster.allegianceId,
+        tactics: '[]',
+        points: '{"all":999}',
+        regiments: JSON.stringify([JSON.stringify({units: [saved]})])
+    }
+    render(<RosterEasy roster={communityList} />)
+    expect(screen.getByText('• ' + group + ': ' + ability)).toBeTruthy()
+
+    const list = prepareListForBuilder(communityList)
+    expect(list.regiments[0].units[0][group + '-points']).toBe(cost)
+    expect(list.regiments[0].points).toBe(base.points * 2 + cost)
+    expect(list.points.all).toBe(base.points * 2 + cost)
+
+    Object.assign(roster, list)
+    const data = dataBase.data.ability_group.find(item => item.name === group)
+    const next = dataBase.data.ability.find(item => item.abilityGroupId === data.id && item.name !== ability)
+    const state = {data, type: group, title: group, unitIndex: 0, regimentIndex: 0, isAdditionalOption: true}
+    render(<MemoryRouter initialEntries={[{pathname: '/', state}]}><ChooseEnhancement /></MemoryRouter>)
+    fireEvent.click(screen.getByRole('button', {name: new RegExp(next.name, 'i')}))
+    expect(roster.points.all).toBe(base.points * 2 + (next.points || 0))
+    fireEvent.click(screen.getByText('Delete ' + group))
+    expect(roster.points.all).toBe(base.points * 2)
+    expect(roster.regiments[0].points).toBe(base.points * 2)
+    expect(roster.regiments[0].units[0].points).toBe(base.points * 2)
 })

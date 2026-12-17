@@ -9,7 +9,7 @@ import {getTextAfter, parseRegiments, findTacticRules, getFactionForWHAoS, parse
 import {roster, navigationState} from '../utilities/appState'
 import Constants from '../Constants'
 import {looksLikeRosterCode, decodeRosterCode} from '../utilities/rosterCode'
-import {loadListToRoster} from '../utilities/loadList'
+import {loadListToRoster, recalculatePoints} from '../utilities/loadList'
 import {fetchRoster} from '../dashboard/api'
 
 import map from 'lodash/map'
@@ -131,7 +131,8 @@ const PasteList = () => {
         return {
             ..._unit,
             ...unit,
-            isReinforced: (_unit.cannotBeReinforced || !unit.points) ? false :  _unit.points !== unit.points, 
+            isReinforced: !_unit.cannotBeReinforced && (unit.isReinforced ||
+                (unit.modelCount ? unit.modelCount === 2 * _unit.modelCount : _unit.points > 0 && unit.points >= 2 * _unit.points)),
             modelCount: _unit?.modelCount,
             artefact: unit.Artefact,
             heroicTrait: unit['Heroic Trait'],
@@ -143,9 +144,8 @@ const PasteList = () => {
     const getUnits = (units) => compact(map(units, getUnit))
 
     const setRegiment = (regiment) => {
-        const points = sumBy(regiment, 'points')
         const units = getUnits(regiment)
-        return {units, points, heroId: units[0]?.id || ''}
+        return {units, heroId: units[0]?.id || ''}
     }
 
     const setTactic = (tacticsString, isCommaSplit) => {
@@ -189,17 +189,6 @@ const PasteList = () => {
             }
         })
         return regimentsOfRenownUnits
-    }
-
-    const getPoints = (allPoints, factionTerrain, prayers, spells, manifestationLore) => {
-        if (allPoints) {
-            const terrain = find(dataBase.data.warscroll, ['name', factionTerrain])?.points || 0
-            const prayersLore = find(dataBase.data.lore, ['name', prayers])?.points || 0
-            const spellsLore = find(dataBase.data.lore, ['name', spells])?.points || 0
-            const manifestations = find(dataBase.data.lore, ['name', manifestationLore])?.points || 0
-            return {all: Number(allPoints), terrain, prayersLore, spellsLore, manifestations}
-        }
-        return {all: 0}
     }
 
     const getMetaForListbot = (array) => {
@@ -298,20 +287,17 @@ const PasteList = () => {
             const factionTerrain = split(getTextAfter(list, 'Faction Terrain:'), ' (')[0]
             const prayersLore = split(getTextAfter(list, 'Prayer Lore:'), ' (')[0]
             const spellsLore = split(getTextAfter(list, 'Spell Lore:'), ' (')[0]
-            const points = getPoints(splitPoints[0], factionTerrain, prayersLore, spellsLore, manifestationLore)
 
             roster.allegiance = allegiance
             roster.allegianceId = allegianceId
             roster.auxiliaryUnits = getUnits(parsedRegiments.auxiliaryUnits)
             const formation = getFormation(getTextAfter(list, 'Battle Formation:'), allegianceId)
-            if (formation.points) points.battleFormation = formation.points
             roster.battleFormation = formation.name
             roster.factionTerrain = factionTerrain
             roster.generalRegimentIndex = parsedRegiments.generalIndex
             roster.grandAlliance = getTextAfter(list, 'Grand Alliance:') || getGrandAlliance(allegiance)
             roster.manifestationLore = manifestationLore
             roster.manifestationsList = manifestationsList
-            roster.points = points
             roster.pointsLimit = splitPoints[1] || 2000
             roster.prayersLore = prayersLore
             roster.regimentOfRenown = getRegimentOfRenown(parsedRegiments.regimentOfRenown.name)
@@ -341,7 +327,6 @@ const PasteList = () => {
             const tactics = compact(map(tacticsString, getTactic))
             const pointsMatch = list.match(/(\d+)\s*\/\s*(\d+)\s*pts/i)
             const splitPoints = pointsMatch ? [pointsMatch[1], pointsMatch[2]] : []
-            const points = getPoints(splitPoints[0], factionTerrain, prayersLore, spellsLore, manifestationLore)
             const parsedRegiments = parseRegimentsForWHAoS(list)
             const regiments = map(parsedRegiments.regiments, setRegiment)
             const regimentOfRenown = getRegimentOfRenown(parsedRegiments.regimentOfRenown.name)
@@ -350,14 +335,12 @@ const PasteList = () => {
             roster.allegianceId = allegianceId
             roster.auxiliaryUnits = getUnits(parsedRegiments.auxiliaryUnits)
             const formation = getFormation(listInfo[2], allegianceId)
-            if (formation.points) points.battleFormation = formation.points
             roster.battleFormation = formation.name
             roster.factionTerrain = factionTerrain
             roster.generalRegimentIndex = parsedRegiments.generalIndex
             roster.grandAlliance = listInfo[0] === 'Orruk Warclans' ? 'Destruction' : (getTextAfter(listInfo[0], 'Grand Alliance') || getGrandAlliance(listInfo[1]))
             roster.manifestationLore = manifestationLore
             roster.manifestationsList = manifestationsList
-            roster.points = points
             roster.pointsLimit = splitPoints[1] || 2000
             roster.prayersLore = prayersLore
             roster.regimentOfRenown = regimentOfRenown
@@ -383,20 +366,17 @@ const PasteList = () => {
             const manifestationSpells = filter(dataBase.data.lore_ability, ['loreId', manifestationLoreId])
             const manifestationsList = map(manifestationSpells, spell => find(dataBase.data.warscroll, ['id', spell.linkedWarscrollId]))
             const splitPoints = getPointsForListBot()
-            const points = getPoints(splitPoints[0], parsedList.factionTerrain, meta.prayersLore, meta.spellsLore, meta.manifestationLore)
             const {regiments, auxiliaryUnits, regimentOfRenown} = getRegimentsForListBot(parsedList.regiments)
 
             roster.allegiance = allegiance
             roster.allegianceId = allegianceId
             roster.auxiliaryUnits = getUnits(auxiliaryUnits)
             const formation = getFormation(list.split('\n')[1], allegianceId)
-            if (formation.points) points.battleFormation = formation.points
             roster.battleFormation = formation.name
             roster.factionTerrain = parsedList.factionTerrain
             roster.generalRegimentIndex = parsedList.generalIndex
             roster.manifestationLore = meta.manifestationLore
             roster.manifestationsList = manifestationsList
-            roster.points = points
             roster.pointsLimit = splitPoints[1] || 2000
             roster.prayersLore = meta.prayersLore
             roster.regimentOfRenown = regimentOfRenown
@@ -442,11 +422,7 @@ const PasteList = () => {
                 result = null
             }
             if (isParsed(result)) {
-                // Если в списке нет строки с общей суммой очков, считаем её сами
-                if (!roster.points.all) {
-                    const {terrain, prayersLore, spellsLore, manifestations, battleFormation} = roster.points
-                    roster.points.all = sumBy(roster.regiments, 'points') + sumBy(roster.auxiliaryUnits, 'points') + sumBy([terrain, prayersLore, spellsLore, manifestations, battleFormation], value => value || 0)
-                }
+                recalculatePoints(roster)
                 return result
             }
         }

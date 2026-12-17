@@ -5,27 +5,22 @@ import Constants from '../Constants'
 
 import map from 'lodash/map'
 import size from 'lodash/size'
-import filter from 'lodash/filter'
-import forEach from 'lodash/forEach'
 
 import Styles from './styles/RosterEasy.module.css'
 
-const dataBase = require('../utilities/db')
+import {getOtherEnhancementNames} from '../utilities/loadList'
 
 const RosterEasy = ({roster, onClick}) => {
     const tactics = JSON.parse(roster.tactics)
     const note = JSON.parse(roster.note)
     const regiments = JSON.parse(roster.regiments)
     const auxiliaryUnits = JSON.parse(roster.auxiliary_units)
-    let otherEnhancements = []
     const points = JSON.parse(roster.points)
-    const otherEnhancementsGroups = filter(dataBase.data.ability_group, (item) => item.factionId === roster.allegianceId && item.abilityGroupType === 'otherEnhancements')
-    if (size(otherEnhancementsGroups)) {
-        forEach(otherEnhancementsGroups, otherEnhancementsGroup => {
-            const abilities = filter(dataBase.data.ability, ['abilityGroupId', otherEnhancementsGroup.id])
-            otherEnhancements.push({name: otherEnhancementsGroup?.name, id: otherEnhancementsGroup?.id, abilities})
-        })
-    }
+    const otherEnhancements = getOtherEnhancementNames(roster.allegiance_id ?? roster.allegianceId)
+
+    const renderOtherEnhancements = unit => map(otherEnhancements, name =>
+        unit[name] ? <p key={name}>&#8226; {name}: {unit[name]}</p> : null
+    )
 
     const handleClick = () => {
         if (onClick) {
@@ -49,9 +44,7 @@ const RosterEasy = ({roster, onClick}) => {
         {unit.heroicTrait ? <p>&#8226; {unit.heroicTrait}</p> : null}
         {unit.weaponOptions ? renderWeaponOptions(unit.weaponOptions) : null}
         {unit.marksOfChaos ? <p>{t('• Mark Of Chaos:')} {unit.marksOfChaos}</p> : null}
-        {map(otherEnhancements, (otherEnhancement) =>
-            unit[otherEnhancement?.name] ? <p key={otherEnhancement.id}>&#8226; {otherEnhancement?.name}: {unit[otherEnhancement?.name]}</p> : null
-        )}
+        {renderOtherEnhancements(unit)}
         {unit.otherWarscrollOption ? <p>&#8226; {unit.otherWarscrollOption}</p> : null}
     </div>
 
@@ -59,6 +52,7 @@ const RosterEasy = ({roster, onClick}) => {
         <p>{unit.modelCount ? `${unit.modelCount} x` : ''} {unit.name}</p>
         {unit.artefact ? <p>&#8226; {unit.artefact}</p> : null}
         {unit.heroicTrait ? <p>&#8226; {unit.heroicTrait}</p> : null}
+        {renderOtherEnhancements(unit)}
         {unit.otherWarscrollOption ? <p>&#8226; {unit.otherWarscrollOption}</p> : null}
     </div>
 

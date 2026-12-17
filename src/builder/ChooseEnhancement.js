@@ -69,74 +69,23 @@ const ChooseEnhancement = () => {
         _data = dataBase.data.ability.filter(ability => ability.abilityGroupId === data.id)
     }
 
-    const handleClickEnhancement = (enhancement) => {
-        let newUnit = {}
-        let enhancementPointsDiff = 0
-        if (isRoRUnitWithKeyword) {
-            let enhancementPoints = roster.regimentsOfRenownUnits[unitIndex][`${type}-points`] || 0
-            if (!enhancementPoints) {
-                const enhancementName = roster.regimentsOfRenownUnits[unitIndex][type]
-                if (enhancementName) {
-                    enhancementPoints = find(data, ['name', enhancementName])?.points || 0
-                }
-            }
-            if (enhancement.points !== enhancementPoints) {
-                enhancementPointsDiff = enhancement.points - enhancementPoints
-                newUnit = {
-                    ...roster.regimentsOfRenownUnits[unitIndex],
-                    points: roster.regimentsOfRenownUnits[unitIndex].points + enhancementPointsDiff,
-                    [type]: enhancement.name,
-                    [`${type}-points`]: enhancement.points
-                }
-                roster.points.all += enhancementPointsDiff
-            } else {
-                newUnit = {...roster.regimentsOfRenownUnits[unitIndex], [type]: enhancement.name}
-            }
-            roster.regimentsOfRenownUnits[unitIndex] = newUnit
-        } else if (isAuxiliary) {
-            let enhancementPoints = roster.auxiliaryUnits[unitIndex][`${type}-points`] || 0
-            if (!enhancementPoints) {
-                const enhancementName = roster.auxiliaryUnits[unitIndex][type]
-                if (enhancementName) {
-                    enhancementPoints = find(data, ['name', enhancementName])?.points || 0
-                }
-            }
-            if (enhancement.points !== enhancementPoints) {
-                enhancementPointsDiff = enhancement.points - enhancementPoints
-                newUnit = {
-                    ...roster.auxiliaryUnits[unitIndex],
-                    points: roster.auxiliaryUnits[unitIndex].points + enhancementPointsDiff,
-                    [type]: enhancement.name,
-                    [`${type}-points`]: enhancement.points
-                }
-                roster.points.all += enhancementPointsDiff
-            } else {
-                newUnit = {...roster.auxiliaryUnits[unitIndex], [type]: enhancement.name}
-            }
-            roster.auxiliaryUnits[unitIndex] = newUnit
-        } else {
-            let enhancementPoints = roster.regiments[regimentIndex].units[unitIndex][`${type}-points`] || 0
-            if (!enhancementPoints) {
-                const enhancementName = roster.regiments[regimentIndex].units[unitIndex][type]
-                if (enhancementName) {
-                    enhancementPoints = find(data, ['name', enhancementName])?.points || 0
-                }
-            }
-            if (enhancement.points !== enhancementPoints) {
-                enhancementPointsDiff = enhancement.points - enhancementPoints
-                newUnit = {
-                    ...roster.regiments[regimentIndex].units[unitIndex],
-                    points: roster.regiments[regimentIndex].units[unitIndex].points + enhancementPointsDiff,
-                    [type]: enhancement.name,
-                    [`${type}-points`]: enhancement.points
-                }
-                roster.regiments[regimentIndex].points += enhancementPointsDiff
-                roster.points.all += enhancementPointsDiff
-            } else {
-                newUnit = {...roster.regiments[regimentIndex].units[unitIndex], [type]: enhancement.name}
-            }
-            roster.regiments[regimentIndex].units[unitIndex] = newUnit
+    const handleClickEnhancement = enhancement => {
+        const regiment = roster.regiments[regimentIndex]
+        const units = isRoRUnitWithKeyword ? roster.regimentsOfRenownUnits
+            : isAuxiliary ? roster.auxiliaryUnits : regiment.units
+        const unit = units[unitIndex]
+        const priceKey = type + '-points'
+        const oldPoints = unit[priceKey] ?? find(_data, ['name', unit[type]])?.points ?? 0
+        const points = enhancement?.points || 0
+        const delta = points - oldPoints
+        units[unitIndex] = {
+            ...unit,
+            [type]: enhancement?.name || '',
+            [priceKey]: points,
+            points: unit.points + delta
         }
+        if (!isAuxiliary && !isRoRUnitWithKeyword) regiment.points += delta
+        roster.points.all += delta
         navigate(-1)
     }
 
@@ -170,7 +119,7 @@ const ChooseEnhancement = () => {
     }
 
     const handleDeleteEnhancement = () => {
-        let newUnit = {}
+        if (!isRosterInfo) return handleClickEnhancement(null)
         if (isRosterInfo) {
             roster[type] = ''
             if (type === 'manifestationLore') {
@@ -192,67 +141,6 @@ const ChooseEnhancement = () => {
                 roster.points.all -= roster.points.battleFormation
                 roster.points.battleFormation = 0
             }
-        } else if (isRoRUnitWithKeyword) {
-            let enhancementPoints = roster.regimentsOfRenownUnits[unitIndex][`${type}-points`]
-            if (!enhancementPoints) {
-                const enhancementName = roster.regimentsOfRenownUnits[unitIndex][type]
-                if (enhancementName) {
-                    enhancementPoints = find(data, ['name', enhancementName])?.points || 0
-                }
-            }
-            if (enhancementPoints) {
-                newUnit = {
-                    ...roster.regimentsOfRenownUnits[unitIndex],
-                    [type]: '',
-                    points: roster.regimentsOfRenownUnits[unitIndex].points - enhancementPoints,
-                    [`${type}-points`]: 0
-                }
-                roster.points.all -= enhancementPoints
-            } else {
-                newUnit = {...roster.regimentsOfRenownUnits[unitIndex], [type]: ''}
-            }
-            roster.regimentsOfRenownUnits[unitIndex] = newUnit
-        } else if (isAuxiliary) {
-            let enhancementPoints = roster.auxiliaryUnits[unitIndex][`${type}-points`]
-            if (!enhancementPoints) {
-                const enhancementName = roster.auxiliaryUnits[unitIndex][type]
-                if (enhancementName) {
-                    enhancementPoints = find(data, ['name', enhancementName])?.points || 0
-                }
-            }
-            if (enhancementPoints) {
-                newUnit = {
-                    ...roster.auxiliaryUnits[unitIndex],
-                    [type]: '',
-                    points: roster.auxiliaryUnits[unitIndex].points - enhancementPoints,
-                    [`${type}-points`]: 0
-                }
-                roster.points.all -= enhancementPoints
-            } else {
-                newUnit = {...roster.auxiliaryUnits[unitIndex], [type]: ''}
-            }
-            roster.auxiliaryUnits[unitIndex] = newUnit
-        } else {
-            let enhancementPoints = roster.regiments[regimentIndex].units[unitIndex][`${type}-points`]
-            if (!enhancementPoints) {
-                const enhancementName = roster.regiments[regimentIndex].units[unitIndex][type]
-                if (enhancementName) {
-                    enhancementPoints = find(data, ['name', enhancementName])?.points || 0
-                }
-            }
-            if (enhancementPoints) {
-                newUnit = {
-                    ...roster.regiments[regimentIndex].units[unitIndex],
-                    [type]: '',
-                    points: roster.regiments[regimentIndex].units[unitIndex].points - enhancementPoints,
-                    [`${type}-points`]: 0
-                }
-                roster.regiments[regimentIndex].points -= enhancementPoints
-                roster.points.all -= enhancementPoints
-            } else {
-                newUnit = {...roster.regiments[regimentIndex].units[unitIndex], [type]: ''}
-            }
-            roster.regiments[regimentIndex].units[unitIndex] = newUnit
         }
         navigate(-1)
     }

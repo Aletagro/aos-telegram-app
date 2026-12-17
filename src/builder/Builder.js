@@ -187,22 +187,10 @@ const Builder = () => {
     }
 
     const handleReinforcedAuxiliary = (unit, unitIndex) => {
-        if (unit.isReinforced) {
-            const _points = unit.points / 2
-            roster.auxiliaryUnits[unitIndex] = {
-                ...roster.auxiliaryUnits[unitIndex],
-                isReinforced: false,
-                points: _points
-            }
-            roster.points.all -= _points
-        } else {
-            roster.auxiliaryUnits[unitIndex] = {
-                ...roster.auxiliaryUnits[unitIndex],
-                isReinforced: true,
-                points: unit.points * 2
-            }
-            roster.points.all += unit.points
-        }
+        const base = find(dataBase.data.warscroll, ['id', unit.id])
+        const delta = unit.isReinforced ? -base.points : base.points
+        roster.auxiliaryUnits[unitIndex] = {...unit, isReinforced: !unit.isReinforced, points: unit.points + delta}
+        roster.points.all += delta
         forceUpdate()
     }
 

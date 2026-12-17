@@ -1,8 +1,9 @@
+import uniq from 'lodash/uniq'
 // Загрузка списка с сервера в состояние билдера (общее для экрана «Мои списки» и вставки по коду).
 // asCopy: список станет новым (без id), его можно будет сохранить как свой
 import Constants from '../Constants'
 import {roster} from './appState'
-import {findTacticRules, checkForOnlyOneInRegiment} from './utils'
+import {findTacticRules, checkForOnlyOneInRegiment, findEnhancementByName} from './utils'
 
 import map from 'lodash/map'
 import find from 'lodash/find'
@@ -10,55 +11,60 @@ import size from 'lodash/size'
 import sumBy from 'lodash/sumBy'
 import filter from 'lodash/filter'
 import compact from 'lodash/compact'
-import forEach from 'lodash/forEach'
-import isEmpty from 'lodash/isEmpty'
 import includes from 'lodash/includes'
-import findIndex from 'lodash/findIndex'
 
 const dataBase = require('./db')
 
+export const getOtherEnhancementNames = factionId => {
+    const groups = filter(dataBase.data.ability_group, {factionId, abilityGroupType: 'otherEnhancements'})
+    return uniq(map(groups, 'name'))
+}
+
+// В старых списках цена могла уже включать улучшения. Восстанавливаем её по выбранным названиям.
+export const recalculatePoints = list => {
+    const {data} = dataBase
+    list.otherEnhancements = getOtherEnhancementNames(list.allegianceId)
+    const keys = ['artefact', 'heroicTrait', ...list.otherEnhancements]
+    const priceUnit = unit => {
+        const base = find(data.warscroll, ['id', unit.id])
+        if (!base) return unit
+        const priced = {...unit}
+        const extras = sumBy(keys, key => {
+            if (!unit[key]) return 0
+            const ability = findEnhancementByName(unit[key], list.allegianceId)
+            const cost = ability?.points || 0
+            priced[key + '-points'] = cost
+            return cost
+        })
+        priced.points = base.points * (unit.isReinforced ? 2 : 1) + extras
+        return priced
+    }
+    list.regiments = map(list.regiments, regiment => {
+        const units = map(regiment.units, priceUnit)
+        return {...regiment, units, points: sumBy(units, 'points')}
+    })
+    list.auxiliaryUnits = map(list.auxiliaryUnits, priceUnit)
+    list.regimentsOfRenownUnits = map(list.regimentsOfRenownUnits, priceUnit)
+    const renownExtras = sumBy(list.regimentsOfRenownUnits, unit =>
+        sumBy(keys, key => unit[key + '-points'] || 0))
+    const points = {
+        terrain: find(data.warscroll, ['name', list.factionTerrain])?.points || 0,
+        battleFormation: find(data.battle_formation, {name: list.battleFormation, factionId: list.allegianceId})?.points || 0,
+        spellsLore: find(data.lore, ['name', list.spellsLore])?.points || 0,
+        prayersLore: find(data.lore, ['name', list.prayersLore])?.points || 0,
+        manifestations: find(data.lore, ['name', list.manifestationLore])?.points || 0
+    }
+    points.all = sumBy(list.regiments, 'points') + sumBy(list.auxiliaryUnits, 'points')
+        + (list.regimentOfRenown?.regimentOfRenownPointsCost || 0) + renownExtras + sumBy(Object.values(points))
+    list.points = points
+}
+
 export const prepareListForBuilder = (list, asCopy = false) => {
     const result = {}
-    let newPoints = {all: 0}
-    const getEncantmentsPoints = (unit) => {
-        let points = 0
-        forEach(unit, key => {
-            const abilities = filter(dataBase.data.ability, ['name', key])
-            if (!isEmpty(abilities)) {
-                const abilityGroups = map(abilities, ability => find(dataBase.data.ability_group, ['id', ability.abilityGroupId]))
-                const groupIndex = findIndex(abilityGroups, group => group.abilityGroupType !== 'spearheadEnhancements')
-                points += abilities[groupIndex]?.points || 0
-            }
-        })
-        return points
-    }
-
-    const getUnits = (units, withPoinsCheck, isRoR) => map(units, (unit) => {
-        const _unit = find(dataBase.data.warscroll, ['id', unit.id])
-        if (withPoinsCheck && unit.points && _unit.points && unit.points !== _unit.points) {
-            let points = unit.points
-            if (includes(_unit.referenceKeywords, 'Hero') ) {
-                const encantmentsPoints = getEncantmentsPoints(unit)
-                if (unit.points !== (_unit.points + encantmentsPoints)) {
-                    points = _unit.points + encantmentsPoints
-                }
-            } else {
-                if (unit.isReinforced) {
-                    if (unit.points !== (_unit.points * 2)) {
-                        points = _unit.points * 2
-                    }
-                } else if (unit.points !== _unit.points) {
-                    points = _unit.points
-                }
-            }
-            if (unit.points !== points && !isRoR) {
-                newPoints.all -= unit.points - points
-            }
-            return {..._unit, ...unit, points}
-        } else {
-            return {..._unit, ...unit}
-        }
-    })
+    const getUnits = units => map(units, unit => ({
+        ...find(dataBase.data.warscroll, ['id', unit.id]),
+        ...unit
+    }))
 
     const getTactic = (tacticName) => {
         if (!includes(Constants.tacticsCards, tacticName)) {
@@ -68,42 +74,11 @@ export const prepareListForBuilder = (list, asCopy = false) => {
         return tacticCard ? {...tacticCard, name: tacticName} : null
     }
 
-    const updatePoints = (name, dataName, pointsName) => {
-        const namePoints = find(dataBase.data[dataName], ['name', name])?.points || 0
-        if (newPoints[pointsName] && !namePoints) {
-            newPoints.all -= newPoints[pointsName]
-        } else if (!newPoints[pointsName] && namePoints) {
-            newPoints.all += namePoints
-        }
-        newPoints[pointsName] = namePoints
-    }
-
-    const checkPoints = (list) => {
-        if (list.faction_terrain) {
-            updatePoints(list.faction_terrain, 'warscroll', 'terrain')
-        }
-        if (list.battle_formation) {
-            updatePoints(list.battle_formation, 'battle_formation', 'battleFormation')
-        }
-        if (list.spells_lore) {
-            updatePoints(list.spells_lore, 'lore', 'spellsLore')
-        }
-        if (list.spells_lore) {
-            updatePoints(list.prayers_lore, 'lore', 'prayersLore')
-        }
-        if (list.spells_lore) {
-            updatePoints(list.manifestation_lore, 'lore', 'manifestations')
-        }
-    }
-
-    newPoints = JSON.parse(list.points) || {all: 0}
     const regiments = map(JSON.parse(list.regiments), (regiment) => {
         const _regiment = JSON.parse(regiment)
-        const units = getUnits(_regiment.units, true)
-        const regimentPoints = sumBy(units, 'points')
-        return checkForOnlyOneInRegiment({..._regiment, units, points: regimentPoints}, list.allegiance_id)
+        const units = getUnits(_regiment.units)
+        return checkForOnlyOneInRegiment({..._regiment, units}, list.allegiance_id)
     })
-    checkPoints(list)
     let tactics = JSON.parse(list.tactics)
     if (size(tactics) > 0) {
         tactics = compact(map(tactics, getTactic))
@@ -111,19 +86,18 @@ export const prepareListForBuilder = (list, asCopy = false) => {
     result.id = asCopy ? undefined : list.id
     result.allegiance = list.allegiance
     result.allegianceId = list.allegiance_id
-    result.auxiliaryUnits = list.auxiliary_units ? getUnits(JSON.parse(list.auxiliary_units), true) : []
+    result.auxiliaryUnits = list.auxiliary_units ? getUnits(JSON.parse(list.auxiliary_units)) : []
     result.battleFormation = list.battle_formation
     result.factionTerrain = list.faction_terrain
     result.generalRegimentIndex = list.general_regiment_index
     result.grandAlliance = list.grand_alliance
     result.manifestationLore = list.manifestation_lore
     result.manifestationsList = list.manifestations_list ? getUnits(JSON.parse(list.manifestations_list)) : []
-    result.points = newPoints
     result.pointsLimit = list.points_limit
     result.prayersLore = list.prayers_lore
     result.regimentOfRenown = list.regiment_of_renown ? find(dataBase.data.ability_group, ['id', JSON.parse(list.regiment_of_renown)?.id]) : null
     result.regiments = regiments
-    result.regimentsOfRenownUnits = list.regiments_of_renown_units ? getUnits(JSON.parse(list.regiments_of_renown_units), true, true) : []
+    result.regimentsOfRenownUnits = list.regiments_of_renown_units ? getUnits(JSON.parse(list.regiments_of_renown_units)) : []
     result.tactics = tactics
     result.greatPlanStages = JSON.parse(list.note || '{}').greatPlanStages || []
     result.spellsLore = list.spells_lore
@@ -131,11 +105,11 @@ export const prepareListForBuilder = (list, asCopy = false) => {
     result.note = list.note
     result.noteText = JSON.parse(list.note || '{}').noteText || ''
     result.name = list.name
-    result.otherEnhancements = list.otherEnhancements || []
     result.withoutBattleFormation = list.withoutBattleFormation || false
     result.requiredGeneral = list.requiredGeneral || null
     result.requiredUnitsIds = list.requiredUnitsIds || []
     result.requiredUnitsLimit = list.requiredUnitsLimit
+    recalculatePoints(result)
     return result
 }
 

@@ -1014,14 +1014,16 @@ export const parseRegimentsForWHAoS = (input) => {
         // Улучшения
         else if (line.startsWith('• ')) {
             const value = line.replace('• ', '')
-            if (!['Reinforced', 'General'].includes(value)) {
+            if (value !== 'General') {
                 const lastUnit = isRegimentOfRenown
                     ? regimentOfRenown.units[regimentOfRenown.units.length - 1]
                     : isAuxiliaryUnits
                         ? auxiliaryUnits[auxiliaryUnits.length - 1]
                         : currentRegiment[currentRegiment.length - 1]
                 // Проверяем оружие это или энчант
-                if (/^\d/.test(value.trim())) {
+                if (value === 'Reinforced') {
+                    lastUnit.isReinforced = true
+                } else if (/^\d/.test(value.trim())) {
                     lastUnit.weapons.push(value)
                 } else {
                     lastUnit.enhancements.push(value)
