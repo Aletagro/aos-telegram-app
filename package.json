@@ -26,6 +26,7 @@
     "web-vitals": "^2.1.4"
   },
   "scripts": {
+    "fix_prices": "python3 scripts/check-points.py",
     "prestart": "node scripts/build-db.js",
     "start": "react-scripts start",
     "prebuild": "node scripts/build-db.js",
