@@ -1,4 +1,6 @@
 const dictionary = {
+    "Explore the 41st Millennium": "探索第41个千年",
+    "Open app": "打开应用",
     "Great Plan Stages": "宏伟计划阶段",
     "Great Plan Stage": "宏伟计划阶段",
     "Choose 3 stages": "选择3个阶段",

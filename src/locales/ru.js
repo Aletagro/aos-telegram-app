@@ -1,4 +1,6 @@
 const dictionary = {
+    "Explore the 41st Millennium": "Откройте 41-е тысячелетие",
+    "Open app": "Открыть приложение",
     "Great Plan Stages": "Стадии Великого плана",
     "Great Plan Stage": "Стадия Великого плана",
     "Choose 3 stages": "Выберите 3 стадии",

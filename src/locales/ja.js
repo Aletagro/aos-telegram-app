@@ -1,4 +1,6 @@
 const dictionary = {
+    "Explore the 41st Millennium": "第41千年紀を探索",
+    "Open app": "アプリを開く",
     "Great Plan Stages": "大計画の段階",
     "Great Plan Stage": "大計画の段階",
     "Choose 3 stages": "3つの段階を選択",

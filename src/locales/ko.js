@@ -1,4 +1,6 @@
 const dictionary = {
+    "Explore the 41st Millennium": "41번째 천년기를 탐험하세요",
+    "Open app": "앱 열기",
     "Great Plan Stages": "위대한 계획의 단계",
     "Great Plan Stage": "위대한 계획의 단계",
     "Choose 3 stages": "단계 3개 선택",

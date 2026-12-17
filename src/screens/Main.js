@@ -27,6 +27,8 @@ if (process.env.NODE_ENV === 'development') {
 const SECRET_TAPS = 7
 const SECRET_TAP_GAP_MS = 1500
 
+const companionUrl = 'https://t.me/WH40kCommunity_bot?startapp'
+
 const Main = () => {
     const navigate = useNavigate()
     const taps = useRef({count: 0, last: 0})
@@ -111,6 +113,17 @@ const Main = () => {
             {(main?.tgId === Constants.myTgId) || (Number(main?.vkId) === Constants.myVkId) ? <div className={Styles.dev}><Tile compact title={t('Developer Menu')} navigateTo='developer' /></div> : null}
             {canLinkAccounts() ? <div className={Styles.dev}><Tile compact title={t('Link Accounts')} text='Telegram and VK in one account' navigateTo='linkAccounts' /></div> : null}
             <LanguageSelect />
+            {main.tgId && !main.vkId && (
+                <button
+                    type='button'
+                    className={Styles.companion}
+                    onClick={() => window.Telegram.WebApp.openTelegramLink(companionUrl)}
+                >
+                    <strong>Warhammer 40,000</strong>
+                    <span>{t('Explore the 41st Millennium')}</span>
+                    <b>{t('Open app')} <span aria-hidden='true'>→</span></b>
+                </button>
+            )}
             <p className={Styles.footer}>{t('For feedback -')} <b>{t('@RukosuevKrasavchik')}</b></p>
             <p className={Styles.footer}>{t('The database was last updated on')} {Constants.lastUpdate}</p>
         </div>

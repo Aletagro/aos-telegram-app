@@ -52,3 +52,59 @@
 .footer b {
     color: #6b5212;
 }
+
+.companion {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    min-height: 112px;
+    margin-top: 16px;
+    padding: 16px 36% 16px 16px;
+    border-radius: 16px;
+    border: 1px solid #bde4ff80;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: #071525;
+    color: white;
+    text-align: left;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.25;
+    cursor: pointer;
+}
+
+.companion::before,
+.companion::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+}
+
+.companion::before {
+    left: 36%;
+    width: 80%;
+    background: url('../../images/spaceMarine.jpeg') center 29% / cover;
+}
+
+.companion::after {
+    background: linear-gradient(90deg, #071525 0%, #071525ee 40%, #07152599 60%, transparent 76%);
+}
+
+.companion strong {
+    font-size: 20px;
+    margin-bottom: 4px;
+}
+
+.companion b {
+    margin-top: 12px;
+    color: #bde4ff;
+    font-size: 16px;
+}
+
+.companion:active {
+    filter: brightness(1.15);
+}
