@@ -2,7 +2,7 @@ import {clearRosterSession} from '../tournaments/rosterSession'
 import {t} from '../utilities/i18n'
 import React, {useCallback, useEffect, useReducer, useState} from 'react'
 import {useNavigate} from 'react-router-dom'
-import {navigationState, lists} from '../utilities/appState'
+import {main, navigationState, lists} from '../utilities/appState'
 import {loadListToRoster} from '../utilities/loadList'
 import RosterEasy from '../components/RosterEasy'
 import Button from '../components/Button'
@@ -25,14 +25,18 @@ const tg = window.Telegram.WebApp
 const Lists = () => {
     const navigate = useNavigate()
     const user = tg.initDataUnsafe?.user
+    const isOwner = Number(main.tgId) === Constants.myTgId || Number(main.vkId) === Constants.myVkId
+    const privateOnly = lists.filters.is_public === false
     const [modalData, setModalData] = useState({visible: false, title: '', text: ''})
     // eslint-disable-next-line
     const [_, forceUpdate] = useReducer((x) => x + 1, 0)
 
     const handleGetLists = useCallback(async (page = 1, withReset) => {
-        fetch(`${Constants.domain}/rosters_db/rosters?filters=${JSON.stringify(lists.filters)}&page=${page}`)
+        const filters = lists.filters
+        fetch(`${Constants.domain}/rosters_db/rosters?filters=${JSON.stringify(filters)}&page=${page}`)
             .then(response => response.json())
             .then(data => {
+                if (filters !== lists.filters) return
                 lists.data = withReset || page === 1 ? data.rosters : [...lists.data, ...data.rosters]
                 lists.meta = data.meta
                 forceUpdate()
@@ -60,6 +64,21 @@ const Lists = () => {
 
     const handleCloseModal = () => {
         setModalData({visible: false, title: '', text: ''})
+    }
+
+    const togglePrivate = () => {
+        const filters = {...lists.filters}
+        if (privateOnly) {
+            delete filters.is_public
+        } else {
+            delete filters.all
+            filters.is_public = false
+        }
+        lists.filters = filters
+        lists.data = []
+        lists.meta = {}
+        forceUpdate()
+        handleGetLists()
     }
 
     const handleClickFilter = (filter) => () => {
@@ -137,6 +156,12 @@ const Lists = () => {
     const renderFilters = () => <div id={Styles.filters}>
         <div id={Styles.filtersContainer}>
             {map(filtersData, renderFilter)}
+            {isOwner && <button
+                type='button'
+                aria-pressed={privateOnly}
+                className={privateOnly ? Styles.selectedFilter : Styles.filter}
+                onClick={togglePrivate}
+            >Private</button>}
         </div>
     </div>
 
