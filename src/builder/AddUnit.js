@@ -2,11 +2,13 @@ import {t} from '../utilities/i18n'
 import React, {useState} from 'react';
 import {useLocation, useNavigate} from 'react-router-dom'
 import {roster, builderFilters} from '../utilities/appState'
-import {unitsSortesByType, sortByName, isScourgeOfGhyran} from '../utilities/utils'
+import {unitsSortesByType, sortByName, isScourgeOfGhyran, isPotentialLegend} from '../utilities/utils'
 import UnitRow from './UnitRow'
 import ToggleRow from '../components/ToggleRow'
 import Accordion from '../components/Accordion'
 
+import some from 'lodash/some'
+import reject from 'lodash/reject'
 import find from 'lodash/find'
 import filter from 'lodash/filter'
 import uniqBy from 'lodash/uniqBy'
@@ -42,24 +44,6 @@ const AddUnit = () => {
             }
         })
         return isHas
-    }
-
-    const setHasPonentialLegends = (units) => {
-        return units.find(unit => {
-            if (unit?.notes) {
-                return unit.notes.includes('Legends on')
-            }
-            return false
-        })
-    }
-
-    const filterPonentialLegends = (units) => {
-        return units.filter(unit => {
-            if (unit?.notes) {
-                return !unit.notes.includes('Legends on')
-            }
-            return true
-        })
     }
 
     if (isRegimentsOfRenown) {
@@ -162,9 +146,9 @@ const AddUnit = () => {
         }
         const uniqUnits = uniqBy(units, 'id')
         units = uniqUnits
-        hasPotentialLegends = setHasPonentialLegends(units)
+        hasPotentialLegends = some(units, isPotentialLegend)
         if (hasPotentialLegends && hidePotentialLegends) {
-            units = filterPonentialLegends(units)
+            units = reject(units, isPotentialLegend)
         }
         units = unitsSortesByType(units)
     } else {
@@ -204,9 +188,9 @@ const AddUnit = () => {
                 units.push(heroAoGMancrusher)
             }
         }
-        hasPotentialLegends = setHasPonentialLegends(units)
+        hasPotentialLegends = some(units, isPotentialLegend)
         if (hasPotentialLegends && hidePotentialLegends) {
-            units = filterPonentialLegends(units)
+            units = reject(units, isPotentialLegend)
         }
         sortByName(units)
     }

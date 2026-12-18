@@ -1,11 +1,16 @@
 import React, {useCallback, useReducer} from 'react'
 import {useLocation} from 'react-router-dom'
-import {unitsSortesByType, getUnitsRowRightText, isScourgeOfGhyran} from '../utilities/utils'
+import {unitsSortesByType, getUnitsRowRightText, isScourgeOfGhyran, isPotentialLegend} from '../utilities/utils'
 import {useTab} from '../navigation/TabContext'
+import {t} from '../utilities/i18n'
+import ToggleRow from '../components/ToggleRow'
+import some from 'lodash/some'
+import reject from 'lodash/reject'
 import Row from '../components/Row'
 import HeaderImage from '../components/HeaderImage'
 import Accordion from '../components/Accordion'
 import Constants from '../Constants'
+import FilterStyles from '../builder/styles/AddUnit.module.css'
 
 import map from 'lodash/map'
 import find from 'lodash/find'
@@ -19,11 +24,12 @@ import startCase from 'lodash/startCase'
 const dataBase = require('../utilities/db')
 
 const Units = () => {
-    const {ui: {isCollapseUnitsTypes}} = useTab()
+    const {ui} = useTab()
+    const {isCollapseUnitsTypes, hidePotentialLegends} = ui
     const {allegiance, units, isArmyOfRenown, includedKeywords, excludedKeywords} = useLocation().state
     // eslint-disable-next-line
     const [_, forceUpdate] = useReducer((x) => x + 1, 0)
-    let _units = []
+    let warscrolls = units
 
     const checkIncludedKeywords = (unit) => {
         if (size(excludedKeywords)) {
@@ -52,9 +58,7 @@ const Units = () => {
         return isExcluded
     }
 
-    if (units) {
-        _units = unitsSortesByType(units)
-    } else {
+    if (!units) {
         const isLegendaryArmies = includes(Constants.legendaryArmies, allegiance?.id)
         let warscrollIds = map(filter(dataBase.data.warscroll_faction_keyword, (item) => item.factionKeywordId === allegiance.id), item => item.warscrollId)
         if (isArmyOfRenown) {
@@ -65,17 +69,21 @@ const Units = () => {
                 warscrollIds = [...warscrollIds, ...spellsWarscrollIds]
             }
         }
-        _units = unitsSortesByType(
-            filter(
-                map(warscrollIds, warscrollId => find(dataBase.data.warscroll, scroll => scroll.id === warscrollId)), unit => {
-                    return !unit.isSpearhead &&
-                        (isLegendaryArmies ? true : !unit.isLegends) && 
-                        (isLegendaryArmies ? true : !isScourgeOfGhyran(unit.id, true)) && 
-                        (size(includedKeywords) ? checkIncludedKeywords(unit) : true) &&
-                        (size(excludedKeywords) ? checkExcludedKeywords(unit) : true)
-                }
-            )
+        const armyUnits = map(warscrollIds, id => find(dataBase.data.warscroll, ['id', id]))
+        warscrolls = filter(armyUnits, unit =>
+            !unit.isSpearhead &&
+            (isLegendaryArmies || (!unit.isLegends && !isScourgeOfGhyran(unit.id, true))) &&
+            (!size(includedKeywords) || checkIncludedKeywords(unit)) &&
+            (!size(excludedKeywords) || checkExcludedKeywords(unit))
         )
+    }
+
+    const hasPotentialLegends = some(warscrolls, isPotentialLegend)
+    const visibleUnits = hidePotentialLegends ? reject(warscrolls, isPotentialLegend) : warscrolls
+
+    const togglePotentialLegends = () => {
+        ui.hidePotentialLegends = !hidePotentialLegends
+        forceUpdate()
     }
 
     const handleChangeExpand = useCallback((e) => {
@@ -107,7 +115,16 @@ const Units = () => {
             : null
         }
         <div id='column' className='Chapter'>
-            {map(_units, renderUnitsType)}
+            {hasPotentialLegends && (
+                <div className={FilterStyles.filters}>
+                    <ToggleRow
+                        label={t('Hide Potential Legends')}
+                        checked={hidePotentialLegends}
+                        onChange={togglePotentialLegends}
+                    />
+                </div>
+            )}
+            {map(unitsSortesByType(visibleUnits), renderUnitsType)}
         </div>
     </>
 }

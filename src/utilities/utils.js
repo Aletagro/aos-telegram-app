@@ -34,6 +34,8 @@ export const sortByName = (array, param) => param
     ? array.sort((a,b) => (a[param] > b[param]) ? 1 : ((b[param] > a[param]) ? -1 : 0))
     : array.sort((a,b) => (a.name > b.name) ? 1 : ((b.name > a.name) ? -1 : 0))
 
+export const isPotentialLegend = unit => includes(unit?.notes, 'Legends on')
+
 export const unitsSortesByType = (units) => {
     const getUnitsByType = (type) => {
         const _units = filter(units, unit => includes(unit?.referenceKeywords, type.name) && (type.withoutHero ? !includes(unit.referenceKeywords, 'Hero') : true) && (type.name === 'Manifestation' ? true : !includes(unit.referenceKeywords, 'Manifestation')))
