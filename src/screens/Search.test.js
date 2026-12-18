@@ -61,3 +61,14 @@ test('can browse beyond the preview and filter Legends', async () => {
     expect(screen.getByRole('switch', {name: 'Hide Legends'}).getAttribute('aria-checked')).toBe('true')
     scroll.mockRestore()
 })
+
+test('Enter dismisses the keyboard without clearing the query or results', async () => {
+    const input = openSearch()
+    fireEvent.change(input, {target: {value: 'Kroak'}})
+    const onBlur = jest.fn()
+    input.addEventListener('blur', onBlur)
+    fireEvent.keyDown(input, {key: 'Enter'})
+    expect(onBlur).toHaveBeenCalledTimes(1)
+    expect(input.value).toBe('Kroak')
+    expect(await screen.findByRole('heading', {name: /^Warscrolls/})).toBeTruthy()
+})
