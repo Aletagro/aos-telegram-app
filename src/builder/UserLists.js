@@ -1,3 +1,4 @@
+import CompanionButton from '../components/CompanionButton'
 import {clearRosterSession} from '../tournaments/rosterSession'
 import {t} from '../utilities/i18n'
 import React, {useCallback, useEffect, useReducer, useState} from 'react'
@@ -102,6 +103,7 @@ const UserLists = () => {
 
     const renderList = (list) => {
         return <SavedRosterCard key={list.id} list={list} onClick={handleNavigateToRoster(list)}>
+            <CompanionButton source={list} iconSize={14} className={`${Styles.closeIcon} ${Styles.companionIcon}`}/>
             <button type='button' className={`${Styles.closeIcon} ${Styles.copyIcon}`} onClick={handleCopyCode(list.id)} aria-label={t('Copy roster code')}>
                 <svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2.5' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'><path d='M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1' /><path d='M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1' /></svg>
             </button>
@@ -109,7 +111,6 @@ const UserLists = () => {
                 <svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='3' strokeLinecap='round' aria-hidden='true'><path d='M6 6l12 12M18 6L6 18' /></svg>
             </button>
         </SavedRosterCard>
-
     }
 
     const renderLimitNote = () => {

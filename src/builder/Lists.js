@@ -1,3 +1,4 @@
+import CompanionButton from '../components/CompanionButton'
 import {clearRosterSession} from '../tournaments/rosterSession'
 import {t} from '../utilities/i18n'
 import React, {useCallback, useEffect, useReducer, useState} from 'react'
@@ -166,7 +167,10 @@ const Lists = () => {
     </div>
 
     const renderList = (list) => {
-        return <RosterEasy key={list.id} roster={list} onClick={handleNavigateToRoster} />
+        return <div key={list.id}>
+            <RosterEasy roster={list} onClick={handleNavigateToRoster}/>
+            <CompanionButton source={list}/>
+        </div>
     }
 
     return <>

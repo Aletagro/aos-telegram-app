@@ -11,7 +11,22 @@
   text-align: start;
 }
 
-#battleTactic:active {
+#battleTactic {
+  box-sizing: border-box;
+}
+
+.body {
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+
+.body:active {
   filter: brightness(0.97);
 }
 

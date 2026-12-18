@@ -1,7 +1,7 @@
+import CompanionButton from '../components/CompanionButton'
 import {t} from '../utilities/i18n'
 import {greatPlanStageNames} from '../utilities/greatPlan'
 import React, {useState, useReducer} from 'react'
-import {useNavigate} from 'react-router-dom'
 import {ToastContainer, toast} from 'react-toastify'
 import Button from '../components/Button'
 import 'react-toastify/dist/ReactToastify.css'
@@ -24,7 +24,6 @@ const dataBase = require('../utilities/db')
 const getFooter = () => `Exported with Age of Sigmar Community App (Data Version: v${dataBase.metadata?.data_version})`
 
 const Export = () => {
-    const navigate = useNavigate()
     // eslint-disable-next-line
     const [_, forceUpdate] = useReducer((x) => x + 1, 0)
     const [isCopy, setIsCopy] = useState(false)
@@ -92,10 +91,6 @@ ${getFooter()}
         else toast.error(t('Could not copy the code'), Constants.toastParams)
     }
 
-    const handleShowRosterInfo = () => {
-        navigate('/rosterInfo', {state: {title: 'Roster Info'}})
-    }
-
     const renderWeapon = ([key, value]) => value
         ? <p>&#8226; {value} x {key}</p>
         : null
@@ -151,7 +146,7 @@ ${getFooter()}
             <Button className={Styles.button} type='secondary' onClick={handleCopyCode}>{t('Copy roster code')}</Button>
         </div> : null}
         <div id={Styles.buttonContainer}>
-            <Button className={Styles.button} type='secondary' onClick={handleShowRosterInfo}>{t('Show Roster Info')}</Button>
+            <CompanionButton className={Styles.button} source={roster}/>
         </div>
         {errors.length > 0
             ? <div id={Styles.errorsContainer}>

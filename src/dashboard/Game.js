@@ -78,7 +78,11 @@ const Game = () => {
             <h4 className={Styles.cardTitle}>{t('Army lists')}</h4>
             {map(items, ({player, index}) => <ImageCard key={index} title={player.army.name}
                 image={find(dataBase.data.faction_keyword, ['id', player.army.allegianceId])?.selectFactionImage}
-                onClick={() => navigate('/viewRoster', {state: {title: player.army.name, gameId: game.id, playerIndex: index}})} />)}
+                onClick={() => navigate('/rosterInfo', {state: {
+                    title: 'Army Companion',
+                    source: player.army.snapshot,
+                    enemy: turn.playerIndex !== null && turn.playerIndex !== index
+                }})} />)}
         </div>
     }
 

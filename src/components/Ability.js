@@ -17,7 +17,7 @@ import Styles from './styles/Ability.module.css'
 
 const dataBase = require('../utilities/db')
 
-const Ability = ({ability, abilityKeywordsName, abilityIdName, isRegimentOfRenown, onClick}) => {
+const Ability = ({ability, abilityKeywordsName, abilityIdName, isRegimentOfRenown, onClick, footer}) => {
     const navigate = useNavigate()
     const [modalData, setModalData] = useState({visible: false, title: '', text: ''})
     const _abilityKeywordsName = abilityKeywordsName || 'warscroll_ability_keyword'
@@ -73,45 +73,48 @@ ${keywords.length ? `Keywords: ${join(map(keywords, (keyword) => keyword.name), 
     const renderUsedKeyword = (keyword, index) => <p id={Styles.usedKeyword} key={index} onClick={handlleClickUsedKeyword(keyword)}>{keyword}</p>
 
     return <>
-        <button id={Styles.ability} onClick={handlleClick} style={{borderColor}}>
-            <div id={Styles.header} style={{backgroundColor: borderColor}}>
-                <b id={Styles.headerText}>{removeAsterisks(ability.phaseDetails)}</b>
-                <div>
-                    {ability.cpCost && !isRegimentOfRenown ? <b id={Styles.cpCost}>{ability.cpCost} {t('CP')}</b> : null}
-                    {castingValue
-                        ? <div id={Styles.castingValueContainer}>
-                            <p id={Styles.castingValue}>{isRegimentOfRenown ? ability.cpCost : (ability.castingValue || ability.cost)}</p>
+        <div id={Styles.ability} style={{borderColor}}>
+            <button className={Styles.body} onClick={handlleClick}>
+                <div id={Styles.header} style={{backgroundColor: borderColor}}>
+                    <b id={Styles.headerText}>{removeAsterisks(ability.phaseDetails)}</b>
+                    <div>
+                        {ability.cpCost && !isRegimentOfRenown ? <b id={Styles.cpCost}>{ability.cpCost} {t('CP')}</b> : null}
+                        {castingValue
+                            ? <div id={Styles.castingValueContainer}>
+                                <p id={Styles.castingValue}>{isRegimentOfRenown ? ability.cpCost : (ability.castingValue || ability.cost)}</p>
+                            </div>
+                            : null
+                        }
+                        {ability.points ? <b id={Styles.points}>{ability.points}{Constants.noBreakSpace}{t('pts')}</b> : null}
+                    </div>
+                </div>
+                <div id={Styles.container}>
+                    <h4 id={Styles.name}>{ability.name}</h4>
+                    {ability.declare ? <p id={Styles.text}><b>{t('Declare:')}</b> {replaceAsterisks(ability.declare)}</p> : null}
+                    {ability.usedBy ? <p id={Styles.text}><b>{t('Used By:')}</b> {replaceAsterisks(ability.usedBy)}</p> : null}
+                    <p id={Styles.text}><b>{t('Effect:')}</b> {replaceAsterisks(ability.effect)}</p>
+                    {ability.image ? <img className={Styles.image} src={ability.image} alt={ability.name} loading='lazy' /> : null}
+                    {ability.altText ? <p id={Styles.text}>{replaceAsterisks(ability.altText)}</p> : null}
+                    {keywordsLength
+                        ? <div id={Styles.keywordsContainer}>
+                            <b id={Styles.keyword}>{t('Keywords:')} </b>
+                            {map(keywords, renderKeyword)}
                         </div>
                         : null
                     }
-                    {ability.points ? <b id={Styles.points}>{ability.points}{Constants.noBreakSpace}{t('pts')}</b> : null}
+                    {size(usedKeywords)
+                        ? <>
+                            <b id={Styles.keyword}>{t('Keywords Used:')}</b>
+                            <div id={Styles.usedKeywords}>
+                                {map(usedKeywords, renderUsedKeyword)}
+                            </div>
+                        </>
+                        : null
+                    }
                 </div>
-            </div>
-            <div id={Styles.container}>
-                <h4 id={Styles.name}>{ability.name}</h4>
-                {ability.declare ? <p id={Styles.text}><b>{t('Declare:')}</b> {replaceAsterisks(ability.declare)}</p> : null}
-                {ability.usedBy ? <p id={Styles.text}><b>{t('Used By:')}</b> {replaceAsterisks(ability.usedBy)}</p> : null}
-                <p id={Styles.text}><b>{t('Effect:')}</b> {replaceAsterisks(ability.effect)}</p>
-                {ability.image ? <img className={Styles.image} src={ability.image} alt={ability.name} loading='lazy' /> : null}
-                {ability.altText ? <p id={Styles.text}>{replaceAsterisks(ability.altText)}</p> : null}
-                {keywordsLength
-                    ? <div id={Styles.keywordsContainer}>
-                        <b id={Styles.keyword}>{t('Keywords:')} </b>
-                        {map(keywords, renderKeyword)}
-                    </div>
-                    : null
-                }
-                {size(usedKeywords)
-                    ? <>
-                        <b id={Styles.keyword}>{t('Keywords Used:')}</b>
-                        <div id={Styles.usedKeywords}>
-                            {map(usedKeywords, renderUsedKeyword)}
-                        </div>
-                    </>
-                    : null
-                }
-            </div>
-        </button>
+            </button>
+            {footer}
+        </div>
         <ToastContainer />
         <Modal {...modalData} onClose={handleCloseModal} />
     </>

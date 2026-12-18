@@ -6,6 +6,11 @@ const readJson = (value, fallback) => {
     try { return JSON.parse(value) ?? fallback } catch { return fallback }
 }
 
+export const selectedLore = (data, name, factionId) => name && (
+    data.lore?.find(item => item.name === name && item.factionId === factionId) ||
+    data.lore?.find(item => item.name === name && !item.factionId)
+)
+
 export const prepareRoster = (source, data) => {
     const saved = JSON.parse(JSON.stringify(source))
     const units = (items) => (readJson(items, []) || []).filter(Boolean).map(unit => ({
@@ -42,7 +47,7 @@ export const prepareRoster = (source, data) => {
         manifestationsList: units(saved.manifestations_list ?? saved.manifestationsList),
     }
     if (!result.manifestationsList.length && result.manifestationLore) {
-        const lore = data.lore?.find(item => item.name === result.manifestationLore)
+        const lore = selectedLore(data, result.manifestationLore, result.allegianceId)
         const abilities = lore ? data.lore_ability?.filter(item => item.loreId === lore.id) || [] : []
         const ids = new Set(abilities.flatMap(ability => (data.lore_ability_linked_warscroll || [])
             .filter(link => link.loreAbilityId === ability.id).map(link => link.warscrollId)))

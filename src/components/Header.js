@@ -2,7 +2,8 @@ import {t} from '../utilities/i18n'
 import React from 'react';
 import {useTab} from '../navigation/TabContext'
 import {useNavigate, useLocation} from 'react-router-dom';
-import {navigationState, lists} from '../utilities/appState'
+import CompanionButton from './CompanionButton'
+import {navigationState, lists, roster} from '../utilities/appState'
 import Constants from '../Constants'
 import {isVkMobile} from '../utilities/platform'
 import Search from '../icons/search.svg'
@@ -82,7 +83,10 @@ const Header = () => {
             case '/search':
                 return null
             case '/builder':
-                return <button id={Styles.rightButton} onClick={handleNavigateToExport}><img src={Export} alt='' /></button>
+                return <div id={Styles.rightButtons}>
+                    <CompanionButton source={roster} id={Styles.rightButton} className={Styles.companion} iconSize={24}/>
+                    <button id={Styles.rightButton} onClick={handleNavigateToExport}><img src={Export} alt='' /></button>
+                </div>
             default:
                 return <div id={Styles.rightButtons}>
                     <button id={Styles.rightButton} onClick={handleNavigateToSearch}><img src={Search} alt='' /></button>

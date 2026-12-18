@@ -71,5 +71,3 @@ export const navigationState = {
 export const isCollapseUnitsTypes = Constants.defaultIsCollapseUnitsTypes
 
 export const isCollapseRegimentAlliances = Constants.defaultIsCollapseRegimentAlliances
-
-export const isCollapseRosterInfo = Constants.defaultIsCollapseRosterInfo

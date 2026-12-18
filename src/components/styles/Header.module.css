@@ -39,6 +39,10 @@
   -webkit-tap-highlight-color: transparent;
   transition: background 0.15s ease;
 }
+#rightButton.companion svg {
+  color: white;
+  transform: translateY(1px) scaleX(0.82);
+}
 #leftButton:active,
 #rightButton:active {
   background: rgba(176, 149, 63, 0.3);

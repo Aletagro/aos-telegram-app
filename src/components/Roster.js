@@ -24,7 +24,7 @@ import {Facts, Fact, Group, SummaryCard, Stat} from './RosterParts'
 const dataBase = require('../utilities/db')
 
 // Для просмотра используем те же карточки, что и в билдере, с отключённым редактированием.
-const Roster = ({roster: source, info}) => {
+const Roster = ({roster: source, info, unitsOnly = false}) => {
     const roster = useMemo(() => source ? prepareRoster(source, dataBase.data) : null, [source])
     const navigate = useNavigate()
     const [modalData, setModalData] = useState({visible: false, title: '', text: ''})
@@ -186,23 +186,25 @@ const Roster = ({roster: source, info}) => {
     const isOverLimit = Boolean(roster.pointsLimit) && pointsAll > roster.pointsLimit
 
     return <div>
-        <SummaryCard alliance={roster.grandAlliance} army={roster.allegiance} onClick={handleClickAllegiance}>
-            <Stat label={t('Points')} value={`${pointsAll ?? 0}/${roster.pointsLimit ?? '–'}`} isOver={isOverLimit} />
-            <Stat label={t('Wounds')} value={info?.wounds ?? roster.note.wounds ?? getWoundsCount(roster)} />
-            <Stat label={t('Drops')} value={info?.drops ?? roster.note.drops ?? getDropsCount(roster)} />
-        </SummaryCard>
-        <Facts>
-            <Fact label={t('Battle Formation')} value={roster.battleFormation} onClick={handleClickFormation} />
-            {map(roster.tactics, renderBattleTacticCard)}
-            {map(getGreatPlanStages(roster.greatPlanStages), stage => <Fact
-                key={stage.id}
-                label={t('Great Plan Stage')}
-                value={stage.name}
-                onClick={() => setModalData({visible: true, title: stage.name, text: stage.rulesText.replace(/\*\*/g, '')})}
-            />)}
-            {roster.spellsLore ? <Fact label={t('Spells Lore')} value={roster.spellsLore} onClick={handleClickSpellsLore} /> : null}
-            {roster.prayersLore ? <Fact label={t('Prayers Lore')} value={roster.prayersLore} onClick={handleClickPrayersLore} /> : null}
-        </Facts>
+        {!unitsOnly && <>
+            <SummaryCard alliance={roster.grandAlliance} army={roster.allegiance} onClick={handleClickAllegiance}>
+                <Stat label={t('Points')} value={`${pointsAll ?? 0}/${roster.pointsLimit ?? '–'}`} isOver={isOverLimit} />
+                <Stat label={t('Wounds')} value={info?.wounds ?? roster.note.wounds ?? getWoundsCount(roster)} />
+                <Stat label={t('Drops')} value={info?.drops ?? roster.note.drops ?? getDropsCount(roster)} />
+            </SummaryCard>
+            <Facts>
+                <Fact label={t('Battle Formation')} value={roster.battleFormation} onClick={handleClickFormation} />
+                {map(roster.tactics, renderBattleTacticCard)}
+                {map(getGreatPlanStages(roster.greatPlanStages), stage => <Fact
+                    key={stage.id}
+                    label={t('Great Plan Stage')}
+                    value={stage.name}
+                    onClick={() => setModalData({visible: true, title: stage.name, text: stage.rulesText.replace(/\*\*/g, '')})}
+                />)}
+                {roster.spellsLore ? <Fact label={t('Spells Lore')} value={roster.spellsLore} onClick={handleClickSpellsLore} /> : null}
+                {roster.prayersLore ? <Fact label={t('Prayers Lore')} value={roster.prayersLore} onClick={handleClickPrayersLore} /> : null}
+            </Facts>
+        </>}
         {map(roster.regiments, renderRegiment)}
         {size(roster.auxiliaryUnits)
             ? <Group title={t('Auxiliary Units')}>
@@ -229,8 +231,8 @@ const Roster = ({roster: source, info}) => {
             </Group>
             : null
         }
-        {(roster.note.noteText || roster.noteText) ? <InfoNote title={t('Note')}><p style={{whiteSpace: 'pre-wrap'}}>{roster.note.noteText || roster.noteText}</p></InfoNote> : null}
-        {source.last_changes && source.last_changes < Constants.fullDatelastUpdate ? <InfoNote>{t('Warning: List created before last update!')}</InfoNote> : null}
+        {!unitsOnly && (roster.note.noteText || roster.noteText) ? <InfoNote title={t('Note')}><p style={{whiteSpace: 'pre-wrap'}}>{roster.note.noteText || roster.noteText}</p></InfoNote> : null}
+        {!unitsOnly && source.last_changes && source.last_changes < Constants.fullDatelastUpdate ? <InfoNote>{t('Warning: List created before last update!')}</InfoNote> : null}
         <Modal {...modalData} onClose={handleCloseModal} />
     </div>
 }

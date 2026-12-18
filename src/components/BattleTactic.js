@@ -9,7 +9,7 @@ import upperFirst from 'lodash/upperFirst'
 
 import Styles from './styles/BattleTactic.module.css'
 
-const BattleTactic = ({tactic}) => {
+const BattleTactic = ({tactic, footer}) => {
     const borderColor = Constants.tacticsTypes[tactic.battleTacticType]
 
     const handlleClick = () => {
@@ -19,18 +19,21 @@ const BattleTactic = ({tactic}) => {
     }
 
     return <>
-        <button id={Styles.battleTactic} onClick={handlleClick} style={{borderColor}}>
-            <div id={Styles.header} style={{backgroundColor: borderColor}}>
-                <b id={Styles.headerText}>{upperFirst(tactic.battleTacticType)}</b>
-                <div id={Styles.valueContainer}>
-                    <p id={Styles.value}>{tactic.victoryPoints}</p>
+        <div id={Styles.battleTactic} style={{borderColor}}>
+            <button className={Styles.body} onClick={handlleClick}>
+                <div id={Styles.header} style={{backgroundColor: borderColor}}>
+                    <b id={Styles.headerText}>{upperFirst(tactic.battleTacticType)}</b>
+                    <div id={Styles.valueContainer}>
+                        <p id={Styles.value}>{tactic.victoryPoints}</p>
+                    </div>
                 </div>
-            </div>
-            <div id={Styles.container}>
-                <h4 id={Styles.name}>{tactic.name}</h4>
-                <p id={Styles.text}>{replaceAsterisks(tactic.rulesText)}</p>
-            </div>
-        </button>
+                <div id={Styles.container}>
+                    <h4 id={Styles.name}>{tactic.name}</h4>
+                    <p id={Styles.text}>{replaceAsterisks(tactic.rulesText)}</p>
+                </div>
+            </button>
+            {footer}
+        </div>
         <ToastContainer />
     </>
 }

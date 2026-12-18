@@ -1161,56 +1161,6 @@ export const findEnhancementByName = (name, allegianceId) => {
     return find(candidates, ability => getGroup(ability)?.factionId === allegianceId) || candidates[0]
 }
 
-export const getRosterInfo = () => {
-    const regimentsUnits = []
-    const enhancementsNames = []
-
-    const setEnhancementName = (unit) => {
-        if (unit.heroicTrait) {
-            enhancementsNames.push(unit.heroicTrait)
-        }
-        if (unit.artefact) {
-            enhancementsNames.push(unit.artefact)
-        }
-        forEach(roster.otherEnhancements, otherEnhancement => {
-            if (unit[otherEnhancement]) {
-                enhancementsNames.push(unit[otherEnhancement])
-            }
-        })
-    }
-
-    forEach(roster.regiments, regiment => forEach(regiment.units, unit => {
-        regimentsUnits.push(unit)
-        setEnhancementName(unit)
-    }))
-    forEach(roster.auxiliaryUnits, unit => {
-        setEnhancementName(unit)
-    })
-    forEach(roster.regimentsOfRenownUnits, unit => {
-        setEnhancementName(unit)
-    })
-    const warscrolls = uniq([...regimentsUnits, ...roster.auxiliaryUnits, ...roster.regimentsOfRenownUnits])
-    const enhancements = map(uniq(enhancementsNames), name => findEnhancementByName(name, roster.allegianceId))
-    const factionTerrain = roster.factionTerrain ? find(dataBase.data.warscroll, ['name', roster.factionTerrain]) : undefined
-    const battleTraitsGroups = getInfo(Constants.armyEnhancements[0], {id: roster.allegianceId, name: roster.allegiance})?.abilities
-    const battleTraits = []
-    forEach(battleTraitsGroups, group => forEach(group.abilities, ability => battleTraits.push(ability)))
-    const battleFormationId = find(dataBase.data.battle_formation, ['name', roster.battleFormation])?.id
-    const battleFormation = filter(dataBase.data.battle_formation_rule, ['battleFormationId', battleFormationId]) 
-    const spellsLoreId = roster.spellsLore ? find(dataBase.data.lore, ['name', roster.spellsLore])?.id : undefined
-    const spells = spellsLoreId ? filter(dataBase.data.lore_ability, ['loreId', spellsLoreId]) : undefined
-    const prayersLoreId = roster.prayersLore ? find(dataBase.data.lore, ['name', roster.prayersLore])?.id : undefined
-    const prayers = prayersLoreId ? filter(dataBase.data.lore_ability, ['loreId', prayersLoreId]) : undefined
-    const battleTactics = map(roster.tactics, tacticCard => {
-        const cardId = find(dataBase.data.battle_tactic_card, ['name', tacticCard.name])?.id
-        const tactics = filter(dataBase.data.battle_tactic, ['battleTacticCardId', cardId])
-        return {name: tacticCard.name, tactics}
-    })
-    const universalCommands = map(Constants.universalCommands, item => find(dataBase.data.ability, ['id', item.id]))
-    const universalAbilities = map(Constants.universalAbilities, item => find(dataBase.data.ability, ['id', item.id]))
-    return {warscrolls, enhancements, factionTerrain, battleTraits, battleFormation, spells, prayers, battleTactics, universalCommands, universalAbilities}
-}
-
 // Заклинание, которым призывается манифестация. Одна манифестация может быть в нескольких лорах с разным значением Cast,
 // поэтому выбираем по контексту: сначала по конкретному лору (loreId), затем по лору манифестаций армии (allegianceId), иначе первое
 export const getManifestationInfo = (unit, {allegianceId, loreId} = {}) => {

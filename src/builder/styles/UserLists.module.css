@@ -75,6 +75,11 @@
     cursor: pointer;
 }
 
+.companionIcon {
+    left: 48px;
+    right: auto;
+}
+
 .copyIcon {
     right: auto;
     left: 8px;

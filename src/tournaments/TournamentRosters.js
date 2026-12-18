@@ -1,3 +1,4 @@
+import CompanionButton from '../components/CompanionButton'
 import React, {useContext, useEffect, useState} from 'react'
 import {UNSAFE_NavigationContext, useLocation, useNavigate} from 'react-router-dom'
 import find from 'lodash/find'
@@ -141,6 +142,7 @@ export const TournamentRoster = ({tournament: initial, playerId, embedded = fals
             {confirm ? <p className={Styles.notice}>This list was submitted before the rules freeze and needs to be checked.</p> : null}
             {errors.length ? <ListStatus className={Styles.validation} errors={errors} warnings={warnings} expanded={issues} onToggle={() => rememberView('issues', !issues)}/> : null}
             {confirm && !errors.length ? <Button className={Styles.action} onClick={confirmRoster}>Confirm army list</Button> : null}
+            <CompanionButton source={prepared}/>
             <RosterViewSwitch compact={compact} onChange={value => rememberView('compact', value)}/>
             {compact ? <RosterEasy roster={{...snapshotAsList(prepared, JSON.parse(player.roster_stat || '{}')), firstname: nameOf(player), lastname: ''}}/> : <Roster roster={prepared}/>}
         </> : <p className={Styles.hint}>{player.roster ? 'This army list is not published.' : 'No army list submitted yet.'}</p>}

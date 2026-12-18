@@ -311,18 +311,6 @@ const Constants = {
         'Destruction': false,
         'Order': false
     },
-    defaultIsCollapseRosterInfo: {
-        'Warscrolls': false,
-        'Manifestations': false,
-        'Faction Terrain': false,
-        'Enhancements': false,
-        'Battle Traits': true,
-        'Battle Formations': false,
-        'Spells Lore': true,
-        'Prayer Lores': true,
-        'Universal Commands': true,
-        'Universal Abilities': true
-    },
     legendaryArmies: ['262eabc2-f3b4-4296-9ef5-632d6cf1aadf', '5425ee6d-56cb-44a3-9f82-78b6864890da'],
     noBreakSpace: '\u00a0',
     listsMax: 4,

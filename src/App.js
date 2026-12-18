@@ -48,7 +48,6 @@ import GameChooseArmy from './dashboard/GameChooseArmy'
 import GameMission from './dashboard/GameMission'
 import GameHistory from './dashboard/GameHistory'
 import Game from './dashboard/Game'
-import ViewRoster from './dashboard/ViewRoster'
 import Developer from './screens/Developer'
 import Tournaments from './tournaments/Tournaments'
 import Spearhead from './spearhead/Spearhead'
@@ -132,7 +131,6 @@ function AppRoutes() {
       <Route path={'gameMission'} element={<GameMission />} />
       <Route path={'gameHistory'} element={<GameHistory />} />
       <Route path={'game'} element={<Game />} />
-      <Route path={'viewRoster'} element={<ViewRoster />} />
       <Route path={'developer'} element={<Developer />} />
       <Route path={'spearhead'} element={<Spearhead />} />
       <Route path={'spearheadCatalog'} element={<SpearheadCatalog />} />
