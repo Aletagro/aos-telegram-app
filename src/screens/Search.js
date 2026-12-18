@@ -1,138 +1,178 @@
+import React, {useMemo, useState} from 'react'
+import {useNavigate} from 'react-router-dom'
+import {escapeRegExp, map, uniq} from 'lodash'
 import {t} from '../utilities/i18n'
-import React, {useState, useReducer} from 'react'
-import useDebounce from '../utilities/useDebounce'
-import {sortByName, getUnitsRowRightText} from '../utilities/utils'
+import {getUnitsRowRightText} from '../utilities/utils'
+import {getSearchIndex, normalize, searchIndex} from '../utilities/searchIndex'
 import {useTab} from '../navigation/TabContext'
-import Constants from '../Constants'
-import Row from '../components/Row'
+import useDebounce from '../utilities/useDebounce'
 import Accordion from '../components/Accordion'
+import Row from '../components/Row'
 import Ability from '../components/Ability'
 import SearchBar from '../components/SearchBar'
+import ToggleRow from '../components/ToggleRow'
+import Styles from './styles/Search.module.css'
 
-import map from 'lodash/map'
-import size from 'lodash/size'
-import find from 'lodash/find'
-import filter from 'lodash/filter'
-import uniqBy from 'lodash/uniqBy'
-import includes from 'lodash/includes'
-import lowerCase from 'lodash/lowerCase'
+const db = require('../utilities/db')
+const historyKey = 'aos.search.history'
+const readHistory = () => {
+    try {
+        return JSON.parse(localStorage.getItem(historyKey)) || []
+    } catch {
+        return []
+    }
+}
 
+const destination = ({category, item, unit, card}) => {
+    switch (category) {
+        case 'Warscrolls': return ['warscroll', {unit: item}]
+        case 'Weapons':
+        case 'Warscroll Abilities': return ['warscroll', {unit, focusId: item.id}]
+        case 'Allegiances': return ['army', {allegiance: item}]
+        case 'Armies of Renown': return ['armyOfRenown', {allegiance: item, isArmyOfRenown: true}]
+        case 'Rules': return ['rules', {rules: [item]}]
+        case 'Battleplans': return ['battleplan', {battleplan: item}]
+        case 'Battle Tactics Cards':
+        case 'Battle Tactics': return ['tactic', {tactic: card || item}]
+        case 'Regiment of Renown': return ['regimentOfRenown', {regiment: item}]
+        default: return null
+    }
+}
 
-const dataBase = require('../utilities/db')
+const keywordProps = {
+    'Battle Formation': ['battle_formation_rule_keyword', 'battleFormationRuleId'],
+    'Lore Abilities': ['lore_ability_keyword', 'loreAbilityId']
+}
+
+function highlight(text, pattern, snippet = false) {
+    if (!pattern) return text
+    if (snippet) {
+        const start = Math.max(0, text.search(pattern) - 36)
+        const end = start + 144
+        text = (start ? '…' : '') + text.slice(start, end) + (end < text.length ? '…' : '')
+    }
+    return text.split(pattern).map((part, i) => i % 2 ? <mark key={i}>{part}</mark> : part)
+}
+
+function Result({entry, pattern, remember}) {
+    const navigate = useNavigate()
+    const [open, setOpen] = useState(false)
+    const {category, title, item, unit, rank, source, keywords, legend, potential} = entry
+    const route = destination(entry)
+    const [abilityKeywordsName, abilityIdName] = keywordProps[category] || ['ability_keyword', 'abilityId']
+    const subtitle = [legend ? 'Legends' : potential ? t('Potential Legends') : '', source, rank === 4 && keywords]
+        .filter(Boolean).join(' · ')
+
+    const select = () => {
+        remember()
+        if (!route) return setOpen(!open)
+        const [path, state] = route
+        navigate('/' + path, {state: {title: unit?.name || entry.card?.title || title, ...state}})
+    }
+
+    return <>
+        <Row
+            title={title}
+            displayTitle={highlight(title, pattern)}
+            subtitle={highlight(subtitle, pattern)}
+            image={unit?.rowImage || item.rowImage}
+            rightText={category === 'Warscrolls' ? getUnitsRowRightText(item) : undefined}
+            extra={rank === 5 ? <p className={Styles.snippet}>{highlight(entry.text, pattern, true)}</p> : null}
+            onClick={select}
+        />
+        {open && <Ability ability={item} {...{abilityKeywordsName, abilityIdName}} />}
+    </>
+}
 
 const Search = () => {
     const {ui: {search}} = useTab()
-    const [value, setValue] = useState(search.value)
-    // eslint-disable-next-line
-    const [_, forceUpdate] = useReducer((x) => x + 1, 0)
+    const [state, setState] = useState(() => ({...search}))
+    const {value, options, category, collapsed, limit} = state
+    const [query, setQuery] = useState(value)
+    const [recent, setRecent] = useState(readHistory)
+    const [filters, setFilters] = useState(false)
 
-    useDebounce(() => {
-        if (value) {
-            const warscrolls = filter(dataBase.data.warscroll, (warscroll) => !warscroll.isSpearhead && includes(lowerCase(warscroll.name), lowerCase(value)))
-            search.Warscrolls = sortByName(warscrolls.splice(0, 20))
-            const ruleTitles = filter(dataBase.data.rule_container, (rule) => includes(lowerCase(rule.title), lowerCase(value)))
-            const inTexts = filter(dataBase.data.rule_container_component, (rule) => rule.contentType === 'text' && includes(lowerCase(rule.textContent), lowerCase(value)))
-            const inTextRule = map(inTexts, rule => find(dataBase.data.rule_container, ['id', rule.ruleContainerId]))
-            const rules = uniqBy(filter(sortByName([...ruleTitles, ...inTextRule], 'title'), ['isHiddenFromSearch', false]), 'id')
-            const onlyСurrentRules = filter(rules, rule => {
-                const ruleSection = find(dataBase.data.rule_section, ['id', rule.ruleSectionId])
-                if (ruleSection) {
-                    return !includes(Constants.hideChaptersIds, ruleSection.publicationId)
-                }
-                return true
-            })
-            search.Rules = onlyСurrentRules.splice(0, 40)
-            const allegiances = filter(dataBase.data.faction_keyword, (faction) => includes(lowerCase(faction.name), lowerCase(value)) && faction.name !== 'Orruk Warclans')
-            search.Allegiances = sortByName(allegiances.splice(0, 20))
-            const battleFormation = filter(dataBase.data.battle_formation_rule, (rule) => includes(lowerCase(rule.name), lowerCase(value)))
-            search['Battle Formation'] = sortByName(battleFormation.splice(0, 20))
-            const abilities = filter(dataBase.data.ability, (ability) => includes(lowerCase(ability.name), lowerCase(value)))
-            search.Abilities = sortByName(abilities.splice(0, 20))
-            const loreAbility = filter(dataBase.data.lore_ability, (ability) => includes(lowerCase(ability.name), lowerCase(value)))
-            search['Lore Abilities'] = sortByName(loreAbility.splice(0, 20))
-            const ror = filter(dataBase.data.ability_group, (ability) => ability.abilityGroupType === 'regimentOfRenown' && includes(lowerCase(ability.name), lowerCase(value)))
-            search['Regiment of Renown'] = sortByName(ror.splice(0, 20))
-        } else {
-            search.Warscrolls = []
-            search.Rules = []
-            search.Allegiances = []
-            search['Battle Formation'] = []
-            search.Abilities = []
-            search['Lore Abilities'] = []
-            search['Regiment of Renown'] = []
+    const update = changes => {
+        Object.assign(search, changes)
+        setState({...search})
+    }
+    useDebounce(() => setQuery(value), [value], 160)
+
+    const groups = useMemo(() => normalize(query) ? searchIndex(getSearchIndex(db.data), query, options) : {}, [query, options])
+    const terms = uniq(normalize(query).split(' ').filter(Boolean)).sort((a, b) => b.length - a.length)
+    const pattern = terms.length ? new RegExp('(' + terms.map(escapeRegExp).join('|') + ')', 'iu') : null
+
+    const saveHistory = items => {
+        setRecent(items)
+        try {
+            localStorage.setItem(historyKey, JSON.stringify(items))
+        } catch {
+            // Storage can be unavailable in a private webview.
         }
-        forceUpdate()
-      }, [value], 300
-    )
-
-    const handleChange = (e) => {
-        search.value = e.target.value
-        setValue(e.target.value)
     }
-
-    const handleChangeExpand = (e) => {
-        const type = e.nativeEvent.target?.innerText
-        search.expand[type] = !search.expand[type]
-        forceUpdate()
+    const remember = () => saveHistory(uniq([query.trim(), ...recent]).slice(0, 8))
+    const selectCategory = (name, limit = 30) => {
+        update({category: name, limit, collapsed: {...collapsed, [name]: false}})
+        window.scrollTo(0, 0)
     }
+    const change = text => update({value: text, category: '', collapsed: {}, limit: 30})
+    const toggle = key => update({options: {...options, [key]: !options[key]}})
+    const active = groups[category] ? category : ''
+    const chip = (key, label) => <button key={key} type='button' aria-pressed={active === key}
+        onClick={() => selectCategory(key)}>{label}</button>
 
-    const renderWarscroll = (unit) => <Row
-        key={unit.id}
-        title={unit.name}
-        rightText={getUnitsRowRightText(unit)}
-        image={unit?.rowImage}
-        navigateTo='warscroll'
-        state={{unit}}
-    />
+    const hasQuery = Boolean(normalize(value))
+    const categories = uniq(['Warscrolls', 'Rules', ...Object.keys(groups)]).filter(name => groups[name])
 
-    const renderRule = (rule, index) => <Row
-        key={index}
-        title={rule.title}
-        subtitle={rule.updateType}
-        navigateTo='rules'
-        state={{rules: [rule]}}
-    />
+    const section = name => {
+        const results = groups[name]
+        const count = active ? limit : 5
+        const showAll = () => {
+            if (active) update({limit: Infinity})
+            else selectCategory(name, Infinity)
+        }
 
-    const renderRoR = (regiment) => <Row
-        key={regiment.id}
-        title={regiment.name}
-        navigateTo='regimentOfRenown'
-        state={{regiment}}
-    />
-
-    const renderAllegiance = (allegiance) => <Row
-        key={allegiance.id}
-        title={allegiance.name}
-        navigateTo='army'
-        state={{allegiance}}
-    />
-
-    const renderAbility = (ability) => <Ability
-        key={ability.id}
-        ability={ability}
-        abilityKeywordsName='ability_keyword'
-        abilityIdName='abilityId'
-    />
-
-    const renderAccordion = (type, renderItem) => <Accordion
-        key={type}
-        title={type}
-        data={search[type]}
-        renderItem={renderItem}
-        expanded={search.expand[type]}
-        onChangeExpand={handleChangeExpand}
-    />
+        return <Accordion
+            key={name}
+            title={t(name) + ' (' + results.length + ')'}
+            expanded={!collapsed[name]}
+            onChangeExpand={() => update({collapsed: {...collapsed, [name]: !collapsed[name]}})}
+            data={results.slice(0, count)}
+            renderItem={entry => <Result key={entry.item.id + query} {...{entry, pattern, remember}} />}
+        >
+            {results.length > count && <button type='button' className={Styles.more} onClick={showAll}>
+                {t('Show all')} ({results.length})
+            </button>}
+        </Accordion>
+    }
 
     return <>
-        <SearchBar onChange={handleChange} defaultValue={value} autoFocus placeholder={t('Start Typing')} />
-        <div id='column' className='Chapter'>
-            {size(search.Warscrolls) ? renderAccordion('Warscrolls', renderWarscroll) : null}
-            {size(search.Rules) ? renderAccordion('Rules', renderRule) : null}
-            {size(search.Allegiances) ? renderAccordion('Allegiances', renderAllegiance) : null}
-            {size(search['Battle Formation']) ? renderAccordion('Battle Formation', renderAbility) : null}
-            {size(search.Abilities) ? renderAccordion('Abilities', renderAbility) : null}
-            {size(search['Lore Abilities']) ? renderAccordion('Lore Abilities', renderAbility) : null}
-            {size(search['Regiment of Renown']) ? renderAccordion('Regiment of Renown', renderRoR) : null}
+        <SearchBar onChange={e => change(e.target.value)} value={value} autoFocus placeholder={t('Start Typing')} />
+        <div className={Styles.page}>
+            {hasQuery && <div className={Styles.chips} key={query}>
+                <button type='button' aria-expanded={filters} aria-pressed={filters || options.hideLegends || options.hidePotential}
+                    onClick={() => setFilters(!filters)}>{t('Filters')}</button>
+                {chip('', t('All'))}
+                {map(categories, name => chip(name, t(name)))}
+            </div>}
+            {hasQuery && filters && <div className={Styles.settings}>
+                <ToggleRow label={t('Hide Legends')} checked={options.hideLegends} onChange={() => toggle('hideLegends')} />
+                <ToggleRow label={t('Hide Potential Legends')} checked={options.hidePotential} onChange={() => toggle('hidePotential')} />
+            </div>}
+            {!hasQuery && recent.length > 0 && <>
+                <div className={Styles.heading}>{t('Recent searches')}
+                    <button type='button' onClick={() => saveHistory([])}>{t('Clear')}</button>
+                </div>
+                {recent.map(text => <div key={text} className={Styles.recent}>
+                    <button type='button' onClick={() => change(text)}>{text}</button>
+                    <button type='button' aria-label={t('Delete') + ' ' + text}
+                        onClick={() => saveHistory(recent.filter(item => item !== text))}>×</button>
+                </div>)}
+            </>}
+            {hasQuery && query === value && (
+                !Object.keys(groups).length ? <p role='status'>{t('No results found')}</p>
+                    : active ? section(active) : map(categories, section)
+            )}
         </div>
     </>
 }

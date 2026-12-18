@@ -31,7 +31,7 @@ export const renderRightText = (data) => {
     </div>
 }
 
-const Row = ({title, subtitle, rightText, image, navigateTo, state, onClick, accent, extra}) => {
+const Row = ({title, displayTitle, subtitle, rightText, image, navigateTo, state, onClick, accent, extra}) => {
     const navigate = useNavigate()
 
     const handleClick = () => {
@@ -46,7 +46,7 @@ const Row = ({title, subtitle, rightText, image, navigateTo, state, onClick, acc
     return <button id={Styles.container} className={accent ? Styles.accent : undefined} onClick={handleClick}>
         {image ?<RowImage src={image} alt={title} /> : null}
         <div id={Styles.titleContainer}>
-            <b id={Styles.title}>{title}</b>
+            <b id={Styles.title}>{displayTitle || title}</b>
             {subtitle ? <p id={Styles.subtitle}>{subtitle}</p> : null}
             {extra ? <div className={Styles.extra}>{extra}</div> : null}
         </div>

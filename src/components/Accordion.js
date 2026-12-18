@@ -9,7 +9,7 @@ import map from 'lodash/map'
 
 import Styles from './styles/Accordion.module.css'
 
-const CustomAccordion = ({expanded, title, subtitle, data, renderItem, onChangeExpand}) => {
+const CustomAccordion = ({expanded, title, subtitle, data, renderItem, onChangeExpand, children}) => {
 
     const handleChangeExpand = useCallback((e) => {
         if (onChangeExpand) {
@@ -27,6 +27,7 @@ const CustomAccordion = ({expanded, title, subtitle, data, renderItem, onChangeE
             </AccordionSummary>
             <AccordionDetails>
                 {map(data, renderItem)}
+                {children}
             </AccordionDetails>
         </Accordion>
     </div>

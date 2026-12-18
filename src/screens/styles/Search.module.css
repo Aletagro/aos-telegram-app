@@ -1,0 +1,38 @@
+.page {
+    padding: 12px 12px 32px;
+    color: #1d1810;
+    overflow-wrap: anywhere;
+}
+.page button { cursor: pointer; }
+.page mark { background: #fae8a7; color: #352702; border-radius: 4px; }
+.chips, .heading, .recent { display: flex; align-items: center; gap: 8px; }
+.chips { overflow-x: auto; scrollbar-width: none; padding-bottom: 12px; }
+.chips button, .more {
+    border: 1px solid #b0953f;
+    border-radius: 24px;
+    padding: 8px 16px;
+    background: white;
+    white-space: nowrap;
+    color: #755712;
+    font: 16px 'Minion Pro Bold';
+}
+.chips button[aria-pressed=true] {
+    background: linear-gradient(135deg, #14100a, #302510);
+    color: #f7de88;
+}
+.settings { border-radius: 16px; border: 1px solid #d8c88a; padding: 0 16px; margin-bottom: 12px; }
+.page .heading, .recent button, .heading button {
+    background: transparent;
+    border: 0;
+    color: inherit;
+    padding: 12px 0;
+    text-align: left;
+}
+.page .heading { width: 100%; font: 20px 'Minion Pro Bold'; margin-top: 4px; opacity: 1; }
+.heading span, .heading button, .recent button:last-child { color: #886a1c; font: 16px 'Minion Pro Regular'; }
+.heading button { margin-left: auto; }
+.recent { border-bottom: 1px solid #efe6c6; }
+.recent button { flex: 1; font: 16px 'Minion Pro Regular'; }
+.recent button:last-child { flex: 0 0 44px; font-size: 20px; text-align: center; }
+.more { width: 100%; }
+.snippet { margin: 4px 0 0; font-size: 14px; line-height: 1.4; }

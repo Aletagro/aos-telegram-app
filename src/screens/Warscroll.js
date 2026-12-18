@@ -1,5 +1,5 @@
 import {t} from '../utilities/i18n'
-import React, {useState} from 'react'
+import React, {useState, useRef, useEffect} from 'react'
 import {useLocation, useNavigate} from 'react-router-dom'
 import Constants from '../Constants'
 import {calc} from '../utilities/appState'
@@ -23,7 +23,13 @@ const dataBase = require('../utilities/db')
 const Warscroll = () => {
     const [modalData, setModalData] = useState({visible: false, title: '', text: ''})
     const navigate = useNavigate()
-    const {unit, allegianceId, loreId} = useLocation().state
+    const {unit, allegianceId, loreId, focusId} = useLocation().state
+    const focus = useRef(null)
+    useEffect(() => {
+        if (!focusId) return
+        const frame = requestAnimationFrame(() => focus.current?.scrollIntoView({block: 'center'}))
+        return () => cancelAnimationFrame(frame)
+    }, [focusId])
     const weapons = filter(dataBase.data.warscroll_weapon, weapon => weapon.warscrollId === unit.id)
     const meleeWeapons = filter(weapons, weapon => weapon.type === 'melee')
     const rangeWeapons = filter(weapons, weapon => weapon.type === 'ranged')
@@ -101,7 +107,7 @@ const Warscroll = () => {
         const weaponAbilities = getWeaponAbilities(weapon.id)
         const titles = ['Rng', 'Atk', 'Hit', 'Wnd', 'Rnd', 'Dmg']
         const values = [weapon.range, weapon.attacks, weapon.hit, weapon.wound, weapon.rend, weapon.damage]
-        return <div key={weapon.id} id={Styles.weaponContainer}>
+        return <div key={weapon.id} ref={weapon.id === focusId ? focus : null} id={Styles.weaponContainer}>
             <div id={Styles.weaponNameContainer}>
                 <p id={Styles.weaponName}>{weapon.name}</p>
             </div>
@@ -121,7 +127,7 @@ const Warscroll = () => {
         const weaponAbilities = getWeaponAbilities(weapon.id)
         const titles = ['Atk', 'Hit', 'Wnd', 'Rnd', 'Dmg']
         const values = [weapon.attacks, weapon.hit, weapon.wound, weapon.rend, weapon.damage]
-        return <div key={weapon.id} id={Styles.weaponContainer}>
+        return <div key={weapon.id} ref={weapon.id === focusId ? focus : null} id={Styles.weaponContainer}>
             <div id={Styles.weaponNameContainer}>
                 <p id={Styles.weaponName}>{weapon.name}</p>
             </div>
@@ -137,7 +143,9 @@ const Warscroll = () => {
         </div>
     }
 
-    const renderAbility = (ability) => <Ability key={ability.id} ability={ability} />
+    const renderAbility = ability => ability.id === focusId
+        ? <div key={ability.id} ref={focus}><Ability ability={ability} /></div>
+        : <Ability key={ability.id} ability={ability} />
 
     const renderRegimentOption = (option) => <p
         onClick={handleClickRegimentOption(option)}

@@ -47,25 +47,13 @@ export const roster = {
     otherEnhancements: []
 }
 
-export const search = {
+export const createSearch = () => ({
     value: '',
-    Warscrolls: [],
-    Rules: [],
-    Allegiances: [],
-    'Battle Formation': [],
-    Abilities: [],
-    'Lore Abilities': [],
-    'Regiment of Renown': [],
-    expand: {
-        Warscrolls: true,
-        Rules: true,
-        Allegiances: true,
-        'Battle Formation': true,
-        Abilities: true,
-        'Lore Abilities': true,
-        'Regiment of Renown': true
-    }
-}
+    options: {hideLegends: false, hidePotential: false},
+    collapsed: {},
+    category: '',
+    limit: 30
+})
 
 export const builderFilters = {
     hidePotentialLegends: false,

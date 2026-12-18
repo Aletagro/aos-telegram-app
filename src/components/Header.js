@@ -38,9 +38,8 @@ const Header = () => {
             navigationState.isBuilder = false
         } else if (pathname === '/search') {
             search.value = ''
-            search.Warscrolls = []
-            search.Rules = []
-            search.Allegiances = []
+            search.category = ''
+            search.collapsed = {}
         } else if (pathname === '/units') {
             forEach(Constants.defaultIsCollapseUnitsTypes, clearCollapseUnitsType)
         } else if (pathname === '/regimentOfRenownList') {
