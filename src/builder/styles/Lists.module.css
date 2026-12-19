@@ -69,3 +69,31 @@
 #modalContainer {
     padding-top: 4px;
 }
+
+.rosterCard {
+    position: relative;
+}
+
+.rosterCard > div > p:first-child {
+    padding-right: 36px;
+}
+
+.companionIcon {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #8a6d1f;
+    cursor: pointer;
+}
+
+.companionIcon:active {
+    background: #b0953f20;
+}

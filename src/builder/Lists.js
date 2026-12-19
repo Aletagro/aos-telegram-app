@@ -167,9 +167,9 @@ const Lists = () => {
     </div>
 
     const renderList = (list) => {
-        return <div key={list.id}>
+        return <div className={Styles.rosterCard} key={list.id}>
             <RosterEasy roster={list} onClick={handleNavigateToRoster}/>
-            <CompanionButton source={list}/>
+            <CompanionButton source={list} iconSize={20} className={Styles.companionIcon}/>
         </div>
     }
 
