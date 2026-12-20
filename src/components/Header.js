@@ -86,13 +86,13 @@ const Header = () => {
                     id={Styles.rightButton}
                     tournament={state?.previewTournament || getTournament(state?.tournamentId)}
                 /> : null
+            case '/collection/models':
             case '/collection':
                 return headerAction?.type === 'collection-share' ? <button id={Styles.rightButton}
-                    aria-label={t('Export & backup')} onClick={headerAction.onClick}>
+                    aria-label={t(headerAction.label || 'Export & backup')} onClick={headerAction.onClick}>
                     <img src={Export} alt=""/>
                 </button> : null
             case '/armyGenerator':
-            case '/collection/models':
             case '/search':
                 return null
             case '/builder':

@@ -58,6 +58,6 @@ export default function Editor({model, rows, close, save: commit}) {
         </div>)}
         {row.owned > row.painted && <Button type="soft" className={styles.paintAll}
             onClick={() => update('painted', row.owned)}>{t('Mark all as painted')}</Button>}
-        <Button onClick={saveChanges}>{t('Save')}</Button>
+        <Button className={styles.save} onClick={saveChanges}>{t('Save')}</Button>
     </>}/>
 }

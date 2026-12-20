@@ -90,9 +90,13 @@ export function armyModels(catalog, factionId) {
 
 export function armyStats(models, counts) {
     const owned = sumBy(models, model => counts[model.key]?.owned || 0)
+    return {owned, points: armyPoints(models, counts)}
+}
+
+export function armyPoints(models, counts) {
     const points = sumBy(models, ({key, unit}) =>
         (counts[key]?.owned || 0) * (unit?.points || 0) / squadSize(unit))
-    return {owned, points: Math.round(points)}
+    return Math.round(points)
 }
 
 export function modelSections(models) {

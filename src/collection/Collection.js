@@ -7,8 +7,9 @@ import Accordion from '../components/Accordion'
 import Button from '../components/Button'
 import ImageCard from '../components/ImageCard'
 import Editor, {Counter, labels} from './Editor'
-import {armyModels, armyStats, modelSections, squadSize} from './catalog'
+import {armyModels, armyPoints, armyStats, modelSections, squadSize} from './catalog'
 import {addSet, changeCount, counters, empty, saveCollection, total} from './storage'
+import CollectionCard from './CollectionCard'
 import Backup from './Backup'
 import useCollection from './useCollection'
 import styles from './Collection.module.css'
@@ -88,21 +89,47 @@ function ModelRow({model, row = empty, change, edit, allegianceId, loreId}) {
     </div>
 }
 
-function Summary({models, counts, open, armyId}) {
+function Progress({label, value, owned, queue, remaining}) {
+    const percent = Math.floor(value * 100 / owned)
+    return <div>
+        <div className={styles.progressLabel}>{label} {percent}%</div>
+        <progress className={styles.progress} max={owned} value={value} aria-label={label}/>
+        {remaining > 0 && <div className={styles.queue}>{queue} ({remaining})</div>}
+    </div>
+}
+
+function overview(models, counts, armyId, catalog) {
     const scoped = armyId ? Object.fromEntries(models.map(({key}) => [key, counts[key]]).filter(([, row]) => row)) : counts
-    const owned = total(scoped, 'owned')
-    const painted = total(scoped, 'painted')
-    return <section className={styles.summary}>
-        <div className={styles.overview}>
-            <div>
-                <strong>≈ {armyStats(models, scoped).points} {t('pts')}</strong>
-                <span>{t('Painted')} · {owned ? Math.round(painted * 100 / owned) : 0}%</span>
-            </div>
-            <progress className={styles.progress} max={owned || 1} value={painted} aria-label={t('Painted')}/>
+    const totals = Object.fromEntries(counters.map(field => [field, total(scoped, field)]))
+    const army = catalog.sections.find(item => item.id === armyId)
+    const range = army ? models.length : 0
+    const collected = range ? Object.values(scoped).filter(row => row.owned > 0).length : 0
+    return {...totals, range, collected, complete: range > 0 && collected === range,
+        title: army?.name || t(armyId ? 'Other' : 'My Collection'), image: army?.selectFactionImage,
+        points: armyPoints(models, scoped)}
+}
+
+function Summary({stats, open, armyId}) {
+    const {owned, assembled, painted, range, collected, complete, points, image} = stats
+    return <section className={styles.summary + (complete ? ' ' + styles.complete : '')}>
+        <div className={styles.overview} style={armyId && image ? {
+            backgroundImage: 'linear-gradient(110deg, #100d07e8, #100d07ad), url("' + image + '")'
+        } : undefined}>
+            <strong>≈ {points} {t('pts')}</strong>
+            {range > 0 && <div className={styles.range}>
+                <div>{t('Model range')} {complete && '✦ '}{collected} / {range}</div>
+                <progress className={styles.progress} max={range} value={collected} aria-label={t('Model range')}/>
+            </div>}
+            {owned > 0 && <div className={styles.progressGrid}>
+                <Progress label={t('Assembled')} value={assembled} owned={owned}
+                    queue={t('To assemble')} remaining={owned - assembled}/>
+                <Progress label={t('Painted')} value={painted} owned={owned}
+                    queue={t('Ready to paint')} remaining={assembled - painted}/>
+            </div>}
         </div>
         <div className={styles.stats}>
             {counters.map(field => <button key={field} onClick={() => open(t(labels[field]), field, armyId)}>
-                <strong>{total(scoped, field)}</strong>{t(labels[field])}
+                <strong>{stats[field]}</strong>{t(labels[field])}
             </button>)}
         </div>
     </section>
@@ -147,7 +174,7 @@ function CollectionScreen({catalog, rows}) {
     const [wishlistKeys] = useState(() => new Set(Object.keys(rows || {}).filter(id => rows[id].wishlist)))
     const [error, setError] = useState(false)
     const [editing, setEditing] = useState(null)
-    const [backup, setBackup] = useState(false)
+    const [dialog, setDialog] = useState(null)
     const [collapsed, setCollapsed] = useState(ui.collectionCollapsed?.[key] || {})
     const toggle = (id, open) => {
         const next = {...collapsed, [id]: open}
@@ -156,8 +183,9 @@ function CollectionScreen({catalog, rows}) {
     }
     const mode = state?.mode
     useLayoutEffect(() => {
-        if (mode || !setHeaderAction) return
-        setHeaderAction({type: 'collection-share', onClick: () => setBackup(true)})
+        if ((mode && mode !== 'mine') || !setHeaderAction) return
+        setHeaderAction({type: 'collection-share', label: mode ? 'Collection card' : 'Export & backup',
+            onClick: () => setDialog(mode ? 'card' : 'backup')})
         return () => setHeaderAction(null)
     }, [mode, setHeaderAction])
     const open = (title, mode, id) => navigate('/collection/models', {state: {title, mode, id}})
@@ -166,20 +194,19 @@ function CollectionScreen({catalog, rows}) {
             saveCollection(next)
             setError(false)
             setEditing(null)
-            setBackup(false)
+            setDialog(null)
         } catch {
             setEditing(null)
-            setBackup(false)
+            setDialog(null)
             setError(true)
         }
     }
     const warning = <p role="alert" className={styles.error}>{t('Collection storage unavailable')}</p>
-    if (!rows && !backup) return <div className="Chapter">{warning}
-        <Button onClick={() => setBackup(true)}>{t('Restore backup')}</Button>
+    if (!rows && dialog !== 'backup') return <div className="Chapter">{warning}
+        <Button onClick={() => setDialog('backup')}>{t('Restore backup')}</Button>
     </div>
 
     const counts = rows || {}
-    const owned = total(counts, 'owned')
     const group = mode === 'regiment' && catalog.groups.find(item => item.id === state.id)
     const home = !mode
     const browsing = mode === 'catalog'
@@ -194,6 +221,7 @@ function CollectionScreen({catalog, rows}) {
         models = Object.entries(counts).map(([key, row]) => catalog.byName[key] || {...row, key})
         if (armyId === 'other') models = models.filter(model => !catalog.sections.some(army => model.armies?.includes(army.id)))
     }
+    const stats = home || mine ? overview(models, counts, armyId, catalog) : null
     const field = mine ? 'owned' : mode
     const results = counters.includes(field) ? models.filter(model =>
         counts[model.key]?.[field] || (field === 'wishlist' && counts[model.key]?.owned && wishlistKeys.has(model.key))
@@ -227,14 +255,13 @@ function CollectionScreen({catalog, rows}) {
     }
 
     return <div id="column" className="Chapter">
-        {(home || mine) && <Summary models={models} counts={counts} open={open} armyId={armyId}/>}
-        {home && <>
-            {!owned && <p className={styles.empty}>{t('Your collection is empty')}</p>}
-            <Button className={styles.add} onClick={() => open(t('Add miniatures'), 'catalog')}>
-                {t('Add miniatures')}
-            </Button>
-        </>}
-        {((home && owned > 0) || (mine && allegianceId)) && <Button className={styles.add} type="secondary"
+        {(home || mine) && <Summary stats={stats} open={open} armyId={armyId}/>}
+        {home && !stats.owned && <p className={styles.empty}>{t('Your collection is empty')}</p>}
+        {(home || (mine && allegianceId && !stats.complete)) && <Button className={styles.add}
+            onClick={() => home ? open(t('Add miniatures'), 'catalog') : open(stats.title, 'army', allegianceId)}>
+            {t('Add miniatures')}
+        </Button>}
+        {((home && stats.owned > 0) || (mine && allegianceId)) && <Button className={styles.add} type="secondary"
             onClick={() => navigate('/armyGenerator', {state: {title: 'Army Generator', collection: true, factionId: allegianceId}})}>
             {t('Generate army list')}
         </Button>}
@@ -261,6 +288,8 @@ function CollectionScreen({catalog, rows}) {
             {renderSections()}
         </>}
         {editing && <Editor model={editing} rows={counts} close={() => setEditing(null)} save={commit}/>}
-        {backup && <Backup rows={rows} catalog={catalog} close={() => setBackup(false)} restore={commit}/>}
+        {dialog === 'card' && stats && <CollectionCard stats={stats} close={() => setDialog(null)}/>}
+        {dialog === 'backup' && <Backup rows={rows} catalog={catalog} restore={commit}
+            showCard={stats?.owned ? () => setDialog('card') : null} close={() => setDialog(null)}/>}
     </div>
 }

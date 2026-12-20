@@ -1,6 +1,6 @@
 import React, {useRef, useState} from 'react'
 import {sortBy} from 'lodash'
-import {canShareFile, shareFile, saveFile} from '../utilities/shareFile'
+import {canShareFile, shareOrSave, saveFile} from '../utilities/shareFile'
 import {t} from '../utilities/i18n'
 import Modal from '../components/Modal'
 import Button from '../components/Button'
@@ -22,12 +22,7 @@ export function spreadsheet(rows, catalog) {
     return '\uFEFF' + ['Army,Model,Owned,Assembled,Painted,Wishlist', ...lines].join('\r\n')
 }
 
-async function shareOrSave(file) {
-    const result = await shareFile(file)
-    if (!['shared', 'cancelled'].includes(result)) saveFile(file, file.name)
-}
-
-export default function Backup({rows, catalog, close, restore}) {
+export default function Backup({rows, catalog, close, restore, showCard}) {
     const csv = React.useMemo(() => rows && new File([spreadsheet(rows, catalog)], 'AoS-Collection.csv', {type: 'text/csv'}), [rows, catalog])
     const fileRef = useRef(null)
     const [pending, setPending] = useState(null)
@@ -46,6 +41,7 @@ export default function Backup({rows, catalog, close, restore}) {
     }
     return <Modal visible title={t('Export & backup')} onClose={close} Content={() =>
         <div className={styles.backup}>
+            {showCard && <Button onClick={showCard}>{t('Collection card')}</Button>}
             {csv && <>
                 <h4>CSV (Excel)</h4>
                 <div className={styles.actions}>

@@ -1,4 +1,5 @@
 .summary {
+    --progress-gold: #f0d98a;
     overflow: hidden;
     border: 1.5px solid #c9b36a;
     border-radius: 16px;
@@ -12,13 +13,16 @@
     font: 14px/20px 'Minion Pro Regular';
 }
 
-.overview div {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
+.progressGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 10px;
+    overflow-wrap: anywhere;
 }
+
+.progressLabel { color: #fff7dd; }
+.queue { margin-top: 6px; }
 
 .overview strong {
     color: #f0d98a;
@@ -65,8 +69,8 @@
 }
 
 .progress::-webkit-progress-bar { background: transparent; }
-.progress::-webkit-progress-value { background: #f0d98a; }
-.progress::-moz-progress-bar { background: #f0d98a; }
+.progress::-webkit-progress-value { background: var(--progress-gold); }
+.progress::-moz-progress-bar { background: var(--progress-gold); }
 
 .row, .model {
     display: flex;
@@ -207,8 +211,8 @@
     .edit { width: 32px; }
 }
 
-.paintAll {
-    margin: 12px 0;
+.paintAll, .save {
+    margin-top: 12px;
 }
 
 .motivation {
@@ -272,3 +276,21 @@
 .missingRow:active { background: #faf7ee; }
 .addMissing { width: 100%; margin: 12px 0; }
 .check > p { text-align: center; margin: 12px 0; }
+
+.overview {
+    background-size: cover;
+    background-position: center;
+    text-shadow: 0 1px 3px #100d07;
+}
+.range { margin-top: 8px; color: #fff7dd; }
+.complete {
+    border: 3px solid #b0953f;
+}
+.complete .range { color: #ffe08b; }
+.preview {
+    display: block;
+    width: 100%;
+    max-height: 53vh;
+    object-fit: contain;
+    margin-bottom: 14px;
+}

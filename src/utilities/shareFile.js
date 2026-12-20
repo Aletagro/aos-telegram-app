@@ -36,3 +36,7 @@ export const saveFile = (blob, fileName) => {
     setTimeout(() => URL.revokeObjectURL(url), 30000)
 }
 
+export async function shareOrSave(file) {
+    const result = await shareFile(file)
+    if (!['shared', 'cancelled'].includes(result)) saveFile(file, file.name)
+}
