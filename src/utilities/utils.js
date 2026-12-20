@@ -779,35 +779,39 @@ export const getRegimentOption = (option, unit) => {
     return {}
 }
 
-export const cleanBuilder = () => {
-    roster.id = undefined
-    roster.allegiance = ''
-    roster.allegianceId = ''
-    roster.auxiliaryUnits = []
-    roster.battleFormation = ''
-    roster.factionTerrain = ''
-    roster.generalRegimentIndex = null
-    roster.grandAlliance = ''
-    roster.manifestationLore = ''
-    roster.manifestationsList = []
-    roster.points = {all: 0}
-    roster.pointsLimit = 2000
-    roster.prayersLore = ''
-    roster.regimentOfRenown = null
-    roster.regiments = [{units: [], heroId: '', points: 0}]
-    roster.regimentsOfRenownUnits = []
-    roster.requiredGeneral = null
-    roster.requiredUnitsIds = []
-    roster.spellsLore = ''
-    roster.tactics = []
-    roster.greatPlanStages = []
-    roster.isPublic = true
-    roster.note = ''
-    roster.name = ''
-    roster.withoutBattleFormation = false
-    roster.otherEnhancements = []
-    roster.noteText = ''
+export const resetRoster = target => {
+    target.id = undefined
+    target.allegiance = ''
+    target.allegianceId = ''
+    target.auxiliaryUnits = []
+    target.battleFormation = ''
+    target.factionTerrain = ''
+    target.omitDefaultTerrain = false
+    target.requiredUnitsLimit = undefined
+    target.generalRegimentIndex = null
+    target.grandAlliance = ''
+    target.manifestationLore = ''
+    target.manifestationsList = []
+    target.points = {all: 0}
+    target.pointsLimit = 2000
+    target.prayersLore = ''
+    target.regimentOfRenown = null
+    target.regiments = [{units: [], heroId: '', points: 0}]
+    target.regimentsOfRenownUnits = []
+    target.requiredGeneral = null
+    target.requiredUnitsIds = []
+    target.spellsLore = ''
+    target.tactics = []
+    target.greatPlanStages = []
+    target.isPublic = true
+    target.note = ''
+    target.name = ''
+    target.withoutBattleFormation = false
+    target.otherEnhancements = []
+    target.noteText = ''
 }
+
+export const cleanBuilder = () => resetRoster(roster)
 
 export const getStringAfterDash = (text) => {
     const match = text.match(/ - (.+)/)
@@ -818,7 +822,7 @@ export const getStringAfterDash = (text) => {
 export const findTacticRules = name => find(dataBase.data.rule_container, container =>
     includes(container.title, 'Battle Tactics Card') && getStringAfterDash(container.title) === name)
 
-export const setRosterGrandAlliance = (allegiance) => {
+export const setRosterGrandAlliance = (allegiance, target = roster) => {
     let grandAlliance = 'Order'
     if (includes([...Constants.chaosFaction, ...Constants.chaosAoRs], allegiance)) {
         grandAlliance = 'Chaos'
@@ -827,7 +831,7 @@ export const setRosterGrandAlliance = (allegiance) => {
     } else if (includes([...Constants.destructionFaction, ...Constants.destructionAoRs], allegiance)) {
         grandAlliance = 'Destruction'
     }
-    roster.grandAlliance = grandAlliance
+    target.grandAlliance = grandAlliance
 }
 
 export const cleanObject = (object) => {  

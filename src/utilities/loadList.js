@@ -89,6 +89,7 @@ export const prepareListForBuilder = (list, asCopy = false) => {
     result.auxiliaryUnits = list.auxiliary_units ? getUnits(JSON.parse(list.auxiliary_units)) : []
     result.battleFormation = list.battle_formation
     result.factionTerrain = list.faction_terrain
+    result.omitDefaultTerrain = JSON.parse(list.note || '{}').omitDefaultTerrain || false
     result.generalRegimentIndex = list.general_regiment_index
     result.grandAlliance = list.grand_alliance
     result.manifestationLore = list.manifestation_lore

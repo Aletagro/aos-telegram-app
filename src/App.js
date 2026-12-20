@@ -32,6 +32,7 @@ import Lists from './builder/Lists'
 import UserLists from './builder/UserLists'
 import ChooseGrandAlliance from './builder/ChooseGrandAlliance'
 import ChooseFaction from './builder/ChooseFaction'
+import ArmyGenerator from './builder/ArmyGenerator'
 import Builder from './builder/Builder'
 import AddUnit from './builder/AddUnit'
 import ChooseEnhancement from './builder/ChooseEnhancement'
@@ -95,6 +96,7 @@ function AppRoutes() {
       <Route path={'warscroll'} element={<Warscroll />} />
       <Route path={'calculator'} element={<Calculator />} />
       <Route path={'armyInfo'} element={<ArmyInfo />} />
+      <Route path="armyGenerator" element={<ArmyGenerator />} />
       <Route path={'builder'} element={<Builder />} />
       <Route path={'addUnit'} element={<AddUnit />} />
       <Route path={'regimentOfRenown'} element={<RegimentOfRenown />} />

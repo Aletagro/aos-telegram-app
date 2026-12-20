@@ -74,10 +74,12 @@
     justify-content: space-between;
 }
 
-.local {
-    color: #796326;
-    font-size: 14px;
+.actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(128px, 100%), 1fr));
+    gap: 8px;
 }
+.actions button { min-width: 0; overflow-wrap: anywhere; }
 
 .model, .counter button {
     background: transparent;

@@ -128,6 +128,8 @@ const UserLists = () => {
 
     return  <div id='column' className='Chapter'>
         <Button className={Styles.newRosterButton} onClick={handleAddNewRoster}>{t('New List')}</Button>
+        <Button className={Styles.newRosterButton} type="secondary"
+            onClick={() => navigate('/chooseGrandAlliance', {state: {title: 'Army Generator', generator: true}})}>{t('Army Generator')}</Button>
         <Button className={Styles.newRosterButton} type='secondary' onClick={handlePasteList}>{t('Paste List')}</Button>
         {renderLimitNote()}
         <div id={Styles.buttonContainer}>

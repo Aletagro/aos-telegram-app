@@ -14,7 +14,7 @@ import Styles from './styles/ChooseFaction.module.css'
 const dataBase = require('../utilities/db')
 
 const ChooseFaction = () => {
-    const {grandAlliance} = useLocation().state
+    const {grandAlliance, generator} = useLocation().state
     let allegiances = dataBase.data.faction_keyword.filter((faction) => faction.parentFactionKeywordId === grandAlliance.id)
     const armiesOfRenown = map(allegiances, ({id}) => dataBase.data.faction_keyword.filter(({parentFactionKeywordId, armyOfRenown}) => parentFactionKeywordId === id && armyOfRenown))?.filter(array => array.length > 0)
     // нужно чтобы орков разделить на отдельные книги
@@ -42,9 +42,9 @@ const ChooseFaction = () => {
             title={allegiance.name}
             image={allegiance.selectFactionImage || null}
             badge={isLegendaryArmies ? t('Legend') : undefined}
-            navigateTo='builder'
-            state={{allegiance}}
-            onClick={handleClick}
+            navigateTo={generator ? 'armyGenerator' : 'builder'}
+            state={generator ? {title: 'Army Generator', factionId: allegiance.id} : {allegiance}}
+            onClick={generator ? undefined : handleClick}
         />
     }
 

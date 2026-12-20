@@ -91,6 +91,7 @@ const Header = () => {
                     aria-label={t('Export & backup')} onClick={headerAction.onClick}>
                     <img src={Export} alt=""/>
                 </button> : null
+            case '/armyGenerator':
             case '/collection/models':
             case '/search':
                 return null

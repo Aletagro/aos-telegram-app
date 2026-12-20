@@ -234,6 +234,10 @@ function CollectionScreen({catalog, rows}) {
                 {t('Add miniatures')}
             </Button>
         </>}
+        {((home && owned > 0) || (mine && allegianceId)) && <Button className={styles.add} type="secondary"
+            onClick={() => navigate('/armyGenerator', {state: {title: 'Army Generator', collection: true, factionId: allegianceId}})}>
+            {t('Generate army list')}
+        </Button>}
         {error && <div className={styles.warning}>{warning}</div>}
         {browsing ? <>
             <div className={styles.links}>

@@ -16,7 +16,10 @@ const SelectField = ({label, options, value, onChange, disabled = false, onInfo,
             onChange={(_, selected) => {if (selected !== null) onChange(selected)}} disabled={disabled}
             placeholder='Select option'
             sx={{...fieldSx, '--Select-minHeight': '52px', '--Select-radius': '16px', '--Select-paddingInline': '16px', '--Select-focusedHighlight': '#b0953f', minWidth: 0, width: '100%', boxSizing: 'border-box', '& .MuiSelect-indicator': {color: '#b0953f'}}}
-            slotProps={{listbox: {sx: {...listboxSx, zIndex: 10001, maxHeight: 'min(50vh, 320px)', overflowY: 'auto'}}, indicator: {sx: {color: '#b0953f', '--Icon-color': '#b0953f'}}}}>
+            slotProps={{listbox: {
+                popperOptions: {strategy: 'fixed'},
+                modifiers: [{name: 'computeStyles', options: {gpuAcceleration: false}}],
+                sx: {...listboxSx, zIndex: 10001, boxSizing: 'border-box', maxWidth: 'calc(100vw - 16px)', overflowWrap: 'anywhere', maxHeight: 'min(50vh, 320px)', overflowY: 'auto'}}, indicator: {sx: {color: '#b0953f', '--Icon-color': '#b0953f'}}}}>
             {options.map(option => <Option key={option.value} value={option.value}>{option.label}</Option>)}
         </Select>
         </div>

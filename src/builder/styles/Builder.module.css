@@ -30,3 +30,12 @@
 .regimentWrap > * {
     margin-bottom: 0 !important;
 }
+
+button.complete {
+    width: 100%;
+    min-height: 52px;
+    border-radius: 16px;
+    margin-bottom: 12px;
+    padding: 12px 16px;
+    color: #796326;
+}

@@ -36,7 +36,7 @@ test('partial units, progress and wishlist survive an ID change or a missing mod
     expect(after[warriors.key].id).toBe(updated.id)
     expect(total(after, 'owned')).toBe(7)
     expect(parseCollection(backup, {byId: {}, byName: {}})).toEqual(rows)
-    expect(spreadsheet(rows)).toContain('"Saurus Warriors",7,4,4,3')
+    expect(spreadsheet(rows, catalog)).toContain('"Seraphon","Saurus Warriors",7,4,4,3')
     expect(() => parseCollection('{"version":2}', catalog)).toThrow()
     const reduced = changeCount(rows, warriors, 'owned', 2)
     expect(reduced[warriors.key]).toMatchObject({owned: 2, assembled: 2, painted: 2, wishlist: 3})
@@ -185,4 +185,13 @@ test('collection omits the default squad size from the model subtitle', () => {
     open()
     fireEvent.click(screen.getByText('Sons of Behemat'))
     expect(screen.getByText(model.unit.points + ' pts · Painted 0/7')).toBeTruthy()
+})
+
+test('CSV groups by army without counting shared miniatures twice', () => {
+    const sections = [{id: 1, name: 'Order'}, {id: 2, name: 'Death'}]
+    const byName = {a: {armies: [1]}, b: {armies: [2]}, c: {armies: [1, 2]}}
+    const rows = {a: {name: 'A'}, b: {name: 'B'}, c: {name: 'C'}, d: {name: 'D'}}
+    expect(spreadsheet(rows, {sections, byName}).split('\r\n').slice(1)).toEqual([
+        '"Death","B",,,,', '"Order","A",,,,', '"Order / Death","C",,,,', '"Other","D",,,,'
+    ])
 })

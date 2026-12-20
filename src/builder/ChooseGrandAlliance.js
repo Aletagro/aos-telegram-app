@@ -1,5 +1,6 @@
 import {t} from '../utilities/i18n'
 import React from 'react';
+import {useLocation} from 'react-router-dom'
 import Constants from '../Constants'
 import {roster} from '../utilities/appState'
 import BuilderRow from './BuilderRow'
@@ -8,6 +9,7 @@ import Styles from './styles/ChooseGrandAlliance.module.css'
 
 const ChooseGrandAlliance = () => {
 
+    const generator = useLocation().state?.generator
     const handleClick = ({grandAlliance}) => {
         roster.grandAlliance = grandAlliance.name
     }
@@ -18,8 +20,8 @@ const ChooseGrandAlliance = () => {
         image={grandAlliance.image}
         size='lg'
         navigateTo='chooseFaction'
-        state={{grandAlliance}}
-        onClick={handleClick}
+        state={{grandAlliance, generator}}
+        onClick={generator ? undefined : handleClick}
     />
 
     return  <div id='column' className='Chapter'>

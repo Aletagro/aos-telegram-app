@@ -27,3 +27,17 @@
   margin-top: 8px;
   color: #8c2a1d;
 }
+
+#container .existing, #container .existing p, #container .existing b {
+  color: #726b5e;
+}
+.added {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: #f7edcc;
+  color: #74540d;
+  font: 13px/17px 'Minion Pro Bold';
+  vertical-align: middle;
+}

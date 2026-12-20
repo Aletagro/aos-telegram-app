@@ -98,7 +98,13 @@ const useSaveList = () => {
             tactics: JSON.stringify(map(roster.tactics, 'name')),
             user_id: main.user?.id,
             is_public: isListPublic,
-            note: roster.id && roster.note ? JSON.stringify({...JSON.parse(roster.note), noteText: roster.noteText, greatPlanStages: roster.greatPlanStages || [], wounds, drops}) : JSON.stringify({...roster.note, noteText: roster.noteText, greatPlanStages: roster.greatPlanStages || [], wounds, drops}),
+            note: JSON.stringify({
+                ...(typeof roster.note === 'string' && roster.note ? JSON.parse(roster.note) : roster.note),
+                noteText: roster.noteText,
+                omitDefaultTerrain: roster.omitDefaultTerrain,
+                greatPlanStages: roster.greatPlanStages || [],
+                wounds, drops
+            }),
         }
         try {
             if (roster.id && !saveAsNew) {

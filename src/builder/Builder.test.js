@@ -19,3 +19,16 @@ test('Beasts of Chaos automatically include Herdstone at no points cost', () => 
     expect(screen.getByText('Herdstone')).toBeTruthy()
     expect(roster.points.all).toBe(points)
 })
+
+test('completion is hidden when no points remain', () => {
+    const points = roster.points.all
+    roster.points.all = roster.pointsLimit
+    try {
+        render(<MemoryRouter initialEntries={[{pathname: '/builder', state: {alliganceId: roster.allegianceId}}]}>
+            <Builder/>
+        </MemoryRouter>)
+        expect(screen.queryByText('Complete my army')).toBeNull()
+    } finally {
+        roster.points.all = points
+    }
+})
