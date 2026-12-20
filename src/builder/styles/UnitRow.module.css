@@ -166,3 +166,10 @@
 .statsFooter:empty {
   display: none;
 }
+
+.ready, .partial, .usedUp {
+  font: 14px/16px 'Minion Pro Regular';
+}
+.ready { color: #537235; }
+.partial { color: #a15108; }
+.usedUp { color: #686560; }

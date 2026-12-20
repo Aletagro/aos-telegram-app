@@ -1,3 +1,4 @@
+import CollectionCheck from '../collection/CollectionCheck'
 import {t} from '../utilities/i18n'
 import React, {useCallback, useReducer, useState, useEffect, useRef} from 'react'
 import {useLocation, useNavigate} from 'react-router-dom'
@@ -441,6 +442,7 @@ const Builder = () => {
         </SummaryCard>
         </div>
         <ListStatus errors={errors} warnings={warnings} expanded={showIssues} onToggle={handleToggleIssues} statusRef={statusRef} getAction={getIssueAction} />
+        <CollectionCheck roster={roster}/>
         <Facts>
             {battleFormations.length
                 ? <Fact

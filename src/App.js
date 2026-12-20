@@ -42,6 +42,7 @@ import Export from './builder/Export'
 import RosterInfo from './builder/RosterInfo'
 import PasteList from './builder/PasteList'
 import Calculator from './calculator/Calculator'
+import Collection from './collection/Collection'
 import Dashboard from './dashboard/Dashboard'
 import GameSetup from './dashboard/GameSetup'
 import GameChooseArmy from './dashboard/GameChooseArmy'
@@ -125,6 +126,8 @@ function AppRoutes() {
       <Route path={'keywords'} element={<Keywords />} />
       <Route path={'rosterInfo'} element={<RosterInfo />} />
       <Route path={'pasteList'} element={<PasteList />} />
+      <Route path="collection" element={<Collection />} />
+      <Route path="collection/models" element={<Collection />} />
       <Route path={'dashboard'} element={<Dashboard />} />
       <Route path={'gameSetup'} element={<GameSetup />} />
       <Route path={'gameChooseArmy'} element={<GameChooseArmy />} />

@@ -77,3 +77,10 @@
   border-right: 2px solid #f0d98a;
   transform: rotate(45deg);
 }
+
+.subtitle {
+  display: block;
+  margin-top: 4px;
+  color: #fff;
+  font: 15px/20px 'Minion Pro Regular';
+}

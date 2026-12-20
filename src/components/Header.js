@@ -23,7 +23,13 @@ const Header = () => {
     const navigate = useNavigate()
     const {root, tab, headerAction, ui: {search, isCollapseUnitsTypes, isCollapseRegimentAlliances}} = useTab()
     const {pathname, state} = useLocation()
-    const rootTitle = tab === 'builder' ? 'Builder' : tab === 'dashboard' ? 'Dashboard' : tab === 'tournaments' ? 'Tournaments' : 'Age of Sigmar'
+    const rootTitle = {
+        main: 'Age of Sigmar',
+        builder: 'Builder',
+        dashboard: 'Dashboard',
+        collection: 'My Collection',
+        tournaments: 'Tournaments'
+    }[tab]
     const title = pathname.startsWith('/tournaments/create') ? 'Create Tournament' : state?.title || (pathname === root ? rootTitle : 'Age of Sigmar')
 
     const clearCollapseUnitsType = (_, key) => {
@@ -80,6 +86,12 @@ const Header = () => {
                     id={Styles.rightButton}
                     tournament={state?.previewTournament || getTournament(state?.tournamentId)}
                 /> : null
+            case '/collection':
+                return headerAction?.type === 'collection-share' ? <button id={Styles.rightButton}
+                    aria-label={t('Export & backup')} onClick={headerAction.onClick}>
+                    <img src={Export} alt=""/>
+                </button> : null
+            case '/collection/models':
             case '/search':
                 return null
             case '/builder':

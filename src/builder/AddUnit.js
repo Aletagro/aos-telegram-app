@@ -12,7 +12,8 @@ import reject from 'lodash/reject'
 import find from 'lodash/find'
 import filter from 'lodash/filter'
 import uniqBy from 'lodash/uniqBy'
-import forEach from 'lodash/forEach'
+import useCollection from '../collection/useCollection'
+import {availability, requirements, rosterNeeds} from '../collection/inventory'
 import includes from 'lodash/includes'
 
 import Styles from './styles/AddUnit.module.css'
@@ -22,6 +23,8 @@ const dataBase = require('../utilities/db')
 const AddUnit = () => {
     window.scrollTo(0, 0)
     const navigate = useNavigate()
+    const {catalog, rows} = useCollection()
+    const [collectionOnly, setCollectionOnly] = useState(builderFilters.collectionOnly)
     const [hidePotentialLegends, setHidePotentialLegends] = useState(builderFilters.hidePotentialLegends)
     const [showLegends, setShowLegends] = useState(builderFilters.showLegends)
     const {alliganceId, heroId, regimentId, isAuxiliary, isRegimentsOfRenown} = useLocation().state
@@ -195,39 +198,66 @@ const AddUnit = () => {
         sortByName(units)
     }
 
+    // Use the same bundle for the availability preview and the actual addition.
+    const unitsToAdd = unit => {
+        if (isRegimentsOfRenown) {
+            return dataBase.data.ability_group_regiment_of_renown_linked_warscroll
+                .filter(link => link.abilityGroupId === unit.id)
+                .flatMap(link => Array(link.maxCount ?? 1).fill(find(dataBase.data.warscroll, ['id', link.warscrollId])))
+        }
+        if (isAuxiliary) return [unit]
+        const additions = [unit]
+        if (!heroId) {
+            additions.push(...dataBase.data.warscroll.filter(scroll => scroll.requiredPrimaryHeroWarscrollId === unit.id &&
+                !scroll.isSpearhead && (showLegends || !scroll.isLegends)))
+        }
+        if (unit.id === '4367a305-83ac-415e-b2b3-d26b86050468') {
+            additions.push(find(dataBase.data.warscroll, ['id', '50e64cc9-99c4-4380-b9ef-60a948f9fae9']),
+                find(dataBase.data.warscroll, ['id', '5aa56cc8-cac2-4a90-8d11-6cb759a07fd8']))
+        }
+        return additions
+    }
+
+    const hasArmy = rows && catalog.models.some(model => rows[model.key]?.owned && model.armies.includes(alliganceId))
+    const filterByCollection = hasArmy && collectionOnly
+    const used = filterByCollection && rosterNeeds(catalog, roster)
+    const stock = new Map()
+    const collectionUnits = candidates => {
+        if (!filterByCollection) return candidates
+        const ready = []
+        const partial = []
+        const usedUp = []
+        for (const unit of candidates) {
+            const status = availability(requirements(catalog, unitsToAdd(unit)), rows, used)
+            // A companion alone does not mean the player owns its hero.
+            if (!isRegimentsOfRenown && !rows[catalog.byId[unit.id]?.key]?.owned) continue
+            if (!status.owned) continue
+            stock.set(unit.id, status)
+            if (!status.remaining) usedUp.push(unit)
+            else if (status.missing.length) partial.push(unit)
+            else ready.push(unit)
+        }
+        return [...ready, ...partial, ...usedUp]
+    }
+    units = heroId || isAuxiliary
+        ? units.map(group => ({...group, units: collectionUnits(group.units)})).filter(group => group.units.length)
+        : collectionUnits(units)
+
     const handleClick = (unit) => {
         navigate(-1)
+        const additions = unitsToAdd(unit)
         if (isRegimentsOfRenown) {
             roster.regimentOfRenown = unit
-            const regimentsOfRenownWarscrollsIds = filter(dataBase.data.ability_group_regiment_of_renown_linked_warscroll, ['abilityGroupId', unit.id])
-            const regimentsOfRenownUnits = []
-            forEach(regimentsOfRenownWarscrollsIds, item => {
-                const warscroll = find(dataBase.data.warscroll, ['id', item.warscrollId])
-                for (let i = item.maxCount; i > 0; i--) {
-                    regimentsOfRenownUnits.push(warscroll)
-                }
-            })
-            roster.regimentsOfRenownUnits = regimentsOfRenownUnits
+            roster.regimentsOfRenownUnits = additions
         } else if (isAuxiliary) {
             roster.auxiliaryUnits.push(unit)
         } else {
-            let newRegiment = {...roster.regiments[regimentId]}
-            newRegiment.units = [...roster.regiments[regimentId]?.units, unit]
-            newRegiment.points = newRegiment.points + unit.points
-            if (!heroId) {
-                newRegiment.heroId = unit.id
-                // Проверка есть ли у героя привязанные к нему юниты
-                const requiredHeroUnits = dataBase.data.warscroll.filter(scroll => scroll.requiredPrimaryHeroWarscrollId === unit.id && !scroll.isSpearhead && (showLegends ?  true : !scroll.isLegends))
-                if (requiredHeroUnits?.length > 0) {
-                    newRegiment.units = [...newRegiment.units, ...requiredHeroUnits]
-                }
-            }
-            roster.regiments[regimentId] = newRegiment
-            // Для городских Корпс картов добавляем сразу все юниты
-            if (unit.id === '4367a305-83ac-415e-b2b3-d26b86050468') {
-                const corpsCartAux = find(dataBase.data.warscroll, ['id', '50e64cc9-99c4-4380-b9ef-60a948f9fae9'])
-                const corpsCartWisp = find(dataBase.data.warscroll, ['id', '5aa56cc8-cac2-4a90-8d11-6cb759a07fd8'])
-                newRegiment.units = [...newRegiment.units, corpsCartAux, corpsCartWisp]
+            const regiment = roster.regiments[regimentId]
+            roster.regiments[regimentId] = {
+                ...regiment,
+                units: [...regiment.units, ...additions],
+                points: regiment.points + unit.points,
+                heroId: heroId ? regiment.heroId : unit.id
             }
         }
         roster.points.all += unit.points || unit.regimentOfRenownPointsCost || 0
@@ -243,9 +273,10 @@ const AddUnit = () => {
         builderFilters.showLegends = !showLegends
     }
 
-    const renderRow = (unit) => <UnitRow key={unit?.id} unit={unit} onClick={handleClick} isAddUnit withoutMargin isRegimentsOfRenown={isRegimentsOfRenown}/>
+    const renderRow = (unit) => <UnitRow key={unit?.id} unit={unit} stock={stock.get(unit.id)} onClick={handleClick} isAddUnit withoutMargin isRegimentsOfRenown={isRegimentsOfRenown}/>
 
     const renderUnitsType = (type) => <Accordion
+        key={type.title}
         title={type.title}
         data={type.units}
         renderItem={renderRow}
@@ -253,12 +284,18 @@ const AddUnit = () => {
 
     return <div id='column' className='Chapter'>
         <div className={Styles.filters}>
+            {hasArmy && <ToggleRow label={t('Only from my collection')} checked={collectionOnly} onChange={() => {
+                builderFilters.collectionOnly = !collectionOnly
+                setCollectionOnly(!collectionOnly)
+            }}/>}
             {hasPotentialLegends
                 ? <ToggleRow label={t('Hide Potential Legends')} checked={hidePotentialLegends} onChange={handleChangeHidePotentialLegends} />
                 : null
             }
             <ToggleRow label={t('Show Legends')} checked={showLegends} onChange={handleChangeShowLegends} />
         </div>
+        {!rows && <p role="alert">{t('Collection storage unavailable')}</p>}
+        {!units.length && <p>{t('No results found')}</p>}
         {heroId || isAuxiliary
             ? units.map(renderUnitsType)
             : units.map(renderRow)

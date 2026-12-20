@@ -24,8 +24,17 @@ import Styles from './styles/UnitRow.module.css'
 
 const dataBase = require('../utilities/db')
 
+const CollectionStock = ({stock}) => {
+    const style = !stock.remaining ? Styles.usedUp : stock.missing.length ? Styles.partial : Styles.ready
+    return <span className={style}>
+        {t('{{count}} owned', {count: stock.owned})} · {stock.remaining
+            ? t('{{count}} unused', {count: stock.remaining})
+            : t('All used')}
+    </span>
+}
+
 const UnitRow = ({
-    unit: suppliedUnit, unitIndex, regimentIndex, isAddUnit, onClick, onDelete, onCopy,onReinforced, artefacts, withoutMargin, isInfo, onOpenModal,
+    unit: suppliedUnit, stock, unitIndex, regimentIndex, isAddUnit, onClick, onDelete, onCopy,onReinforced, artefacts, withoutMargin, isInfo, onOpenModal,
     heroicTraits, withoutCopy, isAuxiliary, isGeneral, alliganceId, isRegimentsOfRenown, isRoRUnitWithKeyword, otherEnhancements
 }) => {
     const navigate = useNavigate()
@@ -186,6 +195,7 @@ const UnitRow = ({
                         <p id={Styles.name}>{unit.modelCount ? `${unit.modelCount * (unit.isReinforced ? 2 : 1)} ` : ''}{unit.name}</p>
                     </div>
                     <p id={Styles.price}>{unit.points || unit.regimentOfRenownPointsCost || 0} {t('pts')}</p>
+                    {stock && <CollectionStock stock={stock}/>}
                 </div>
             </button>
             {isInfo || isAddUnit || unit.cannotBeReinforced || unit.abilityGroupType === 'regimentOfRenown'

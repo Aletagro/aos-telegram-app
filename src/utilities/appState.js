@@ -56,6 +56,7 @@ export const createSearch = () => ({
 })
 
 export const builderFilters = {
+    collectionOnly: false,
     hidePotentialLegends: false,
     showLegends: false
 }

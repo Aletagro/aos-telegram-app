@@ -5,7 +5,7 @@ import Styles from './styles/ImageCard.module.css'
 
 // Карточка с картинкой на фоне: название поверх тёмного градиента.
 // size: 'md' (армии) | 'lg' (гранд-альянсы). badge - небольшая метка рядом с названием.
-const ImageCard = ({title, image, badge, size = 'md', navigateTo, state, onClick}) => {
+const ImageCard = ({title, image, subtitle, badge, size = 'md', navigateTo, state, onClick}) => {
     const navigate = useNavigate()
     const [failed, setFailed] = useState(false)
 
@@ -25,7 +25,10 @@ const ImageCard = ({title, image, badge, size = 'md', navigateTo, state, onClick
         }
         <span className={Styles.shade} />
         <span className={Styles.content}>
-            <span className={Styles.title}>{title}</span>
+            <span className={Styles.title}>
+                {title}
+                {subtitle && <span className={Styles.subtitle}>{subtitle}</span>}
+            </span>
             {badge ? <span className={Styles.badge}>{badge}</span> : null}
             <span className={Styles.chevron} aria-hidden='true' />
         </span>

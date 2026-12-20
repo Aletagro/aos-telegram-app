@@ -11,11 +11,15 @@ export const TABS = [
     {id: 'main', root: '/', label: 'Main', icon: 'home'},
     {id: 'builder', root: '/userLists', label: 'Builder', icon: 'banner'},
     {id: 'dashboard', root: '/dashboard', label: 'Dashboard', icon: 'swords'},
+    {id: 'collection', root: '/collection', label: 'Collection', icon: 'collection'},
     {id: 'tournaments', root: '/tournaments', label: 'Tournaments', icon: 'trophy'},
 ]
 const builderPaths = new Set(['/userLists', '/builder', '/chooseGrandAlliance', '/chooseFaction', '/addUnit', '/chooseEnhancement', '/builderChooseTacticsCard', '/builderGreatPlanStages', '/chooseOption', '/chooseWeapon', '/export', '/pasteList'])
 const dashboardPaths = new Set(['/dashboard', '/gameSetup', '/gameChooseArmy', '/gameMission', '/gameHistory', '/game'])
-export const getRouteTab = (pathname) => pathname?.startsWith('/tournaments') ? 'tournaments' : builderPaths.has(pathname) ? 'builder' : dashboardPaths.has(pathname) ? 'dashboard' : pathname === '/' ? 'main' : null
+export const getRouteTab = pathname => {
+    if (pathname === '/collection' || pathname === '/collection/models') return 'collection'
+    return pathname?.startsWith('/tournaments') ? 'tournaments' : builderPaths.has(pathname) ? 'builder' : dashboardPaths.has(pathname) ? 'dashboard' : pathname === '/' ? 'main' : null
+}
 
 function Stack({tab, active, onOpen, controllers, children}) {
     const context = useContext(NavigationContext)
@@ -89,6 +93,9 @@ function Stack({tab, active, onOpen, controllers, children}) {
 }
 
 function TabIcon({name}) {
+    if (name === 'collection') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 2 2 7l10 5 10-5-10-5ZM2 7v10l10 5 10-5V7M12 12v10M7 4.5l10 5V14"/>
+    </svg>
     if (name === 'trophy') return <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.7' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'><path d='M7 3h10v6a5 5 0 0 1-10 0V3ZM7 5H3v2a4 4 0 0 0 4 4M17 5h4v2a4 4 0 0 1-4 4M12 14v6M8 21h8'/></svg>
     return <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.7' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
         {name === 'home' ? <><path d='m3 10 9-7 9 7v11H3Z'/><path d='M9 21v-8h6v8'/></> : name === 'banner' ? <><path d='M2 4h20M12 1v3M12 16v7'/><path d='M4 4h16v15l-8-3-8 3V4Z'/></> : <><path d='m14.5 17.5 3-3L4 1H1v3l13.5 13.5ZM13 19l6-6M16 16l4 4M19 21l2-2M14.5 6.5 20 1h3v3l-5.5 5.5M5 13l6 6M8 16l-4 4M3 19l2 2'/></>}
