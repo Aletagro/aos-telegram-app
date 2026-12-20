@@ -57,7 +57,10 @@ const Builder = () => {
     // eslint-disable-next-line
     const [_, forceUpdate] = useReducer((x) => x + 1, 0)
     const warscrollIds = dataBase.data.warscroll_faction_keyword.filter((item) => item.factionKeywordId === _alliganceId).map(item => item.warscrollId)
-    const factionTerrains = warscrollIds.map(warscrollId => dataBase.data.warscroll.find(scroll => scroll.id === warscrollId)).filter(unit => !unit.isSpearhead && !unit.isLegends && unit?.referenceKeywords?.includes('Terrain'))
+    const isLegendsArmy = dataBase.data.faction_keyword.find(faction => faction.id === _alliganceId)?.isLegends
+    const factionTerrains = warscrollIds
+        .map(id => dataBase.data.warscroll.find(scroll => scroll.id === id))
+        .filter(unit => unit?.referenceKeywords?.includes('Terrain') && !unit.isSpearhead && (isLegendsArmy || !unit.isLegends))
     const lores = dataBase.data.lore.filter(lore => lore.factionId === _alliganceId && !isScourgeOfGhyran(lore.publicationId))
     const spellsLores = []
     const preyersLores = []
