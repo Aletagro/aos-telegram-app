@@ -1,24 +1,37 @@
 import {pick, sumBy} from 'lodash'
 import {modelKey} from './catalog'
+import {main} from '../utilities/appState'
 
-const storageKey = 'aosCollection'
+// The platform identity is available even before the profile request finishes.
+export const storageKey = () => main.tgId ? 'aosCollection:tg:' + main.tgId
+    : main.vkId ? 'aosCollection:vk:' + main.vkId : 'aosCollection'
+let sessionKey
+let sessionVersion
+
 export const counters = ['owned', 'assembled', 'painted', 'wishlist']
 export const empty = {owned: 0, assembled: 0, painted: 0, wishlist: 0}
 
 export function readCollection(catalog) {
-    const raw = localStorage.getItem(storageKey)
+    const raw = localStorage.getItem(storageKey())
     if (!raw) return {}
     return parseCollection(raw, catalog)
 }
 
-export function parseCollection(raw, catalog) {
-    const data = JSON.parse(raw)
-    if (data.version !== 1 || !Array.isArray(data.models)) throw new Error('Invalid collection')
-    const result = {}
+export function collectionData(raw) {
+    const data = typeof raw === 'string' ? JSON.parse(raw) : raw
+    if (!Number.isSafeInteger(data.version) || data.version < 1 || typeof data.updatedAt !== 'string' ||
+        !Number.isFinite(Date.parse(data.updatedAt)) || !Array.isArray(data.models)) throw new Error('Invalid collection')
     data.models.forEach(item => {
-        if (!item.name || typeof item.id !== 'string' ||
+        if (typeof item.name !== 'string' || !item.name || typeof item.id !== 'string' || !item.id ||
             !counters.every(field => Number.isSafeInteger(item[field]) && item[field] >= 0) ||
             item.painted > item.assembled || item.assembled > item.owned) throw new Error('Invalid model')
+    })
+    return data
+}
+
+export function parseCollection(raw, catalog) {
+    const result = {}
+    collectionData(raw).models.forEach(item => {
         const match = catalog.byId[item.id] || catalog.byName[modelKey(item.name)]
         const key = match?.key || modelKey(item.name)
         const previous = result[key] || empty
@@ -29,10 +42,12 @@ export function parseCollection(raw, catalog) {
     return result
 }
 
-export const serialize = rows => JSON.stringify({version: 1, models: Object.values(rows)})
+export const serialize = (rows, version = 1, updatedAt = new Date().toISOString()) =>
+    JSON.stringify({version, updatedAt, models: Object.values(rows)})
+
 export function collectionSnapshot() {
     try {
-        return localStorage.getItem(storageKey)
+        return localStorage.getItem(storageKey())
     } catch {
         return undefined
     }
@@ -47,9 +62,21 @@ export function subscribeCollection(refresh) {
     }
 }
 
-export function saveCollection(rows) {
-    localStorage.setItem(storageKey, serialize(rows))
+export function storeCollection(raw) {
+    localStorage.setItem(storageKey(), raw)
     window.dispatchEvent(new Event('collectionChanged'))
+}
+
+export function saveCollection(rows) {
+    const raw = collectionSnapshot()
+    const previous = raw === null ? null : collectionData(raw)
+    const key = storageKey()
+    const version = previous && sessionKey === key && sessionVersion === previous.version
+        ? sessionVersion : (previous?.version || 0) + 1
+    const time = Math.max(Date.now(), previous ? Date.parse(previous.updatedAt) + 1 : 0)
+    storeCollection(serialize(rows, version, new Date(time).toISOString()))
+    sessionKey = key
+    sessionVersion = version
 }
 
 function remainingWishlist(previous, owned) {

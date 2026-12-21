@@ -10,7 +10,7 @@ import Editor, {Counter, labels} from './Editor'
 import {armyModels, armyPoints, armyStats, modelSections, squadSize} from './catalog'
 import {addSet, changeCount, counters, empty, saveCollection, total} from './storage'
 import CollectionCard from './CollectionCard'
-import Backup from './Backup'
+import CollectionExport from './CollectionExport'
 import useCollection from './useCollection'
 import styles from './Collection.module.css'
 
@@ -183,30 +183,26 @@ function CollectionScreen({catalog, rows}) {
     }
     const mode = state?.mode
     useLayoutEffect(() => {
-        if ((mode && mode !== 'mine') || !setHeaderAction) return
-        setHeaderAction({type: 'collection-share', label: mode ? 'Collection card' : 'Export & backup',
-            onClick: () => setDialog(mode ? 'card' : 'backup')})
+        if (!rows || (mode && mode !== 'mine') || !setHeaderAction) return
+        setHeaderAction({type: 'collection-share', label: mode ? 'Collection card' : 'Export collection',
+            onClick: () => setDialog(mode ? 'card' : 'export')})
         return () => setHeaderAction(null)
-    }, [mode, setHeaderAction])
+    }, [mode, rows, setHeaderAction])
     const open = (title, mode, id) => navigate('/collection/models', {state: {title, mode, id}})
     const commit = next => {
         try {
             saveCollection(next)
             setError(false)
             setEditing(null)
-            setDialog(null)
         } catch {
             setEditing(null)
-            setDialog(null)
             setError(true)
         }
     }
     const warning = <p role="alert" className={styles.error}>{t('Collection storage unavailable')}</p>
-    if (!rows && dialog !== 'backup') return <div className="Chapter">{warning}
-        <Button onClick={() => setDialog('backup')}>{t('Restore backup')}</Button>
-    </div>
+    if (!rows) return <div className="Chapter">{warning}</div>
 
-    const counts = rows || {}
+    const counts = rows
     const group = mode === 'regiment' && catalog.groups.find(item => item.id === state.id)
     const home = !mode
     const browsing = mode === 'catalog'
@@ -289,7 +285,7 @@ function CollectionScreen({catalog, rows}) {
         </>}
         {editing && <Editor model={editing} rows={counts} close={() => setEditing(null)} save={commit}/>}
         {dialog === 'card' && stats && <CollectionCard stats={stats} close={() => setDialog(null)}/>}
-        {dialog === 'backup' && <Backup rows={rows} catalog={catalog} restore={commit}
+        {dialog === 'export' && <CollectionExport rows={rows} catalog={catalog}
             showCard={stats?.owned ? () => setDialog('card') : null} close={() => setDialog(null)}/>}
     </div>
 }

@@ -1,6 +1,7 @@
 import {t} from '../utilities/i18n'
 import React, {useEffect, useCallback, useReducer, useRef} from 'react'
 import {useNavigate} from 'react-router-dom'
+import {syncCollection} from '../collection/sync'
 import {main} from '../utilities/appState'
 import SupportCard from '../components/SupportCard'
 import LanguageSelect from '../components/LanguageSelect'
@@ -63,6 +64,7 @@ const Main = () => {
                 const result = await registration.json()
                 main.user = result.user_info
             }
+            syncCollection(main.user)
             forceUpdate()
         } catch (error) {
             console.error(error)

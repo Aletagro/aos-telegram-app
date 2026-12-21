@@ -5,7 +5,7 @@ import {TabContext, createTabUiState} from '../navigation/TabContext'
 import Collection from './Collection'
 import {armyStats, createCatalog, modelSections} from './catalog'
 import {addSet, changeCount, parseCollection, serialize, readCollection, total} from './storage'
-import {spreadsheet} from './Backup'
+import CollectionExport, {spreadsheet} from './CollectionExport'
 
 const db = require('../utilities/db')
 db.setDatabase(require('../dataBase.json'))
@@ -241,4 +241,15 @@ test('add miniatures from a personal army opens its full catalogue directly', ()
     expect(screen.getByText('Lord Kroak')).toBeTruthy()
     expect(screen.getByText('Saurus Warriors')).toBeTruthy()
     expect(screen.queryByText('Beastlord')).toBeNull()
+})
+
+test('export offers CSV and the collection card without JSON file controls', () => {
+    const showCard = jest.fn()
+    render(<CollectionExport rows={{}} catalog={catalog} close={jest.fn()} showCard={showCard}/>)
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByText('Download')).toBeTruthy()
+    expect(dialog.querySelector('input[type=file]')).toBeNull()
+    expect(dialog.textContent).not.toMatch(/JSON|backup/i)
+    fireEvent.click(within(dialog).getByText('Collection card'))
+    expect(showCard).toHaveBeenCalledTimes(1)
 })

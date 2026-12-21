@@ -89,7 +89,7 @@ const Header = () => {
             case '/collection/models':
             case '/collection':
                 return headerAction?.type === 'collection-share' ? <button id={Styles.rightButton}
-                    aria-label={t(headerAction.label || 'Export & backup')} onClick={headerAction.onClick}>
+                    aria-label={t(headerAction.label)} onClick={headerAction.onClick}>
                     <img src={Export} alt=""/>
                 </button> : null
             case '/armyGenerator':

@@ -1,5 +1,6 @@
 import {useEffect} from 'react'
 import {Route, Routes} from 'react-router-dom'
+import {watchCollectionExit} from './collection/sync'
 import useSwipeBack from './utilities/useSwipeBack'
 import Main from './screens/Main'
 import BuilderGreatPlanStages from './builder/BuilderGreatPlanStages'
@@ -70,6 +71,7 @@ function AppScreens() {
 }
 
 function App() {
+  useEffect(watchCollectionExit, [])
 
   useEffect(() => {
     tg.ready()

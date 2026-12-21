@@ -166,7 +166,7 @@
     color: #211a0e;
 }
 
-.backup { display: grid; gap: 16px; }
+.exportOptions { display: grid; gap: 16px; }
 .error { color: #992212; }
 
 .warning {
