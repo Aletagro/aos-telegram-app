@@ -1,3 +1,4 @@
+import Playstyle from './Playstyle'
 import React, {useEffect, useMemo, useState} from 'react'
 import {useLocation, useNavigate} from 'react-router-dom'
 import {cloneDeep, sortBy} from 'lodash'
@@ -52,6 +53,12 @@ function Settings({faction, state, catalog, rows, apply}) {
         legends: Boolean(faction.isLegends || army.regiments.some(group => group.units.some(unit => unit.isLegends))),
         renown: !!army.regimentOfRenown, auxiliaries: !!army.auxiliaryUnits.length
     }))
+    const [expanded, setExpanded] = useState(false)
+    const [preferred, selectStyle] = useState('balanced')
+    const [preview, setPreview] = useState(null)
+    const examples = preview?.options === options && preview.rows === rows ? preview.examples : null
+    const style = examples?.[preferred] ? preferred : 'balanced'
+    const discover = !examples && (expanded || preferred !== 'balanced')
     const [lists, setLists] = useState(null)
     const [busy, setBusy] = useState(false)
     const [failure, setFailureState] = useState(null)
@@ -63,8 +70,8 @@ function Settings({faction, state, catalog, rows, apply}) {
     }
     const constraints = [...Object.keys(options.required), ...options.excluded]
     useEffect(() => {
-        if (!busy) return
-        const search = armySearch(config, catalog, rows, options)
+        if (!busy && !discover) return
+        const search = armySearch(config, catalog, rows, {...options, style, discover})
         let timer
         const run = () => {
             try {
@@ -77,19 +84,27 @@ function Settings({faction, state, catalog, rows, apply}) {
                     timer = setTimeout(run, 0)
                     return
                 }
+                if (discover) {
+                    const found = step.value.examples || {}
+                    setPreview({options, rows, examples: found})
+                    if (!found[preferred]) selectStyle('balanced')
+                    return
+                }
                 const {lists, reason, missing} = step.value
                 if (lists.length) setLists(lists)
+                else if (examples?.[style]) setLists([cloneDeep(examples[style])])
                 else setFailure(t(reason), missing)
                 setBusy(false)
             } catch (error) {
                 console.error(error)
+                if (discover) setPreview({options, rows, examples: {}})
                 setFailure(t('Try again'))
                 setBusy(false)
             }
         }
         timer = setTimeout(run, 0)
         return () => clearTimeout(timer)
-    }, [busy, config, catalog, rows, options])
+    }, [busy, config, catalog, rows, options, discover, examples, style, preferred])
     const generate = () => {
         if (!Number.isSafeInteger(+options.limit) || +options.limit <= 0 ||
             (options.drops !== '' && (!Number.isSafeInteger(+options.drops) || +options.drops < 1))) {
@@ -135,6 +150,8 @@ function Settings({faction, state, catalog, rows, apply}) {
                     options={[{value: '', label: t('Any')}, ...battleFormations.map(item => ({value: item.id, label: item.name}))]}/>}
             </div>
         </section>
+        <Playstyle examples={examples} selected={style} select={selectStyle}
+            expanded={expanded} expand={() => setExpanded(!expanded)}/>
         <section className={styles.card}>
             <h3>{t('Units')}</h3>
             <div className={styles.body}>

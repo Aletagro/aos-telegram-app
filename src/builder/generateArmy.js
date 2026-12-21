@@ -1,3 +1,4 @@
+import {styles, styleEvaluator} from './armyStyles'
 import {cloneDeep, uniqBy} from 'lodash'
 import Constants from '../Constants'
 import {getDropsCount, getErrors, getStringAfterDash, isPotentialLegend, resetRoster} from '../utilities/utils'
@@ -142,11 +143,22 @@ export function* armySearch(config, catalog, rows, settings = {}, random = Math.
         return {lists: [], reason: 'No eligible hero. Check the collection filter, exclusions and points limit.'}
     }
     const results = new Map()
+    const styled = options.style && options.style !== 'balanced'
+    const evaluator = (styled || options.discover) && styleEvaluator(db.data, options.limit)
+    const stylesToTry = Object.keys(styles)
     const required = {...options.required}
     if (base.requiredGeneral) required[base.requiredGeneral.id] = Math.max(1, required[base.requiredGeneral.id] || 0)
     const fixedGeneral = base.generalRegimentIndex
-    for (let attempt = 0; attempt < 80; attempt++) {
+    for (let attempt = 0; attempt < (options.discover ? 120 : 80); attempt++) {
         yield attempt
+        const style = options.discover ? stylesToTry[attempt % stylesToTry.length] : options.style
+        // Keep some unbiased attempts for restrictive regiments and mandatory picks.
+        const prefer = pool => {
+            if (!style || style === 'balanced' || attempt % 7 === 0 || !pool.length) return pick(pool)
+            const weight = item => evaluator.preference(item.members[0], style)
+            const best = Math.max(...pool.map(weight))
+            return pick(pool.filter(item => weight(item) === best))
+        }
         const army = cloneDeep(base)
         army.pointsLimit = Number(options.limit)
         if (!fillRules(army, config, options, pick, shuffle)) continue
@@ -171,8 +183,12 @@ export function* armySearch(config, catalog, rows, settings = {}, random = Math.
         const canStart = () => canDrop() && army.regiments.length + Number(Boolean(army.regimentOfRenown)) < 5
         const addLeader = () => {
             const possible = heroes.filter(canAdd)
+            // Nagash has a separate warscroll in each Death faction. Keep him available
+            // when required or when the player has no other eligible leader.
+            const alternatives = possible.filter(item => !item.unit.name.startsWith('Nagash,'))
+            const pool = alternatives.length && alternatives.length < possible.length && random() < .75 ? alternatives : possible
             const choice = possible.find(item => item.unit.id === army.requiredGeneral?.id && !counts.has(item.unit.id)) ||
-                pick(possible.filter(item => priority(item.unit.id))) || pick(possible)
+                pick(possible.filter(item => priority(item.unit.id))) || prefer(pool)
             if (!choice) return false
             apply(choice)
             army.regiments.push({heroId: choice.unit.id, units: [...choice.members], points: choice.points})
@@ -200,7 +216,7 @@ export function* armySearch(config, catalog, rows, settings = {}, random = Math.
             const preferred = possible.filter(item => priority(item.unit.id))
             const pool = preferred.length ? preferred : possible
             if (attempt % 3 === 0) return pool.sort((a, b) => b.points - a.points)[0]
-            return pick(pool)
+            return prefer(pool)
         }
         for (const group of shuffle(army.regiments)) {
             const capacity = army.regiments[army.generalRegimentIndex] === group ? 5 : 4
@@ -251,6 +267,24 @@ export function* armySearch(config, catalog, rows, settings = {}, random = Math.
         }
     }
     if (!results.size) return noMatch
-    const lists = [...results.values()].sort((a, b) => b.points.all - a.points.all || getDropsCount(a) - getDropsCount(b)).slice(0, 3).map(item => cloneDeep(item))
+    const ranked = [...results.values()].map(army => ({
+        army, scores: evaluator ? evaluator.evaluate(allUnits(army)) : {}
+    }))
+    const best = id => {
+        const rank = item => item.army.points.all / options.limit + .3 * (item.scores[id] || 0)
+        return ranked.filter(item => !id || id === 'balanced' || item.scores[id])
+            .sort((a, b) => rank(b) - rank(a) || getDropsCount(a.army) - getDropsCount(b.army))
+            .slice(0, 3).map(item => item.army)
+    }
+    if (options.discover) {
+        const examples = {}
+        for (const id of stylesToTry) {
+            const [example] = best(id)
+            if (example) examples[id] = example
+        }
+        return {examples}
+    }
+    const lists = best(options.style).map(item => cloneDeep(item))
+    if (!lists.length) return noMatch
     return {lists}
 }

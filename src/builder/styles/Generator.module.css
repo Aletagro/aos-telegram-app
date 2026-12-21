@@ -155,3 +155,48 @@ button.resultAction {
 }
 .screen summary::-webkit-details-marker { display: none; }
 .screen details[open] > summary svg { transform: rotate(180deg); }
+
+.styleHeader {
+    width: 100%;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    border: none;
+    background: white;
+    color: #796326;
+    text-align: left;
+    padding: 12px 16px;
+    font: 16px/24px 'Minion Pro Bold';
+}
+.styleHeader span { margin-left: auto; color: #211a0e; text-align: right; }
+.styleHeader svg { flex-shrink: 0; }
+.styleHeader[aria-expanded=true] svg { transform: rotate(180deg); }
+.playstyles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
+    padding: 0 12px 12px;
+    gap: 8px;
+}
+.tile {
+    position: relative;
+    border-radius: 13px;
+    background: #fffdf7;
+    color: #796326;
+    box-shadow: inset 0 0 0 1px #d8c88a;
+}
+.tile[data-active=true] {
+    background: linear-gradient(145deg, #30260e, #14100a);
+    color: #f0d98a;
+    box-shadow: inset 0 0 0 2px #b0953f;
+}
+.tile button {
+    background: transparent;
+    border: none;
+    color: inherit;
+    display: grid;
+    justify-items: center;
+    font: 15px/18px 'Minion Pro Bold';
+    border-radius: inherit;
+}
+.tile button:first-child { width: 100%; gap: 6px; padding: 11px 6px 9px; overflow-wrap: anywhere; }
+.tile button:last-child { position: absolute; top: 0; right: 0; padding: 10px; }

@@ -90,3 +90,40 @@ test('generated rosters validate and retain their cost after a database recalcul
     expect(discrepancies).toEqual([])
     expect(empty).toEqual([])
 }, 120000)
+
+test('available playstyles have valid examples and targeted results match their style', () => {
+    const {styleEvaluator, styles} = require('./armyStyles')
+    const evaluator = styleEvaluator(db.data, 2000)
+    const seen = new Set()
+    for (const name of ['Seraphon', 'Skaven', 'Stormcast Eternals', 'Sons of Behemat']) {
+        const config = configFor(name)
+        let seed = 42
+        const search = armySearch(config, catalog, {}, {discover: true}, () => (seed = seed * 16807 % 2147483647) / 2147483647)
+        let step = search.next()
+        while (!step.done) step = search.next()
+        const {examples} = step.value
+        if (name === 'Sons of Behemat') expect(examples.magic).toBeUndefined()
+        for (const [style, example] of Object.entries(examples)) {
+            expect(getErrors(example)).toEqual([])
+            if (seen.has(style)) continue
+            seen.add(style)
+            const lists = generateArmies(config, catalog, {}, {style})
+            for (const army of [example, ...lists]) {
+                expect(getErrors(army)).toEqual([])
+                expect(army.points.all).toBeLessThanOrEqual(2000)
+                if (style !== 'balanced') expect(evaluator.evaluate(army.regiments.flatMap(r => r.units))[style]).toBeGreaterThan(0)
+            }
+        }
+    }
+    expect([...seen].sort()).toEqual(Object.keys(styles).sort())
+}, 30000)
+
+test('explicitly required Nagash remains eligible', () => {
+    const config = configFor('Nighthaunt')
+    const nagash = config.units.find(unit => unit.name.startsWith('Nagash,'))
+    const lists = generateArmies(config, catalog, {}, {required: {[nagash.id]: 1}})
+    expect(lists.length).toBeGreaterThan(0)
+    for (const army of lists) {
+        expect(army.regiments.flatMap(group => group.units).some(unit => unit.id === nagash.id)).toBe(true)
+    }
+})
