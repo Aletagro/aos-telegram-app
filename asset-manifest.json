@@ -1,9 +1,9 @@
 {
   "files": {
     "main.css": "/aos-telegram-app/static/css/main.65116815.css",
-    "main.js": "/aos-telegram-app/static/js/main.94e0b0f9.js",
-    "static/css/596.ffd035fa.chunk.css": "/aos-telegram-app/static/css/596.ffd035fa.chunk.css",
-    "static/js/596.dd4138f0.chunk.js": "/aos-telegram-app/static/js/596.dd4138f0.chunk.js",
+    "main.js": "/aos-telegram-app/static/js/main.ae2db35f.js",
+    "static/css/217.4251de90.chunk.css": "/aos-telegram-app/static/css/217.4251de90.chunk.css",
+    "static/js/217.f29f650a.chunk.js": "/aos-telegram-app/static/js/217.f29f650a.chunk.js",
     "static/js/639.5fbedd8e.chunk.js": "/aos-telegram-app/static/js/639.5fbedd8e.chunk.js",
     "static/js/922.d88bce06.chunk.js": "/aos-telegram-app/static/js/922.d88bce06.chunk.js",
     "static/css/412.c107d8a5.chunk.css": "/aos-telegram-app/static/css/412.c107d8a5.chunk.css",
@@ -35,9 +35,9 @@
     "static/media/plus.svg": "/aos-telegram-app/static/media/plus.1821b69dd59c40f640858714c03302df.svg",
     "static/media/minus.svg": "/aos-telegram-app/static/media/minus.e96d94d06862f0e438941502b49deb0e.svg",
     "main.65116815.css.map": "/aos-telegram-app/static/css/main.65116815.css.map",
-    "main.94e0b0f9.js.map": "/aos-telegram-app/static/js/main.94e0b0f9.js.map",
-    "596.ffd035fa.chunk.css.map": "/aos-telegram-app/static/css/596.ffd035fa.chunk.css.map",
-    "596.dd4138f0.chunk.js.map": "/aos-telegram-app/static/js/596.dd4138f0.chunk.js.map",
+    "main.ae2db35f.js.map": "/aos-telegram-app/static/js/main.ae2db35f.js.map",
+    "217.4251de90.chunk.css.map": "/aos-telegram-app/static/css/217.4251de90.chunk.css.map",
+    "217.f29f650a.chunk.js.map": "/aos-telegram-app/static/js/217.f29f650a.chunk.js.map",
     "639.5fbedd8e.chunk.js.map": "/aos-telegram-app/static/js/639.5fbedd8e.chunk.js.map",
     "922.d88bce06.chunk.js.map": "/aos-telegram-app/static/js/922.d88bce06.chunk.js.map",
     "412.c107d8a5.chunk.css.map": "/aos-telegram-app/static/css/412.c107d8a5.chunk.css.map",
@@ -49,6 +49,6 @@
   },
   "entrypoints": [
     "static/css/main.65116815.css",
-    "static/js/main.94e0b0f9.js"
+    "static/js/main.ae2db35f.js"
   ]
 }
