@@ -1,3 +1,4 @@
+import {canTakeOtherEnhancement, isCogfortUnit} from '../utilities/enhancements'
 import {canTakeUniversalArtefact} from '../utilities/artefacts'
 import {t} from '../utilities/i18n'
 import React from 'react'
@@ -15,10 +16,7 @@ import {capitalizeFirstLetter, camelCaseToWords} from '../utilities/utils'
 import map from 'lodash/map'
 import find from 'lodash/find'
 import size from 'lodash/size'
-import every from 'lodash/every'
 import filter from 'lodash/filter'
-import forEach from 'lodash/forEach'
-import includes from 'lodash/includes'
 
 import Styles from './styles/UnitRow.module.css'
 
@@ -57,34 +55,7 @@ const UnitRow = ({
     if (isRegimentsOfRenown) {
         rowImage = find(dataBase.data.warscroll, ['id', unit.regimentOfRenownRowImageWarscrollId])?.rowImage
     }
-    let requiredOtherEnhancementKeywords = []
-    let excludedOtherEnhancementKeywords = []
-    let hiddenEnhancements = []
-    if (size(otherEnhancements)) {
-        forEach(otherEnhancements, otherEnhancement => {
-            const requiredWarscrolls = filter(dataBase.data.ability_group_required_warscroll, ['abilityGroupId', otherEnhancement.id])
-            if (size(requiredWarscrolls)) {
-                const isShowEnhancement = Boolean(find(requiredWarscrolls, ['warscrollId', unit.id]))
-                if (!isShowEnhancement) {
-                    hiddenEnhancements.push(otherEnhancement.id)
-                }
-            }
-            if (additionalOption && additionalOption.id === otherEnhancement.id) {
-                hiddenEnhancements.push(otherEnhancement.id)
-            }
-            const requiredKeywords = map(
-                filter(dataBase.data.ability_group_required_keyword, ['abilityGroupId', otherEnhancement.id]),
-                ({keywordId}) => find(dataBase.data.keyword, ['id', keywordId])?.name
-            )
-            requiredOtherEnhancementKeywords.push(requiredKeywords)
-            const excludedKeywords = filter(dataBase.data.ability_group_excluded_keyword, ['abilityGroupId', otherEnhancement.id])
-            excludedOtherEnhancementKeywords.push(map(excludedKeywords, excludedKeyword => find(dataBase.data.keyword, ['id', excludedKeyword.keywordId])?.name))
-        })
-    }
-    let isCogfort = false
-    if (unit.id === '0c632405-8a16-4429-8437-11e6dfdcca1c' || unit.id === '9d0a2d00-22f4-49b3-9c66-af03cefb4b93') {
-        isCogfort = true
-    }
+    const isCogfort = isCogfortUnit(unit)
 
     const handleClick = () => {
         if (onClick) {
@@ -159,21 +130,10 @@ const UnitRow = ({
         }
     </button>
 
-    const renderOtherEnhancement = (otherEnhancement, index) => {
-        if (isInfo) return unit[otherEnhancement.name] && otherEnhancement.id !== additionalOption?.id ? renderAdditionalOption(otherEnhancement) : null
-        if (
-            otherEnhancement &&
-            (!size(requiredOtherEnhancementKeywords[index]) || find(requiredOtherEnhancementKeywords[index], keyword => includes(unit.referenceKeywords, keyword))) &&
-            (excludedOtherEnhancementKeywords[index] ? every(excludedOtherEnhancementKeywords[index], keyword => !includes(unit.referenceKeywords, keyword)) : true) &&
-            !unit.referenceKeywords?.includes('Unique') &&
-            !includes(hiddenEnhancements, otherEnhancement.id)
-        ) {
-            return renderAdditionalOption(otherEnhancement)
-        } else if (isCogfort && otherEnhancement.name === 'Ironweld Innovations') {
-            return renderAdditionalOption(otherEnhancement)
-        } else {
-            return null
-        }
+    const renderOtherEnhancement = option => {
+        if (option.id === additionalOption?.id) return null
+        const visible = isInfo ? unit[option.name] : canTakeOtherEnhancement(unit, option)
+        return visible ? renderAdditionalOption(option) : null
     }
 
     const renderChooseWeapon = () => <button id={Styles.chooseEnhancementButton} onClick={handleWeaponOption}>

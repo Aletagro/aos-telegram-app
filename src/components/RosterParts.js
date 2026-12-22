@@ -1,3 +1,4 @@
+import GeneratedBadge from './GeneratedBadge'
 import {t} from '../utilities/i18n'
 import React from 'react'
 
@@ -32,11 +33,12 @@ export const Fact = ({label, value, onClick, onInfo, isEmpty}) => <div className
 </div>
 
 // Сводка по армии: тёмная шапка (ведёт в правила армии) и плитки со статистикой
-export const SummaryCard = ({alliance, army, onClick, children}) => <div className={Styles.summary}>
+export const SummaryCard = ({roster, alliance, army, onClick, children}) => <div className={Styles.summary}>
     <button type='button' className={Styles.summaryHead} onClick={onClick}>
         <span className={Styles.summaryTitle}>
             <span className={Styles.alliance}>{alliance}</span>
             <span className={Styles.army}>{army}</span>
+            {roster && <GeneratedBadge roster={roster}/>}
         </span>
         <span className={Styles.rulesHint}><Chevron /></span>
     </button>

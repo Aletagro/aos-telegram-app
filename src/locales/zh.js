@@ -1,4 +1,5 @@
 const dictionary = {
+    "Generated": "自动生成",
     "Army playstyle": "军队风格",
     "Balanced": "均衡",
     "No preference. Fill the points limit with a legal army.": "不偏向特定单位，尽量用满点数。",

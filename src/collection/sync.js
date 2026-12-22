@@ -1,12 +1,20 @@
 import Constants from '../Constants'
 import {main} from '../utilities/appState'
-import {collectionData, collectionSnapshot, storageKey, storeCollection} from './storage'
+import {collectionData, collectionSnapshot, parseCollection, storageKey, storeCollection} from './storage'
+import {armyPoints, getCatalog} from './catalog'
 
+const db = require('../utilities/db')
 let session
 
+function pointsFor(data) {
+    const catalog = getCatalog(db.data)
+    return armyPoints(catalog.models, parseCollection(data, catalog))
+}
+
 function packCollection(raw) {
-    const {version, updatedAt, models} = collectionData(raw)
-    return {version, updatedAt, models: models.map(({id, name, owned, assembled, painted, wishlist}) => ({
+    const data = collectionData(raw)
+    const {version, updatedAt, models} = data
+    return {version, updatedAt, totalPoints: pointsFor(data), models: models.map(({id, name, owned, assembled, painted, wishlist}) => ({
         id, name, o: owned || undefined, a: assembled || undefined,
         p: painted || undefined, w: wishlist || undefined
     }))}
@@ -69,8 +77,10 @@ export function syncCollection(user) {
         }
         const difference = compareCollections(local, remote)
         if (difference < 0) storeCollection(JSON.stringify(remote))
-        session = {id: user.id, key, saved: difference > 0 ? null : collectionSnapshot()}
-        if (difference > 0) return saveChanges(false)
+        // Refresh old estimates after a points update without changing the collection revision.
+        const uploadNeeded = difference > 0 || (remote && remote.totalPoints !== pointsFor(remote))
+        session = {id: user.id, key, saved: uploadNeeded ? null : collectionSnapshot()}
+        if (uploadNeeded) return saveChanges(false)
     } catch (error) {
         console.warn('Collection sync skipped', error)
     }

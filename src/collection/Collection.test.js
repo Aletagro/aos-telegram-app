@@ -253,3 +253,10 @@ test('export offers CSV and the collection card without JSON file controls', () 
     fireEvent.click(within(dialog).getByText('Collection card'))
     expect(showCard).toHaveBeenCalledTimes(1)
 })
+
+test('Melusai Ironscale has only the regular army even when added by Spearhead ID', () => {
+    const unit = db.data.warscroll.find(u => u.name === 'Melusai Ironscale' && u.isSpearhead)
+    const model = catalog.byId[unit.id]
+    expect(catalog.sections.filter(a => model.armies.includes(a.id)).map(a => a.name)).toEqual(['Daughters of Khaine'])
+    expect(model.unit.points).toBeGreaterThan(0)
+})

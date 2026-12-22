@@ -1,3 +1,4 @@
+import {rosterNote} from '../utilities/generatedRoster'
 import map from 'lodash/map'
 import pick from 'lodash/pick'
 import mapKeys from 'lodash/mapKeys'
@@ -13,6 +14,7 @@ export const rosterSnapshot = roster => {
     const units = list => map(list, unit => pick(unit, keys))
     return JSON.parse(JSON.stringify({
         ...pick(roster, fields),
+        generated: rosterNote(roster).generated,
         requiredGeneral: roster.requiredGeneral ? pick(roster.requiredGeneral, ['id', 'name']) : null,
         regiments: map(roster.regiments, regiment => ({...pick(regiment, ['heroId', 'points']), units: units(regiment.units)})),
         auxiliaryUnits: units(roster.auxiliaryUnits),
@@ -39,5 +41,5 @@ export const snapshotAsList = (snapshot, stat = {}) => ({
     regiment_of_renown: snapshot.regimentOfRenown ? JSON.stringify(snapshot.regimentOfRenown) : '',
     manifestations_list: JSON.stringify(snapshot.manifestationsList || []),
     tactics: JSON.stringify(map(snapshot.tactics, card => typeof card === 'string' ? card : card.name)),
-    note: JSON.stringify({...stat, noteText: snapshot.noteText || '', greatPlanStages: snapshot.greatPlanStages || []})
+    note: JSON.stringify({...stat, generated: rosterNote(snapshot).generated, noteText: snapshot.noteText || '', greatPlanStages: snapshot.greatPlanStages || []})
 })

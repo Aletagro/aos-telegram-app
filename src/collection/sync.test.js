@@ -2,6 +2,9 @@ import {main} from '../utilities/appState'
 import {collectionSnapshot, saveCollection, serialize, storeCollection} from './storage'
 import {flushCollection, syncCollection, watchCollectionExit} from './sync'
 
+const db = require('../utilities/db')
+db.setDatabase(require('../dataBase.json'))
+
 function sentCollection(body) {
     const {collections} = JSON.parse(body)
     expect(typeof collections).toBe('string')
@@ -12,7 +15,7 @@ const originalFetch = global.fetch
 const rows = {hero: {id: 'hero', name: 'Hero', owned: 3, assembled: 2, painted: 1, wishlist: 0}}
 const compactHero = {id: 'hero', name: 'Hero', o: 3, a: 2, p: 1}
 const snapshot = () => JSON.parse(collectionSnapshot())
-const remote = (version, day = 1) => JSON.parse(serialize(rows, version, '2026-01-0' + day + 'T00:00:00Z'))
+const remote = (version, day = 1) => ({...JSON.parse(serialize(rows, version, '2026-01-0' + day + 'T00:00:00Z')), totalPoints: 0})
 let id = 0
 beforeEach(() => {
     localStorage.clear()
@@ -49,7 +52,7 @@ test('downloads once on a new device, coalesces edits and sends only on hide', a
     expect(pathname).toBe('/users/collections')
     expect([...searchParams]).toEqual([['id', String(id)]])
     expect(options).toMatchObject({method: 'PUT', keepalive: true, headers: {'Content-Type': 'application/json'}})
-    expect(sentCollection(options.body)).toStrictEqual({...snapshot(), models: [compactHero]})
+    expect(sentCollection(options.body)).toStrictEqual({...snapshot(), totalPoints: 0, models: [compactHero]})
     saveCollection({})
     await flushCollection()
     expect(snapshot()).toMatchObject({version: 5, models: []})
@@ -93,7 +96,7 @@ test('failed upload keeps the local snapshot for a later attempt', async () => {
     expect(snapshot()).toEqual(before)
     await flushCollection()
     expect(fetch).toHaveBeenCalledTimes(2)
-    expect(JSON.parse(main.user.collections_aos)).toEqual({...before, models: [compactHero]})
+    expect(JSON.parse(main.user.collections_aos)).toEqual({...before, totalPoints: 0, models: [compactHero]})
 })
 
 test('a save during an upload cannot be marked synced by the old response', async () => {
@@ -133,7 +136,8 @@ test('malformed server data cannot replace a valid local collection or trigger a
 })
 
 test.each([true, false])('compact server records round-trip, string input: %s', async asString => {
-    const compact = {...remote(2), models: [
+    const warriors = db.data.warscroll.find(u => u.name === 'Saurus Warriors' && !u.isSpearhead)
+    const compact = {...remote(2), totalPoints: Math.round(10 * warriors.points / warriors.modelCount), models: [
         {id: 'uuid', name: 'Saurus Warriors', o: 10},
         {id: 'hero', name: 'Hero', w: 2}
     ]}
@@ -177,7 +181,7 @@ test('422 stops resending the same collection on hide but permits the next edit'
     saveCollection({})
     await flushCollection()
     expect(fetch).toHaveBeenCalledTimes(2)
-    expect(sentCollection(fetch.mock.calls[1][1].body)).toEqual(snapshot())
+    expect(sentCollection(fetch.mock.calls[1][1].body)).toEqual({...snapshot(), totalPoints: 0})
 })
 
 test('only a valid server copy restores unreadable local storage', async () => {
@@ -190,4 +194,19 @@ test('only a valid server copy restores unreadable local storage', async () => {
     expect(snapshot()).toEqual(remote(3))
     await flushCollection()
     expect(fetch).not.toHaveBeenCalled()
+})
+
+test.each([undefined, 1])('refreshes missing or outdated points (%s) once without counting wishes', async oldPoints => {
+    const unit = db.data.warscroll.find(u => u.name === 'Melusai Ironscale' && !u.isSpearhead)
+    main.user.collections_aos = {totalPoints: oldPoints, version: 7, updatedAt: remote(7).updatedAt,
+        models: [{id: unit.id, name: unit.name, o: 1, w: 3}]}
+    await syncCollection(main.user)
+    await flushCollection()
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(sentCollection(fetch.mock.calls[0][1].body)).toMatchObject({
+        totalPoints: unit.points, version: 7, updatedAt: remote(7).updatedAt
+    })
+    saveCollection({})
+    await flushCollection()
+    expect(sentCollection(fetch.mock.calls[1][1].body).totalPoints).toBe(0)
 })

@@ -1,4 +1,5 @@
 const dictionary = {
+    "Generated": "自動生成",
     "Army playstyle": "プレイスタイル",
     "Balanced": "バランス",
     "No preference. Fill the points limit with a legal army.": "特定のユニットを優先せず、上限までポイントを使います。",

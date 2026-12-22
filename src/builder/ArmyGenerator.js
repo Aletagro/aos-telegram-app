@@ -1,3 +1,4 @@
+import {generatedMarker, rosterNote} from '../utilities/generatedRoster'
 import Playstyle from './Playstyle'
 import React, {useEffect, useMemo, useState} from 'react'
 import {useLocation, useNavigate} from 'react-router-dom'
@@ -118,7 +119,13 @@ function Settings({faction, state, catalog, rows, apply}) {
         window.scrollTo(0, 0)
     }
     if (busy) return <p role="status" className={styles.notice}>{t('Generating…')}</p>
-    if (lists?.length) return <Results original={state.complete ? {...roster, regiments: army.regiments} : null} lists={lists} apply={apply} reroll={generate} back={() => setLists(null)}/>
+    const applyResult = list => {
+        if (state.complete) return apply(list)
+        const note = {...rosterNote(list), generated: generatedMarker(list, style)}
+        apply({...list, note: JSON.stringify(note)})
+    }
+    if (lists?.length) return <Results original={state.complete ? {...roster, regiments: army.regiments} : null}
+        lists={lists} apply={applyResult} reroll={generate} back={() => setLists(null)}/>
     const toggle = (key, label, disabled) => <ToggleRow label={t(label)} checked={options[key]}
         disabled={disabled} onChange={() => change({[key]: !options[key]})}/>
     return <>

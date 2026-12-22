@@ -1,4 +1,5 @@
 const dictionary = {
+    "Generated": "Generiert",
     "Army playstyle": "Spielstil",
     "Balanced": "Ausgewogen",
     "No preference. Fill the points limit with a legal army.": "Das Punktelimit ohne Vorliebe für bestimmte Einheiten ausschöpfen.",

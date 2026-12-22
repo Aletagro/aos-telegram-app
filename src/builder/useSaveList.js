@@ -1,3 +1,4 @@
+import {rosterNote} from '../utilities/generatedRoster'
 import {t} from '../utilities/i18n'
 import React, {useCallback, useEffect, useReducer, useState} from 'react'
 import {useNavigate} from 'react-router-dom'
@@ -99,7 +100,7 @@ const useSaveList = () => {
             user_id: main.user?.id,
             is_public: isListPublic,
             note: JSON.stringify({
-                ...(typeof roster.note === 'string' && roster.note ? JSON.parse(roster.note) : roster.note),
+                ...rosterNote(roster),
                 noteText: roster.noteText,
                 omitDefaultTerrain: roster.omitDefaultTerrain,
                 greatPlanStages: roster.greatPlanStages || [],

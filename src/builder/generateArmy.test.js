@@ -127,3 +127,29 @@ test('explicitly required Nagash remains eligible', () => {
         expect(army.regiments.flatMap(group => group.units).some(unit => unit.id === nagash.id)).toBe(true)
     }
 })
+
+test('a generated Slann gets both enhancements without modifying the source warscroll', () => {
+    const hero = catalog.byName['slann starmaster']
+    const rows = {[hero.key]: {owned: 1}}
+    const [list] = generateArmies(configFor('Seraphon'), catalog, rows, {pool: 'owned'})
+    const leader = list.regiments[0].units[0]
+    expect(leader.heroicTrait).toBeTruthy()
+    expect(leader.artefact).toBeTruthy()
+    expect(hero.unit.artefact).toBeFalsy()
+    expect(hero.unit.heroicTrait).toBeFalsy()
+})
+
+test('Visions of Fate cost points and only go to eligible models', () => {
+    const mage = catalog.byName.magister
+    const troops = catalog.byName['kairic acolytes']
+    const rows = {[mage.key]: {owned: 1}, [troops.key]: {owned: 10}}
+    const [army] = generateArmies(configFor('Disciples of Tzeentch'), catalog, rows,
+        {pool: 'owned', required: {[troops.id]: 1}})
+    const [leader, squad] = army.regiments[0].units
+    expect(leader['Visions of Fate']).toBeFalsy()
+    expect(squad['Visions of Fate-points']).toBeGreaterThan(0)
+    expect(army.regiments[0].points).toBe(leader.points + squad.points)
+    const total = army.points.all
+    recalculatePoints(army)
+    expect(army.points.all).toBe(total)
+})

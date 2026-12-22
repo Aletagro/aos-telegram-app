@@ -1,7 +1,8 @@
+import {allUnits, unitSignature} from '../utilities/generatedRoster'
 import {styles, styleEvaluator} from './armyStyles'
 import {cloneDeep, uniqBy} from 'lodash'
-import Constants from '../Constants'
-import {getDropsCount, getErrors, getStringAfterDash, isPotentialLegend, resetRoster} from '../utilities/utils'
+import {planRules} from './armyRules'
+import {getDropsCount, getErrors, isPotentialLegend, resetRoster} from '../utilities/utils'
 import {GREAT_PLAN_LIMIT, GREAT_PLAN_STAGES, usesGreatPlan} from '../utilities/greatPlan'
 import {requirements, rosterNeeds} from '../collection/inventory'
 import {unitBundle, unitOptions} from './unitOptions'
@@ -19,44 +20,28 @@ function shuffled(items, random) {
     }
     return copy
 }
-const allUnits = army => [...army.regiments.flatMap(group => group.units), ...army.auxiliaryUnits, ...army.regimentsOfRenownUnits]
 
 export function armyOptions(faction, source) {
     const army = source ? cloneDeep(source) : {}
     if (!source) resetRoster(army)
     army.allegianceId = faction.id
     army.allegiance = faction.name
-    const {battleFormations, spellsLores, preyersLores, manifestationsLores, factionTerrains} = prepareRoster(army)
+    const rules = prepareRoster(army)
     const general = army.regiments[army.generalRegimentIndex]
     army.regiments = army.regiments.filter(group => group.units.length)
     army.generalRegimentIndex = general && army.regiments.includes(general) ? army.regiments.indexOf(general) : null
     const units = uniqBy(unitOptions({alliganceId: faction.id, showLegends: true, isAuxiliary: true})
         .units.flatMap(section => section.units), 'id').filter(unit => !unit.requiredPrimaryHeroWarscrollId)
-    return {army, manifestationsLores, factionTerrains, preserveTerrain: Boolean(source?.factionTerrain), battleFormations, spellsLores, preyersLores, units}
+    return {army, ...rules, preserveTerrain: Boolean(source?.factionTerrain), units}
 }
 
-function fillRules(army, config, options, pick, shuffle) {
-    if (!army.battleFormation && config.battleFormations.length) {
-        const allowed = config.battleFormations.filter(item => (!options.formation || item.id === options.formation) &&
-            (!item.isLegends || options.legends) && army.points.all + (item.points || 0) <= army.pointsLimit)
-        const formation = pick(allowed)
-        if (!formation) return false
-        army.battleFormation = formation.name
-        army.points.battleFormation = formation.points || 0
-        army.points.all += army.points.battleFormation
-    }
-    const cards = db.data.rule_container.filter(card => card.ruleSectionId === Constants.tacticsCardPublicationId &&
-        card.title.includes('Battle Tactics Card') && !army.tactics.some(item => item.id === card.id || item.name === getStringAfterDash(card.title)))
-    for (const card of shuffle(cards).slice(0, 2 - army.tactics.length)) {
-        army.tactics.push({...card, name: getStringAfterDash(card.title)})
-    }
+function fillLoresAndStages(army, config, pick, shuffle) {
     if (usesGreatPlan(army)) {
         army.greatPlanStages = [...new Set([...(army.greatPlanStages || []), ...shuffle(GREAT_PLAN_STAGES).map(stage => stage.id)])].slice(0, GREAT_PLAN_LIMIT)
     }
     for (const [field, lores] of [['spellsLore', config.spellsLores], ['prayersLore', config.preyersLores]]) {
         if (!army[field]) army[field] = pick(lores.filter(lore => !lore.points))?.name || ''
     }
-    return true
 }
 
 export const defaults = {limit: 2000, drops: '', pool: '', required: {}, excluded: [], formation: '',
@@ -142,6 +127,7 @@ export function* armySearch(config, catalog, rows, settings = {}, random = Math.
     if (!base.regiments.length && !heroes.length) {
         return {lists: [], reason: 'No eligible hero. Check the collection filter, exclusions and points limit.'}
     }
+    const rules = planRules(config, options, shuffle)
     const results = new Map()
     const styled = options.style && options.style !== 'balanced'
     const evaluator = (styled || options.discover) && styleEvaluator(db.data, options.limit)
@@ -161,7 +147,8 @@ export function* armySearch(config, catalog, rows, settings = {}, random = Math.
         }
         const army = cloneDeep(base)
         army.pointsLimit = Number(options.limit)
-        if (!fillRules(army, config, options, pick, shuffle)) continue
+        // Try both full unit budgets and a little headroom for paid upgrades.
+        const reserve = rules.reserve + [0, 10, 0, 20, 0, 30][attempt % 6]
         const used = new Map(existing)
         const counts = new Map()
         const unique = new Set()
@@ -172,7 +159,7 @@ export function* armySearch(config, catalog, rows, settings = {}, random = Math.
         allUnits(army).forEach(record)
         const wanted = id => (required[id] || 0) > (counts.get(id) || 0)
         const priority = id => wanted(id) || (army.requiredUnitsIds?.includes(id) && !counts.has(id))
-        const canAdd = item => item.points + army.points.all <= army.pointsLimit &&
+        const canAdd = item => item.points + army.points.all + reserve <= army.pointsLimit &&
             item.members.every(unit => !unique.has(unit.name)) && enough(item.needed, used)
         const apply = item => {
             army.points.all += item.points
@@ -238,7 +225,8 @@ export function* armySearch(config, catalog, rows, settings = {}, random = Math.
                 army.auxiliaryUnits.push(...choice.members)
             }
         }
-        if (Object.keys(required).some(wanted)) continue
+        if (Object.keys(required).some(wanted) || !rules.apply(army)) continue
+        fillLoresAndStages(army, config, pick, shuffle)
         if (!army.factionTerrain && !army.omitDefaultTerrain) {
             const terrain = pick(config.factionTerrains.filter(item => allowed(item) &&
                 army.points.all + (item.points || 0) <= army.pointsLimit && enough(requirements(catalog, [item]), used)))
@@ -259,8 +247,7 @@ export function* armySearch(config, catalog, rows, settings = {}, random = Math.
             }
         }
         if (getErrors(army).length || !enough(rosterNeeds(catalog, army), new Map())) continue
-        const signature = [army.regimentOfRenown?.id, ...allUnits(army)
-            .map(unit => unit.id + (unit.isReinforced ? '+' : '')).sort()].join(',')
+        const signature = unitSignature(army)
         const previous = results.get(signature)
         if (!previous || previous.points.all < army.points.all || (previous.points.all === army.points.all && getDropsCount(previous) > getDropsCount(army))) {
             results.set(signature, army)

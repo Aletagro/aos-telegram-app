@@ -187,7 +187,7 @@ const Roster = ({roster: source, info, unitsOnly = false}) => {
 
     return <div>
         {!unitsOnly && <>
-            <SummaryCard alliance={roster.grandAlliance} army={roster.allegiance} onClick={handleClickAllegiance}>
+            <SummaryCard roster={roster} alliance={roster.grandAlliance} army={roster.allegiance} onClick={handleClickAllegiance}>
                 <Stat label={t('Points')} value={`${pointsAll ?? 0}/${roster.pointsLimit ?? '–'}`} isOver={isOverLimit} />
                 <Stat label={t('Wounds')} value={info?.wounds ?? roster.note.wounds ?? getWoundsCount(roster)} />
                 <Stat label={t('Drops')} value={info?.drops ?? roster.note.drops ?? getDropsCount(roster)} />

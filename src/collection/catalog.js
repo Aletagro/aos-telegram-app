@@ -21,6 +21,17 @@ export function modelKey(name) {
     return aliases[key] || key
 }
 
+let cachedCatalog
+let source
+
+export function getCatalog(data) {
+    if (source !== data.warscroll || !cachedCatalog) {
+        cachedCatalog = createCatalog(data)
+        source = data.warscroll
+    }
+    return cachedCatalog
+}
+
 export function createCatalog(data) {
     const factions = keyBy(data.faction_keyword, 'id')
     const links = groupBy(data.warscroll_faction_keyword, 'warscrollId')
@@ -29,7 +40,9 @@ export function createCatalog(data) {
     const models = Object.entries(profiles).map(([key, variants]) => {
         const sorted = sortBy(variants, ['isSpearhead', 'isLegends', item => normalize(item.name) !== key])
         const unit = sorted[0]
-        const armies = uniq(variants.flatMap(item => (links[item.id] || []).map(link => link.factionKeywordId)))
+        // Spearhead profiles can carry unrelated faction links. Keep them for ID lookup.
+        const regular = variants.filter(item => !item.isSpearhead)
+        const armies = uniq((regular.length ? regular : variants).flatMap(item => (links[item.id] || []).map(link => link.factionKeywordId)))
         return {
             key, id: unit.id, name: unit.name, unit, armies,
             variants: sorted

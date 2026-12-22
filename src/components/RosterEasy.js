@@ -1,3 +1,4 @@
+import GeneratedBadge from './GeneratedBadge'
 import {t} from '../utilities/i18n'
 import {greatPlanStageNames} from '../utilities/greatPlan'
 import React from 'react'
@@ -70,6 +71,7 @@ const RosterEasy = ({roster, onClick, original}) => {
     return <div id={Styles.container} onClick={handleClick}>
         {(roster.lastname || roster.firstname) && <p>{t('Player:')} {roster.lastname} {roster.firstname}</p>}
         {roster.name ? <p>{t('List Name:')} {roster.name}</p> : null}
+        <GeneratedBadge roster={{note}}/>
         <p>{t('Grand Alliance:')} {roster.grand_alliance}</p>
         <p>{t('Faction:')} {roster.allegiance}</p>
         <p className={status(original?.battleFormation)}>{t('Battle Formation:')} {roster.battle_formation}{points.battleFormation ? ` (${points.battleFormation} ${t('points')})` : null}{roster.battle_formation && badge(original?.battleFormation)}</p>

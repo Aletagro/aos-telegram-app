@@ -1,3 +1,4 @@
+import GeneratedBadge from './GeneratedBadge'
 import React from 'react'
 import find from 'lodash/find'
 import Styles from '../builder/styles/UserLists.module.css'
@@ -14,6 +15,7 @@ const SavedRosterCard = ({list, onClick, children}) => {
             <div id={Styles.textContainer}>
                 <p id={Styles.text}>{list.name}</p>
                 <p id={Styles.armyText}>{army?.name}</p>
+                <GeneratedBadge roster={list}/>
             </div>
         </button>
     </div>

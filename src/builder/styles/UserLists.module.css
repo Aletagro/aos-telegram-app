@@ -15,7 +15,8 @@
     background-color: #14100a;
 }
 #button {
-    display: block;
+    display: grid;
+    align-items: end;
     width: 100%;
     padding: 0;
     border: none;
@@ -25,14 +26,16 @@
 #image {
     display: block;
     width: 100%;
-    height: auto;
+    height: 100%;
+    object-fit: cover;
+}
+#image, #textContainer {
+    grid-area: 1 / 1;
+    min-width: 0;
 }
 #textContainer {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    padding: var(--saved-roster-caption-padding, 28px 12px 10px);
+    position: relative;
+    padding: var(--saved-roster-caption-padding, 42px 12px 10px);
     background: linear-gradient(to top, rgba(10, 8, 4, 0.92), rgba(10, 8, 4, 0));
 }
 #text {

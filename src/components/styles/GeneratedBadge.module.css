@@ -1,0 +1,14 @@
+.badge {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: 4px 0;
+    padding: 2px 8px;
+    border: 1px solid #b0953f;
+    border-radius: 8px;
+    background: #f5df94;
+    color: #211906;
+    font-size: 13px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}

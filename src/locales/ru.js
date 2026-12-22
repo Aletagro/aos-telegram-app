@@ -1,4 +1,5 @@
 const dictionary = {
+    "Generated": "Сгенерировано",
     "Army playstyle": "Архетип армии",
     "Balanced": "Баланс",
     "No preference. Fill the points limit with a legal army.": "Заполнить лимит очков без предпочтений по типам юнитов.",

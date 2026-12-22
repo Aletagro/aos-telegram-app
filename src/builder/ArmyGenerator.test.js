@@ -1,3 +1,5 @@
+import {generatedMarker, rosterNote} from '../utilities/generatedRoster'
+import {prepareListForBuilder} from '../utilities/loadList'
 import React from 'react'
 import {render, screen, fireEvent} from '@testing-library/react'
 import {MemoryRouter, Routes, Route} from 'react-router-dom'
@@ -49,6 +51,7 @@ test('collection generates with owned models and applies only on selection', asy
     expect(roster).toEqual(before)
     fireEvent.click(apply)
     expect(screen.getByText('Editor opened')).toBeTruthy()
+    expect(rosterNote(roster).generated.style).toBe('balanced')
     expect(getErrors(roster)).toEqual([])
     expect(roster.regiments[0].units.some(unit => unit.id === warriors.id)).toBe(true)
 })
@@ -64,6 +67,7 @@ test('complete returns to the editor with the original general and notes', async
     fireEvent.click(apply)
     expect(screen.getByText('Editor opened')).toBeTruthy()
     expect(roster.regiments[0].units[0]).toEqual(hero.unit)
+    expect(rosterNote(roster).generated).toBeUndefined()
     expect(roster.noteText).toBe('Original')
     expect(roster.points.all).toBeGreaterThan(before.points.all)
 })
@@ -134,4 +138,25 @@ test('playstyles respect the collection and info does not change selection', asy
     fireEvent.click(screen.getByText('Generate army list'))
     fireEvent.click(await screen.findByText('Open in Builder', {}, {timeout: 5000}))
     expect(roster.regiments.flatMap(group => group.units).filter(unit => unit.id === hero.id)).toHaveLength(2)
+})
+
+test('generated style survives tournament submission, equipment and reordering but not reinforcement', () => {
+    const army = {...roster, allegianceId: faction.id, allegiance: faction.name, noteText: 'My army',
+        regiments: [{heroId: hero.id, units: [hero.unit, warriors.unit]}]}
+    const generated = generatedMarker(army, 'magic')
+    army.note = JSON.stringify({generated})
+    const list = snapshotAsList(rosterSnapshot(army))
+    render(<RosterEasy roster={list}/>)
+    expect(screen.getByText(/Generated.*Magic Heavy/)).toBeTruthy()
+    const loaded = prepareListForBuilder(list, true)
+    expect(loaded.noteText).toBe('My army')
+    const units = loaded.regiments[0].units
+    units[0].artefact = 'Edited'
+    units.reverse()
+    expect(rosterNote(loaded).generated).toEqual(generated)
+    units[0].isReinforced = true
+    expect(rosterNote(loaded).generated).toBeUndefined()
+    expect(rosterSnapshot(loaded).generated).toBeUndefined()
+    units.pop()
+    expect(rosterNote(loaded).generated).toBeUndefined()
 })

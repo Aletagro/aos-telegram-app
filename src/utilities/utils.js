@@ -1162,7 +1162,9 @@ export const findEnhancementByName = (name, allegianceId) => {
     const getGroup = (ability) => find(dataBase.data.ability_group, ['id', ability.abilityGroupId])
     const regular = filter(abilities, ability => getGroup(ability)?.abilityGroupType !== 'spearheadEnhancements')
     const candidates = size(regular) ? regular : abilities
-    return find(candidates, ability => getGroup(ability)?.factionId === allegianceId) || candidates[0]
+    const faction = filter(candidates, ability => getGroup(ability)?.factionId === allegianceId)
+    // Match the builder's publication filter when two editions reuse an enhancement name.
+    return find(faction, ability => !isScourgeOfGhyran(ability.abilityGroupId, false, true)) || faction[0] || candidates[0]
 }
 
 // Заклинание, которым призывается манифестация. Одна манифестация может быть в нескольких лорах с разным значением Cast,

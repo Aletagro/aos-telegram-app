@@ -366,7 +366,7 @@ const Builder = () => {
 
 
         <div id='summary'>
-        <SummaryCard alliance={roster.grandAlliance} army={roster.allegiance} onClick={handleClickAllegiance}>
+        <SummaryCard roster={roster} alliance={roster.grandAlliance} army={roster.allegiance} onClick={handleClickAllegiance}>
             <Stat label={t('Points')} value={`${roster.points?.all}/${roster.pointsLimit}`} onClick={tournamentEditor.active ? undefined : handleOpenModal} />
             <Stat label={t('Drops')} value={getDropsCount(roster)} />
             <Stat label={t('Wounds')} value={getWoundsCount(roster)} />

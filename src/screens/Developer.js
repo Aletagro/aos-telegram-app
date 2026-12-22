@@ -1,3 +1,4 @@
+import {sendPersonalMessage, sendBroadcast} from '../utilities/messages'
 import React, {useState} from 'react'
 import {ToastContainer, toast} from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
@@ -31,39 +32,23 @@ const Developer = () => {
     const isEmpty = !message.trim()
     const isTooLong = size(message) > MESSAGE_LIMIT
 
-    // Параметры уходят в query-строке: URLSearchParams сам кодирует переносы строк (%0A), они доходят до бэкенда как есть
-    const send = async (path, params) => {
+    const send = async everyone => {
+        if (!isOwner || isSending || isEmpty || isTooLong) return
+        setIsConfirmVisible(false)
         setIsSending(true)
-        try {
-            const response = await fetch(`${Constants.domain}/users/${path}?${new URLSearchParams(params)}`, {method: 'POST', headers: {'Accept': 'application/json'}})
-            if (response.ok) {
-                toast.success('Sent', Constants.toastParams)
-            } else {
-                toast.error(`Error ${response.status}`, Constants.toastParams)
-            }
-        } catch (error) {
-            console.error(error)
-            toast.error('Network error', Constants.toastParams)
-        }
+        const error = everyone ? await sendBroadcast(message) : await sendPersonalMessage(userId, message)
         setIsSending(false)
+        if (error) toast.error(error, Constants.toastParams)
+        else toast.success('Sent', Constants.toastParams)
     }
-
-    const handleSendPersonal = () => send('send_personal_message', {id: userId, message})
-
-    const handleOpenConfirm = () => setIsConfirmVisible(true)
 
     const handleCloseConfirm = () => setIsConfirmVisible(false)
-
-    const handleSendAll = async () => {
-        setIsConfirmVisible(false)
-        await send('send_mas_message', {message})
-    }
 
     const renderConfirmContent = () => <>
         <p className={Styles.preview}>{message}</p>
         <ModalActions>
             <ModalButton onClick={handleCloseConfirm}>Cancel</ModalButton>
-            <ModalButton type='danger' onClick={handleSendAll}>Send to everyone</ModalButton>
+            <ModalButton type='danger' onClick={() => send(true)}>Send to everyone</ModalButton>
         </ModalActions>
     </>
 
@@ -80,8 +65,8 @@ const Developer = () => {
         </label>
         <p className={`${Styles.counter} ${isTooLong ? Styles.counterOver : ''}`}>{size(message)} / {MESSAGE_LIMIT}</p>
         <div className={Styles.actions}>
-            <Button className={Styles.action} disabled={isEmpty || isTooLong || !userId || isSending} onClick={handleSendPersonal}>Send to user</Button>
-            <Button className={Styles.action} type='danger' disabled={isEmpty || isTooLong || isSending} onClick={handleOpenConfirm}>Send to everyone</Button>
+            <Button className={Styles.action} disabled={isEmpty || isTooLong || !userId || isSending} onClick={() => send(false)}>Send to user</Button>
+            <Button className={Styles.action} type='danger' disabled={isEmpty || isTooLong || isSending} onClick={() => setIsConfirmVisible(true)}>Send to everyone</Button>
         </div>
         </> : null}
         <details className={Styles.debug} open={!isOwner}>
