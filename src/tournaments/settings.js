@@ -42,8 +42,8 @@ export const normalizeScoring = (settings, format) => {
 }
 
 export const defaultTeamCaps = (scoring, size = 4) => scoring === '20-0'
-    ? {capMin: size === 6 ? 40 : size === 8 ? 60 : 20, capMax: size === 6 ? 80 : size === 8 ? 120 : 60}
-    : {capMin: 0, capMax: 0}
+    ? {teamCaps: true, capMin: size === 6 ? 40 : size === 8 ? 60 : 20, capMax: size === 6 ? 80 : size === 8 ? 120 : 60}
+    : {teamCaps: false, capMin: 0, capMax: 0}
 
 export const areTeamCapsValid = settings => [settings.capMin, settings.capMax].every(value =>
     value !== '' && Number.isInteger(Number(value)) && Number(value) > 0) && Number(settings.capMin) <= Number(settings.capMax)

@@ -20,13 +20,16 @@ export const canSubmitRoster = (tournament, player, userId) => {
         ownsRoster(tournament, player, userId) && !isWaiting(tournament, ownerId)
 }
 export const rosterSettings = tournament => ({...defaultSettings(tournament.format, tournament.teamSize || 4), ...tournament.settings})
-const today = tournament => {
-    const parts = new Intl.DateTimeFormat('en-GB', {timeZone: tournament.timeZone || 'UTC', year: 'numeric', month: '2-digit', day: '2-digit'}).formatToParts(new Date())
+const tournamentDate = (tournament, date = new Date()) => {
+    if (typeof date === 'string' && date.length === 10) return date
+    const instant = new Date(date)
+    if (!Number.isFinite(instant.getTime())) return null
+    const parts = new Intl.DateTimeFormat('en-GB', {timeZone: tournament.timeZone || 'UTC', year: 'numeric', month: '2-digit', day: '2-digit'}).formatToParts(instant)
     const part = type => find(parts, {type}).value
     return `${part('year')}-${part('month')}-${part('day')}`
 }
-export const rosterDeadlinePassed = tournament => Boolean(tournament.settings?.rosterDeadline && today(tournament) > tournament.settings.rosterDeadline)
+export const rosterDeadlinePassed = tournament => Boolean(tournament.settings?.rosterDeadline && tournamentDate(tournament) > tournament.settings.rosterDeadline)
 export const needsRosterConfirmation = (tournament, player, currentVersion) => Boolean(player.roster && player.rosterUpdatedAt &&
     tournament.rulesDataVersion && String(tournament.rulesDataVersion) !== String(currentVersion) &&
-    tournament.settings?.rulesFreezeDate && tournament.settings.rulesFreezeDate <= today(tournament) &&
-    player.rosterUpdatedAt.slice(0, 10) < tournament.settings.rulesFreezeDate)
+    tournament.settings?.rulesFreezeDate && tournament.settings.rulesFreezeDate <= tournamentDate(tournament) &&
+    tournamentDate(tournament, player.rosterUpdatedAt) < tournament.settings.rulesFreezeDate)

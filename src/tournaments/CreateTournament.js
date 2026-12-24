@@ -171,8 +171,7 @@ const CreateTournament = () => {
                             entryLimit: defaultSettings(format).entryLimit,
                             playerPoints: defaultSettings(format).playerPoints,
                             tacticLimit: 2,
-                            teamCaps: format === FORMAT.TEAM,
-                            ...defaultTeamCaps(current.settings.scoring),
+                            ...(format === FORMAT.TEAM ? defaultTeamCaps(current.settings.scoring) : {teamCaps: false}),
                             bestGenerals: format === FORMAT.DOUBLES ? false : current.settings.bestGenerals
                         }
                     }))}/>

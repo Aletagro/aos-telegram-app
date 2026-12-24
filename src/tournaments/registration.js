@@ -7,6 +7,7 @@ import {defaultSettings} from './settings'
 
 export const registrationIsOpen = tournament =>
     [STATUS.REGISTRATION, STATUS.RUNNING].includes(tournament.status) && !tournament.round && tournament.isRegOpen !== false
+export const canAddEntry = tournament => [STATUS.REGISTRATION, STATUS.RUNNING].includes(tournament.status)
 export const canDrop = tournament =>
     [STATUS.REGISTRATION, STATUS.RUNNING].includes(tournament.status) && !tournament.round
 
@@ -38,7 +39,7 @@ export const canManageEntry = (tournament, entry, userId) => {
 export const playerAdditionError = (tournament, entry) => {
     if (![STATUS.REGISTRATION, STATUS.RUNNING].includes(tournament.status)) return 'Players cannot be added to this tournament.'
     if (tournament.format === FORMAT.DOUBLES) {
-        if (tournament.round) return 'The pair’s lineup is fixed after the first round starts.'
+        if (tournament.round && !entry.latePair) return 'The pair’s lineup is fixed after the first round starts.'
         if (entry.playerIds.length >= 2) return 'The pair already has two players.'
     }
     return ''

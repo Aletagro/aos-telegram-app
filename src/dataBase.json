@@ -330386,7 +330386,7 @@
         "range": null,
         "attacks": "3",
         "hit": "4+",
-        "wound": "4+",
+        "wound": "3+",
         "rend": "-",
         "damage": "1",
         "battleDamaged": false,

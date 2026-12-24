@@ -13,6 +13,11 @@ const OUTCOME = {
 
 const GameRow = ({game, onOpenPlayer}) => {
     const {round, table, opponent, tp, vp, oppVp, outcome} = game
+    if (!opponent && tp !== null) return <div className={Styles.game}>
+        <span className={Styles.gameRound}>{round}</span>
+        <div className={Styles.gameBody}/>
+        <p className={Styles.gameTp}>{tp} TP</p>
+    </div>
     const result = outcome ? OUTCOME[outcome] : null
     const image = opponent ? getArmyImage(opponent.allegiance) : null
     const isClickable = Boolean(opponent)

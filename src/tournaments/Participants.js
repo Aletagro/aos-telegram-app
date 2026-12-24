@@ -12,7 +12,7 @@ import Modal from '../components/Modal'
 import {useTab} from '../navigation/TabContext'
 import {isOrganizer, FORMAT} from './model'
 import {MOCK_USER_ID} from './mockData'
-import {canDrop} from './registration'
+import {canAddEntry} from './registration'
 import {canViewRoster, needsRosterConfirmation, rosterSettings} from './rosterPolicy'
 import {participantName, entryStatus, canViewParticipants} from './participantUtils'
 import {addTournamentEntry} from './repository'
@@ -101,7 +101,7 @@ export const Participants = ({tournament: initial}) => {
                     <svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.8' strokeLinecap='round' aria-hidden='true'><path d='M4 6h16M4 12h16M4 18h16'/><circle cx='8' cy='6' r='2' fill='white'/><circle cx='16' cy='12' r='2' fill='white'/><circle cx='10' cy='18' r='2' fill='white'/></svg>
                 </button>
             </div>
-            {organizer && canDrop(tournament) ? <Button onClick={() => setAdding(true)}>{solo ? 'Add player' : tournament.format === FORMAT.TEAM ? 'Add team' : 'Add pair'}</Button> : null}
+            {organizer && canAddEntry(tournament) ? <Button onClick={() => setAdding(true)}>{solo ? 'Add player' : tournament.format === FORMAT.TEAM ? 'Add team' : 'Add pair'}</Button> : null}
         </div>
         {map(['Main list', 'Waiting list', 'Inactive'], renderGroup)}
         {!visible ? <p className={Styles.hint}>No players match this search.</p> : null}

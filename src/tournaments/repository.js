@@ -1,3 +1,4 @@
+import {clearProgress} from './draftProgress'
 import {firstRoundBasis, generateFirstRound, pairSelectedEntries, validateFirstRoundMatches, initialFirstRoundMissions, validateFirstRoundMissions, numberFirstRoundTables, onlineRoundEnd, missedChallenges} from './firstRound'
 import {canPrepareTournament, tournamentPreparation} from './preparation'
 import {organizerControls, announcementRecipients} from './organizerSettings'
@@ -12,7 +13,7 @@ import find from 'lodash/find'
 import map from 'lodash/map'
 import filter from 'lodash/filter'
 import some from 'lodash/some'
-import {registrationIsOpen, hasRegistration, myRegistration, canDrop, canManageEntry, playerAdditionError} from './registration'
+import {registrationIsOpen, hasRegistration, myRegistration, canAddEntry, canDrop, canManageEntry, playerAdditionError} from './registration'
 import {mockTournaments, MOCK_USER_ID} from './mockData'
 import {isActiveTournament, isMyTournament, isOrganizer, FORMAT, STATUS} from './model'
 
@@ -26,7 +27,7 @@ const loadDrafts = () => {
 }
 const getAll = () => {
     const drafts = loadDrafts()
-    return [...drafts, ...mockTournaments.filter(item => !drafts.some(draft => draft.id === item.id))]
+    return [...drafts.filter(item => !item.deleted), ...mockTournaments.filter(item => !drafts.some(draft => draft.id === item.id))]
 }
 export const getMyTournaments = (finished = false) => getAll().filter(tournament =>
     isMyTournament(tournament, MOCK_USER_ID) && isActiveTournament(tournament) !== finished)
@@ -39,6 +40,16 @@ export const saveDraft = draft => {
     const drafts = loadDrafts().filter(item => item.id !== saved.id)
     localStorage.setItem(DRAFTS_KEY, JSON.stringify([saved, ...drafts]))
     return saved
+}
+
+export const deleteDraft = id => {
+    const draft = getTournament(id)
+    if (draft?.status !== STATUS.DRAFT || draft.creatorId !== MOCK_USER_ID) throw new Error('Only the creator can delete a draft.')
+    const remaining = loadDrafts().filter(item => item.id !== id)
+    // Keep a deleted demo draft from reappearing from the built-in fixtures.
+    if (mockTournaments.some(item => item.id === id)) remaining.push({id, deleted: true})
+    localStorage.setItem(DRAFTS_KEY, JSON.stringify(remaining))
+    clearProgress(id)
 }
 
 export const getCreatedTournaments = () => getAll().filter(item => item.creatorId === MOCK_USER_ID)
@@ -141,6 +152,15 @@ const checkPlayerAccount = (tournament, profile) => {
     }
 }
 
+const missedGames = tournament => {
+    const games = {}
+    const current = Number(tournament.round) || 0
+    const pending = tournament.rounds?.[current]?.startedAt === null
+    const completed = tournament.isRoundActive || pending ? current - 1 : current
+    for (let round = 1; round <= completed; round++) games[round] = {tp: 0, vp: 0}
+    return games
+}
+
 export const addTeamPlayer = (tournamentId, entryId, profile) => {
     const tournament = getTournament(tournamentId)
     const entry = managedEntry(tournament, entryId)
@@ -156,7 +176,7 @@ export const addTeamPlayer = (tournamentId, entryId, profile) => {
         userId: profile.id ? profile.userId : null, profileId: profile.id || null,
         name: profile.firstname.trim(), surname: (profile.lastname || '').trim(),
         country: profile.country || '', city: profile.id ? profile.city || '' : entry.city,
-        active: true, reserve, roster: null, games: {},
+        active: true, reserve, roster: null, games: missedGames(tournament),
         ...(team ? {lineupSlot: vacancy?.number || null, ...(vacancy ? vacancy.roster : emptyRoster)} : {})
     }
     return storeTournament({
@@ -306,7 +326,7 @@ const organizerTournament = tournamentId => {
 
 export const addTournamentEntry = (tournamentId, profile, details = {}) => {
     const tournament = organizerTournament(tournamentId)
-    if (!canDrop(tournament)) throw new Error('Entries cannot be added here after the first round starts.')
+    if (!canAddEntry(tournament)) throw new Error('Entries cannot be added to this tournament.')
     checkPlayerAccount(tournament, profile)
     if (!profile.firstname?.trim() || (!profile.id && !profile.lastname?.trim())) throw new Error('Enter the player’s name and surname.')
     const paired = tournament.format !== FORMAT.SOLO
@@ -316,10 +336,11 @@ export const addTournamentEntry = (tournamentId, profile, details = {}) => {
         id: crypto.randomUUID(), tournamentId, teamId: paired ? id : null,
         userId: profile.id ? profile.userId : null, profileId: profile.id || null,
         name: profile.firstname.trim(), surname: (profile.lastname || '').trim(), country: profile.country || '', city: profile.city || details.city || '',
-        active: true, reserve: false, ...emptyRoster, games: {},
+        active: true, reserve: false, ...emptyRoster, games: missedGames(tournament),
         ...(tournament.format === FORMAT.TEAM ? {lineupSlot: 1} : {})
     }
-    const entry = {id, tournamentId, playerIds: [player.id], active: true, paid: false, games: {}, registeredAt: new Date().toISOString(),
+    const entry = {id, tournamentId, playerIds: [player.id], active: true, paid: false, games: missedGames(tournament), registeredAt: new Date().toISOString(),
+        ...(tournament.format === FORMAT.DOUBLES && tournament.round ? {latePair: true} : {}),
         ...(paired ? {name: details.name.trim(), city: details.city.trim(), captainId: player.id} : {})}
     return storeTournament({...tournament, entries: [...(tournament.entries || []), entry], players: [...(tournament.players || []), player],
         participantUserIds: player.userId ? [...tournament.participantUserIds, player.userId] : tournament.participantUserIds})

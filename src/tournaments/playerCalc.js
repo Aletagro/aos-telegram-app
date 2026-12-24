@@ -318,9 +318,9 @@ export const calcPlayerCard = (ctx, playerId, roundsCount = ROUNDS_COUNT) => {
     const rounds = []
     for (let round = 1; round <= roundsCount; round++) {
         const opponentId = player[`game_${round}_opp`]
-        if (!opponentId) continue
-        const opponentProfile = ctx.profiles.get(String(opponentId))
         const tp = toNumber(player[`game_${round}_tp`])
+        if (!opponentId && tp === null) continue
+        const opponentProfile = opponentId ? ctx.profiles.get(String(opponentId)) : null
         rounds.push({
             round,
             table: toNumber(player[`game_${round}_table`]) || null,

@@ -2,7 +2,7 @@ import {main} from '../utilities/appState'
 import Constants from '../Constants'
 import {hasTournamentSubscription} from '../utilities/support'
 import {getMyTournaments} from './repository'
-import {MOCK_USER_ID} from './mockData'
+import {MOCK_USER_ID, mockTournaments} from './mockData'
 
 // До публичного запуска раздел доступен только владельцу по Telegram- или VK-ID.
 export const canPreviewTournaments = () =>
@@ -10,4 +10,4 @@ export const canPreviewTournaments = () =>
 
 // Считаем собственные активные турниры, включая черновики; участие и помощь другим не занимают слот.
 export const canCreateTournament = () => hasTournamentSubscription(main.user) ||
-    !getMyTournaments().some(item => item.creatorId === MOCK_USER_ID)
+    !getMyTournaments().some(item => item.creatorId === MOCK_USER_ID && !mockTournaments.some(demo => demo.id === item.id))

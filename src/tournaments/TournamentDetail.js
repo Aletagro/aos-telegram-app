@@ -10,7 +10,7 @@ import {getTimerState} from './roundTimer'
 import {useTab} from '../navigation/TabContext'
 import Modal from '../components/Modal'
 import {ModalActions, ModalButton} from '../components/ModalActions'
-import {registerSolo, dropRegistration} from './repository'
+import {deleteDraft, registerSolo, dropRegistration} from './repository'
 import {main} from '../utilities/appState'
 import {canDrop, myRegistration, isWaiting, registrationIsOpen} from './registration'
 import defaultLogo from './defaultLogo.svg'
@@ -38,6 +38,8 @@ const RoundStatus = ({tournament}) => {
 // Структура и оформление групп перенесены из MainMenu турнирного приложения.
 const TournamentDetail = ({tournament: initialTournament}) => {
     const [tournament, setTournament] = useState(initialTournament)
+    const {resetStack} = useTab()
+    const [deleteOpen, setDeleteOpen] = useState(false)
     const [dropOpen, setDropOpen] = useState(false)
     const [error, setError] = useState('')
     const navigate = useNavigate()
@@ -71,6 +73,16 @@ const TournamentDetail = ({tournament: initialTournament}) => {
         navigate('/tournaments/registration', {
             state: {title: paired ? tournament.format === FORMAT.TEAM ? 'Register a team' : 'Register a pair' : 'Registration', tournamentId: tournament.id}
         })
+    }
+
+    const removeDraft = () => {
+        try {
+            deleteDraft(tournament.id)
+            resetStack()
+        } catch (err) {
+            setError(err.message)
+            setDeleteOpen(false)
+        }
     }
 
     const drop = () => {
@@ -126,6 +138,14 @@ const TournamentDetail = ({tournament: initialTournament}) => {
             <h2 className={Styles.sectionTitle}><span>{section.title}</span></h2>
             {map(section.items, renderItem)}
         </section>)}
+        {draft && tournament.creatorId === MOCK_USER_ID ? <button type='button' className={Styles.dropButton} onClick={() => setDeleteOpen(true)}>Delete draft</button> : null}
+        {deleteOpen ? <Modal visible title='Delete draft?' onClose={() => setDeleteOpen(false)} Content={() => <>
+            <p>This will permanently delete the tournament draft and its saved settings.</p>
+            <ModalActions>
+                <ModalButton onClick={() => setDeleteOpen(false)}>Keep draft</ModalButton>
+                <ModalButton type='danger' onClick={removeDraft}>Delete draft</ModalButton>
+            </ModalActions>
+        </>}/> : null}
         {participant && canDrop(tournament) ? <button type='button' className={Styles.dropButton} onClick={() => setDropOpen(true)}>{dropLabel}</button> : null}
         {dropOpen ? <Modal visible title={dropLabel} onClose={() => setDropOpen(false)} Content={() => <>
             <p>{paired ? captain ? 'The entire entry and its players will be removed from this tournament.' : 'You will leave this entry. The other players will remain registered.' : 'Your entry will be removed from this tournament.'} You can register again while registration is open.</p>
